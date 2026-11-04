@@ -1,7 +1,11 @@
 import { createClient } from '@supabase/supabase-js'
 
 const supabaseUrl = 'https://qdibeyhdrcrddckouqmc.supabase.co'
-const serviceKey = 'REDACTED-SUPABASE-SERVICE-KEY'
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+if (!serviceKey) {
+  console.error('Missing SUPABASE_SERVICE_ROLE_KEY env var')
+  process.exit(1)
+}
 
 const supabase = createClient(supabaseUrl, serviceKey)
 
