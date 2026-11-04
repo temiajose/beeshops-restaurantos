@@ -1,7 +1,11 @@
 import pg from 'pg'
 
 const projectRef = 'qdibeyhdrcrddckouqmc'
-const jwt = 'REDACTED-SUPABASE-SERVICE-KEY'
+const jwt = process.env.SUPABASE_SERVICE_ROLE_KEY
+if (!jwt) {
+  console.error('Missing SUPABASE_SERVICE_ROLE_KEY env var')
+  process.exit(1)
+}
 
 const configs = [
   // Direct connection (IPv4 might work with some DNS configs)
