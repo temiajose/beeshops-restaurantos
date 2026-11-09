@@ -28,9 +28,13 @@ const CRON_SECRET     = process.env.CRON_SECRET
 const COOLDOWN_MS     = 30 * 60 * 1000 // 30 minutes
 
 async function sendRolePush(roles, title, body, data = {}) {
-  const baseUrl = process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : 'http://localhost:3000'
+  const baseUrl =
+    process.env.APP_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : 'http://localhost:3000')
 
   await fetch(`${baseUrl}/api/push-roles`, {
     method: 'POST',
