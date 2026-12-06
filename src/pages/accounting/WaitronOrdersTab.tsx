@@ -140,6 +140,14 @@ export default function WaitronOrdersTab() {
   const [orders, setOrders] = useState<WaitronOrder[]>([])
   const [loading, setLoading] = useState(true)
   const [ordersLoading, setOrdersLoading] = useState(false)
+  const [rangeStart, setRangeStart] = useState(() => {
+    const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
+    d.setDate(d.getDate() - 7)
+    return d.toLocaleDateString('en-CA')
+  })
+  const [rangeEnd, setRangeEnd] = useState(todayWAT())
+  const [exporting, setExporting] = useState(false)
+  const [exportMsg, setExportMsg] = useState('')
 
   const fetchShifts = useCallback(async (d: string) => {
     setLoading(true)
@@ -222,6 +230,204 @@ export default function WaitronOrdersTab() {
   const totalItems = orders.reduce((s, o) => s + getValidOrderItemCount(o), 0)
   const paidSales = paidOrders.reduce((s, o) => s + getNetOrderAmount(o), 0)
   const openSales = openOrders.reduce((s, o) => s + getNetOrderAmount(o), 0)
+
+  const businessDay = (iso: string) => {
+    const d = new Date(new Date(iso).toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
+    if (d.getHours() < 8) d.setDate(d.getDate() - 1)
+    const y = d.getFullYear()
+    const m = String(d.getMonth() + 1).padStart(2, '0')
+    const day = String(d.getDate()).padStart(2, '0')
+    return `${y}-${m}-${day}`
+  }
+
+  const exportRangeCsv = async () => {
+    if (!rangeStart || !rangeEnd) return
+    if (rangeStart > rangeEnd) {
+      setExportMsg('Start date must be before end date.')
+      return
+    }
+    setExporting(true)
+    setExportMsg('')
+    try {
+      const { start } = sessionWindow(rangeStart)
+      const { end } = sessionWindow(rangeEnd)
+      const { data, error } = await supabase
+        .from('orders')
+        .select(
+          'id, status, total_amount, payment_method, order_type, created_at, closed_at, staff_id, customer_name, customer_phone, notes, tables(name), profiles:staff_id(full_name, role), order_items(quantity, total_price, status, return_requested, return_accepted, destination, menu_items(name))'
+        )
+        .or(
+          `and(status.eq.paid,closed_at.gte.${start.toISOString()},closed_at.lt.${end.toISOString()}),and(status.neq.paid,created_at.gte.${start.toISOString()},created_at.lt.${end.toISOString()})`
+        )
+        .order('created_at', { ascending: true })
+      if (error) throw error
+
+      const all = (data || []) as any[]
+      const waitronOrders = all.filter((o) => (o.profiles?.role || '') === 'waitron')
+
+      // Resolve "debt" vs "income" per order.
+      // Primary source: linked debtor records (order_id). Fallback: credit payment method.
+      const orderIds = waitronOrders.map((o) => o.id)
+      const debtByOrder = new Map<
+        string,
+        { debt_amount: number; debt_balance: number; debt_status: string }
+      >()
+      if (orderIds.length) {
+        for (let i = 0; i < orderIds.length; i += 200) {
+          const chunk = orderIds.slice(i, i + 200)
+          const { data: debtRows } = await supabase
+            .from('debtors')
+            .select('order_id, credit_limit, current_balance, status')
+            .in('order_id', chunk)
+          for (const d of (debtRows || []) as any[]) {
+            if (!d.order_id) continue
+            const prev = debtByOrder.get(d.order_id) || {
+              debt_amount: 0,
+              debt_balance: 0,
+              debt_status: '',
+            }
+            prev.debt_amount += Number(d.credit_limit ?? d.current_balance ?? 0)
+            prev.debt_balance += Number(d.current_balance ?? 0)
+            prev.debt_status = d.status || prev.debt_status
+            debtByOrder.set(d.order_id, prev)
+          }
+        }
+      }
+
+      const rows = waitronOrders.map((o) => {
+        const pm = (o.payment_method || '').toLowerCase()
+        const amount = getNetOrderAmount(o)
+        const linked = debtByOrder.get(o.id)
+        const isCredit = !!linked || pm.includes('credit')
+        const debtAmount = linked ? linked.debt_amount : isCredit ? amount : 0
+        const debtBalance = linked ? linked.debt_balance : isCredit ? amount : 0
+        const incomeAmount = Math.max(0, amount - debtAmount)
+        const resolution = isCredit ? (debtBalance <= 0 ? 'DEBT_SETTLED' : 'DEBT') : 'INCOME'
+        const items = (o.order_items || []).filter((it: any) => {
+          if (it.status === 'cancelled' || it.status === 'voided') return false
+          if (it.return_accepted === true) return false
+          return true
+        })
+        const itemCount = items.reduce((s: number, it: any) => s + (it.quantity || 0), 0)
+        const itemSummary = items
+          .map((it: any) => `${it.quantity || 0}x ${it.menu_items?.name || 'Item'}`)
+          .join(' | ')
+        return {
+          business_day: businessDay(o.created_at),
+          date_time_lagos: new Date(o.created_at).toLocaleString('en-GB', {
+            timeZone: 'Africa/Lagos',
+            hour12: false,
+          }),
+          waitress: o.profiles?.full_name || '(Unassigned)',
+          order_id: o.id,
+          order_type: o.order_type || '',
+          table: o.tables?.name || '',
+          status: o.status || '',
+          payment_method: o.payment_method || '',
+          items_count: itemCount,
+          items: itemSummary,
+          gross_amount: amount,
+          resolution,
+          income_amount: incomeAmount,
+          debt_amount: debtAmount,
+          debt_balance: debtBalance,
+          debt_status: linked?.debt_status || (isCredit ? 'outstanding' : ''),
+          customer_name: o.customer_name || '',
+          customer_phone: o.customer_phone || '',
+          notes: o.notes || '',
+        }
+      })
+
+      // Summary rows per waitress (and a grand total) appended at top as a second sheet-like block
+      const byWaitress = new Map<string, any>()
+      for (const r of rows) {
+        const k = r.waitress
+        const w = byWaitress.get(k) || {
+          waitress: k,
+          orders: 0,
+          gross_amount: 0,
+          income_amount: 0,
+          debt_amount: 0,
+          debt_balance: 0,
+          debt_orders: 0,
+          income_orders: 0,
+        }
+        w.orders += 1
+        w.gross_amount += r.gross_amount
+        w.income_amount += r.income_amount
+        w.debt_amount += r.debt_amount
+        w.debt_balance += r.debt_balance
+        if (r.resolution === 'DEBT' || r.resolution === 'DEBT_SETTLED') w.debt_orders += 1
+        else w.income_orders += 1
+        byWaitress.set(k, w)
+      }
+      const summaryRows = Array.from(byWaitress.values()).sort(
+        (a, b) => b.gross_amount - a.gross_amount
+      )
+
+      const headers = [
+        'business_day',
+        'date_time_lagos',
+        'waitress',
+        'order_id',
+        'order_type',
+        'table',
+        'status',
+        'payment_method',
+        'items_count',
+        'items',
+        'gross_amount',
+        'resolution',
+        'income_amount',
+        'debt_amount',
+        'debt_balance',
+        'debt_status',
+        'customer_name',
+        'customer_phone',
+        'notes',
+      ]
+      const esc = (v: any) => {
+        const s = v === null || v === undefined ? '' : String(v)
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s
+      }
+      const detailCsv = [
+        headers.join(','),
+        ...rows.map((r) => headers.map((h) => esc((r as any)[h])).join(',')),
+      ].join('\n')
+
+      const sumHeaders = [
+        'waitress',
+        'orders',
+        'gross_amount',
+        'income_amount',
+        'debt_amount',
+        'debt_balance',
+        'income_orders',
+        'debt_orders',
+      ]
+      const summaryCsv = [
+        sumHeaders.join(','),
+        ...summaryRows.map((r) => sumHeaders.map((h) => esc(r[h])).join(',')),
+      ].join('\n')
+
+      const csv = `# Beeshop Waitron Sales Export\n# Range (business days, 8am-8am WAT): ${rangeStart} to ${rangeEnd}\n# Generated: ${new Date().toLocaleString('en-GB', { timeZone: 'Africa/Lagos', hour12: false })}\n\n# SUMMARY BY WAITRESS\n${summaryCsv}\n\n# DAILY TRANSACTIONS\n${detailCsv}\n`
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `beeshop_waitron_sales_${rangeStart}_to_${rangeEnd}.csv`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+      setExportMsg(`Exported ${rows.length} order(s) for ${summaryRows.length} waitron(s).`)
+    } catch (e: any) {
+      setExportMsg(`Export failed: ${e?.message || 'unknown error'}`)
+    } finally {
+      setExporting(false)
+    }
+  }
 
   const printWaitronReport = () => {
     if (!selectedShift || orders.length === 0) return
@@ -425,7 +631,57 @@ export default function WaitronOrdersTab() {
 
   return (
     <div>
+      <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 mb-4">
+        <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
+          <div>
+            <p className="text-white text-sm font-semibold">Export waitron sales (CSV)</p>
+            <p className="text-gray-500 text-xs mt-0.5">
+              Exports daily transactions per waitress for the selected business-day range
+              (8:00am–8:00am WAT), including debt vs income resolution.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-end gap-3 flex-wrap">
+          <label className="block">
+            <span className="text-gray-400 text-xs block mb-1">Start date</span>
+            <input
+              type="date"
+              value={rangeStart}
+              max={rangeEnd || todayWAT()}
+              onChange={(e) => setRangeStart(e.target.value)}
+              className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+            />
+          </label>
+          <label className="block">
+            <span className="text-gray-400 text-xs block mb-1">End date</span>
+            <input
+              type="date"
+              value={rangeEnd}
+              min={rangeStart}
+              max={todayWAT()}
+              onChange={(e) => setRangeEnd(e.target.value)}
+              className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+            />
+          </label>
+          <button
+            onClick={exportRangeCsv}
+            disabled={exporting || !rangeStart || !rangeEnd}
+            className="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-black hover:bg-amber-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            {exporting ? 'Exporting…' : 'Export CSV'}
+          </button>
+          {exportMsg && (
+            <span
+              className={`text-xs ${exportMsg.startsWith('Export failed') || exportMsg.startsWith('Start') ? 'text-red-400' : 'text-green-400'}`}
+            >
+              {exportMsg}
+            </span>
+          )}
+        </div>
+      </div>
+
       <div className="flex items-center gap-3 mb-4 flex-wrap">
+        <span className="text-gray-400 text-xs">Day view:</span>
         <input
           type="date"
           value={date}
