@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { Trophy, RefreshCw, Download, Printer } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
 import { businessDayKey, businessDayStart, DAY_MS } from '../../../lib/wat'
+import { fetchAllRows } from '../../../lib/fetchAll'
 
 type Period = 'today' | 'week' | 'month' | 'quarter'
 
@@ -54,17 +55,24 @@ export default function StaffPerformanceTab() {
     setLoading(true)
     const { start, end } = getRange(period)
 
-    const { data: orders } = await supabase
-      .from('orders')
-      .select(
-        'id, total_amount, staff_id, profiles(full_name), order_items(quantity, total_price, return_requested, return_accepted, status)'
-      )
-      .eq('status', 'paid')
-      .gte('closed_at', start)
-      .lt('closed_at', end)
+    const orders = await fetchAllRows(
+      (f, t) =>
+        supabase
+          .from('orders')
+          .select(
+            'id, total_amount, staff_id, profiles(full_name), order_items(quantity, total_price, return_requested, return_accepted, status)'
+          )
+          .eq('status', 'paid')
+          .gte('closed_at', start)
+          .lt('closed_at', end)
+          .order('closed_at')
+          .order('id')
+          .range(f, t),
+      'staff performance orders'
+    )
 
     const map: Record<string, WaitronRow> = {}
-    for (const o of (orders || []) as any[]) {
+    for (const o of orders as any[]) {
       const name = o.profiles?.full_name || 'Unknown'
       if (!map[name]) map[name] = { name, orders: 0, revenue: 0, items: 0, avgOrder: 0 }
       map[name].orders++
