@@ -14,11 +14,3 @@ export interface TrendDay {
   revenue: number
   orders: number
 }
-
-export interface CvData {
-  occupancy: number
-  todayAlerts: Record<string, unknown>[]
-  zoneHeatmaps: Record<string, unknown>[]
-  tillEvents: Record<string, unknown>[]
-  shelfAlerts: Record<string, unknown>[]
-}

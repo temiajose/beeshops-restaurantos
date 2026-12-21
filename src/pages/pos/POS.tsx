@@ -40,8 +40,6 @@ import PaymentModal from './PaymentModal'
 import CashSaleModal from './CashSaleModal'
 import CustomerOrderAlerts from '../../components/CustomerOrderAlerts'
 import WaiterCalls from '../management/WaiterCalls'
-import { useGeofence } from '../../hooks/useGeofence'
-import GeofenceBlock from '../../components/GeofenceBlock'
 import type { Table, MenuItem, Order, OrderItem, Profile } from '../../types'
 import { useToast } from '../../context/ToastContext'
 import { useVisibilityInterval } from '../../hooks/useVisibilityInterval'
@@ -263,7 +261,6 @@ export default function POS() {
   const { profile, signOut } = useAuth()
   const toast = useToast()
   usePushNotifications(profile?.id)
-  const { status: geoStatus, distance: geoDist, location: geoLocation } = useGeofence('main')
   const isWaitron = profile?.role === 'waitron'
 
   const [tables, setTables] = useState<Table[]>([])
@@ -1414,9 +1411,6 @@ export default function POS() {
   useEffect(() => {
     if (isWaitron && posTab !== 'tables') setPosTab('tables')
   }, [isWaitron, posTab])
-
-  if (geoStatus === 'outside')
-    return <GeofenceBlock status={geoStatus} distance={geoDist} location={geoLocation} />
 
   if (isClockedIn === false)
     return (

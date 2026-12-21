@@ -6,9 +6,25 @@ export const TEST_MANAGER = {
 }
 export const TEST_WAITRON_PIN = process.env.E2E_WAITRON_PIN || '1234'
 export const TEST_WAITRON_NAME = process.env.E2E_WAITRON_NAME || 'Test Waitron'
+export const TEST_OWNER_PIN = process.env.E2E_OWNER_PIN || ''
 
-/** Login as manager via email+password */
+/** True when some privileged login is configured (owner PIN or manager email). */
+export function hasManagerCreds() {
+  return Boolean(TEST_OWNER_PIN || process.env.E2E_MANAGER_PASSWORD)
+}
+
+/** Login as owner via the PIN pad */
+export async function loginAsOwner(page: Page) {
+  await page.goto('/login')
+  for (const digit of TEST_OWNER_PIN) {
+    await page.getByRole('button', { name: digit }).first().click()
+  }
+  await expect(page).toHaveURL(/\/management|\/executive|\/dashboard/, { timeout: 15_000 })
+}
+
+/** Login as manager: owner PIN when configured, else email+password */
 export async function loginAsManager(page: Page) {
+  if (TEST_OWNER_PIN) return loginAsOwner(page)
   await page.goto('/login')
   // Switch to email mode
   const emailLink = page.getByRole('button', { name: /use email/i })

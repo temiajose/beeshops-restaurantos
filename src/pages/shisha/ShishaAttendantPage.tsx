@@ -2,8 +2,6 @@ import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
-import { useGeofence } from '../../hooks/useGeofence'
-import GeofenceBlock from '../../components/GeofenceBlock'
 import { Wind, LogOut, RefreshCw, Banknote, CreditCard, Smartphone, Trash2 } from 'lucide-react'
 
 interface ShishaVariant {
@@ -36,7 +34,6 @@ const CATEGORIES = ['pot', 'session', 'refill', 'accessory'] as const
 export default function ShishaAttendantPage() {
   const { profile, signOut } = useAuth()
   const toast = useToast()
-  const { status: geoStatus, distance: geoDist, location: geoLocation } = useGeofence('main')
   const isManager = ['owner', 'general_manager', 'manager'].includes(profile?.role || '')
 
   const [variants, setVariants] = useState<ShishaVariant[]>([])
@@ -163,8 +160,6 @@ export default function ShishaAttendantPage() {
   const inp =
     'w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500'
 
-  if (geoStatus === 'outside')
-    return <GeofenceBlock status={geoStatus} distance={geoDist} location={geoLocation} />
   if (loading)
     return (
       <div className="min-h-screen bg-plum-950 flex items-center justify-center">

@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test'
-import { loginAsManager } from './helpers'
+import { hasManagerCreds, loginAsManager } from './helpers'
 
 test.describe('Accounting', () => {
   test.beforeEach(async ({ page }) => {
-    if (!process.env.E2E_MANAGER_PASSWORD) { test.skip(); return }
+    if (!hasManagerCreds()) { test.skip(); return }
     await loginAsManager(page)
     await page.goto('/accounting')
   })

@@ -213,51 +213,7 @@ export interface Setting {
   updated_at: string
 }
 
-// ─── CV / CCTV types ────────────────────────────────────────────────────────
-
-export interface CvAlert {
-  id: string
-  camera_id: string
-  alert_type: string
-  severity: 'low' | 'medium' | 'high' | 'critical'
-  description?: string
-  resolved: boolean
-  created_at: string
-}
-
-export interface CvPeopleCount {
-  id: string
-  occupancy: number
-  created_at: string
-}
-
-export interface CvZoneHeatmap {
-  id: string
-  zone_label: string
-  person_count: number
-  avg_dwell_seconds: number
-  created_at: string
-}
-
-export interface CvTillEvent {
-  id: string
-  alert_type: string
-  created_at: string
-}
-
-export interface CvShelfEvent {
-  id: string
-  alert_level: 'normal' | 'low' | 'critical'
-  created_at: string
-}
-
 // ─── Hook return types ────────────────────────────────────────────────────
-
-export interface GeofenceResult {
-  status: 'checking' | 'inside' | 'outside' | 'error' | 'unsupported'
-  distance: number | null
-  location: { lat: number; lng: number } | null
-}
 
 // ─── Audit helper params ──────────────────────────────────────────────────
 

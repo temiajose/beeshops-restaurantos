@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { loginAsManager, loginWithPin, TEST_WAITRON_PIN } from './helpers'
+import { hasManagerCreds, loginAsManager, loginWithPin, TEST_WAITRON_PIN } from './helpers'
 
 test.describe('Authentication', () => {
 
@@ -38,7 +38,7 @@ test.describe('Authentication', () => {
 
   test('manager can login with email and password', async ({ page }) => {
     // Only runs if E2E_MANAGER_EMAIL and E2E_MANAGER_PASSWORD are set
-    if (!process.env.E2E_MANAGER_PASSWORD) {
+    if (!hasManagerCreds()) {
       test.skip()
       return
     }

@@ -3,8 +3,6 @@ import { supabase } from '../../lib/supabase'
 import { sendPushToStaff } from '../../hooks/usePushNotifications'
 import { audit } from '../../lib/audit'
 import { HelpTooltip } from '../../components/HelpTooltip'
-import { useGeofence } from '../../hooks/useGeofence'
-import GeofenceBlock from '../../components/GeofenceBlock'
 import { useAuth } from '../../context/AuthContext'
 import ErrorBoundary from '../../components/ErrorBoundary'
 import {
@@ -274,7 +272,6 @@ function GrillerKDSInner() {
     }
   }
   const toast = useToast()
-  const { status: geoStatus, distance: geoDist, location: geoLocation } = useGeofence('main')
   const [tickets, setTickets] = useState<GrillerTicket[]>([])
   const [loading, setLoading] = useState(true)
   const [completing, setCompleting] = useState<Record<string, boolean>>({})
@@ -647,8 +644,6 @@ function GrillerKDSInner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  if (geoStatus === 'outside')
-    return <GeofenceBlock status={geoStatus} distance={geoDist} location={geoLocation} />
   if (loading)
     return (
       <div className="min-h-full bg-plum-950 flex items-center justify-center">

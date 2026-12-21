@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test'
-import { loginAsManager, goToManagementTab } from './helpers'
+import { hasManagerCreds, loginAsManager, goToManagementTab } from './helpers'
 
 test.describe('Management — Shifts', () => {
   test.beforeEach(async ({ page }) => {
-    if (!process.env.E2E_MANAGER_PASSWORD) { test.skip(); return }
+    if (!hasManagerCreds()) { test.skip(); return }
     await loginAsManager(page)
   })
 
