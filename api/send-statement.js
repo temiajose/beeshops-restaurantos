@@ -84,14 +84,6 @@ export default async function handler(req, res) {
     }
 
     // ── Build unified ledger (charges + payments, chronological) ─────────────
-    const charges = debtorOrders.map(o => ({
-      date: o.created_at,
-      type: 'charge',
-      description: `Credit sale${o.tables?.name ? ' — ' + o.tables.name : ''}`,
-      debit: o.total_amount || 0,
-      credit: 0,
-    }))
-
     const pmts = (payments || []).map(p => ({
       date: p.created_at,
       type: 'payment',
@@ -99,6 +91,20 @@ export default async function handler(req, res) {
       debit: 0,
       credit: p.amount || 0,
     }))
+
+    // One aggregate charge so the ledger closes exactly at the account
+    // balance shown on the statement: charge − payments = current_balance.
+    const totalPaid = pmts.reduce((s, p) => s + p.credit, 0)
+    const accountCharge = Math.max(0, (debtor.current_balance || 0) + totalPaid)
+    const charges = accountCharge > 0 ? [{
+      date: debtorOrders[0]?.created_at || debtor.created_at,
+      type: 'charge',
+      description: debtorOrders[0]?.tables?.name
+        ? `Credit sales to date — ${debtorOrders[0].tables.name}`
+        : 'Credit account charges to date',
+      debit: accountCharge,
+      credit: 0,
+    }] : []
 
     const ledger = [...charges, ...pmts].sort(
       (a, b) => new Date(a.date) - new Date(b.date)

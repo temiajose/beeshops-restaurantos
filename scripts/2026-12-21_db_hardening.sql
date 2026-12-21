@@ -119,3 +119,8 @@ grant execute on function reactivate_staff(uuid) to authenticated;
 
 -- ── 5. approve_store_request ─────────────────────────────────────────────
 -- See approve_store_request_rpc.sql: role check added, anon revoked.
+
+-- ── 6. Persist split payments ────────────────────────────────────────────
+-- One row per person: [{ person, total, method, change }]. Lets reports
+-- recover the cash leg of a split bill.
+alter table public.orders add column if not exists split_payments jsonb;

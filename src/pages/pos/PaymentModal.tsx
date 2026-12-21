@@ -914,6 +914,13 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
             status: 'paid',
             payment_method: primaryMethod,
             closed_at: new Date().toISOString(),
+            // Persist each person's leg so reports can recover the cash share
+            split_payments: updatedPayments.map((p) => ({
+              person: p.person,
+              total: p.total,
+              method: p.method,
+              change: p.change,
+            })),
             notes:
               (order.notes || '') +
               ' [Split: ' +

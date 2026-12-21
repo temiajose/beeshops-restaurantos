@@ -124,6 +124,14 @@ const netOrderAmount = (o) => (o.order_items || [])
 function cashPortion(o) {
   const pm = (o.payment_method || '').toLowerCase()
   const net = netOrderAmount(o)
+  // Split bills persist each person's leg in split_payments
+  if (Array.isArray(o.split_payments) && o.split_payments.length) {
+    const cash = o.split_payments.reduce(
+      (s, p) => s + (String(p.method || '').toLowerCase() === 'cash' ? Number(p.total) || 0 : 0),
+      0
+    )
+    return Math.min(cash, net)
+  }
   if (pm === 'cash') return net
   const m = pm.match(/^cash\+(transfer|card):([0-9.]+)\+([0-9.]+)$/)
   if (m) return Math.min(parseFloat(m[2]) || 0, net)
