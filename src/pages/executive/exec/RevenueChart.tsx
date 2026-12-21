@@ -36,10 +36,10 @@ export default function RevenueChart({ trendData }: Props) {
           Revenue Trend — Last 7 Days
         </h3>
         <button
-          onClick={() => navigate('/reports')}
+          onClick={() => navigate('/reports?week=1')}
           className="text-brand-400 hover:text-brand-300 text-xs transition-colors"
         >
-          Full report →
+          Weekly report →
         </button>
       </div>
       <p className="text-gray-500 text-[11px] mb-4">8am–8am WAT business days</p>
@@ -47,7 +47,12 @@ export default function RevenueChart({ trendData }: Props) {
         <div className="text-center py-8 text-gray-600 text-sm">No revenue data yet</div>
       ) : (
         <>
-          <div className="relative h-40">
+          <button
+            type="button"
+            onClick={() => navigate('/reports?week=1')}
+            className="relative h-40 w-full cursor-pointer text-left"
+            title="Open the weekly report"
+          >
             {/* horizontal grid */}
             {[0, 0.5, 1].map((f) => (
               <div
@@ -91,7 +96,7 @@ export default function RevenueChart({ trendData }: Props) {
                 </span>
               </div>
             ))}
-          </div>
+          </button>
           <div className="grid grid-cols-7 mt-2">
             {points.map((p) => (
               <p key={p.day} className="text-gray-500 text-[10px] text-center truncate">

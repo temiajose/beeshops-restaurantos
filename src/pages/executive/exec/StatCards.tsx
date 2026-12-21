@@ -16,7 +16,7 @@ export default function StatCards({ stats, onLowStockClick }: Props) {
       icon: TrendingUp,
       color: 'text-green-400',
       bg: 'bg-green-400/10',
-      onClick: () => navigate('/accounting'),
+      onClick: () => navigate('/reports?today=1'),
     },
     {
       label: 'Open Orders',

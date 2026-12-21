@@ -1,5 +1,7 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { createPDF, addTable, savePDF } from '../../lib/pdfExport'
+import OwnerStory from './OwnerStory'
 import { supabase } from '../../lib/supabase'
 import { HelpTooltip } from '../../components/HelpTooltip'
 import { useAuth } from '../../context/AuthContext'
@@ -112,16 +114,25 @@ interface AttendanceEntry {
 }
 interface PaidOrder {
   id: string
+  status?: string
+  closed_at?: string | null
   total_amount?: number
   payment_method?: string
   order_type?: string
   created_at: string
   covers?: number | null
+  order_items?:
+    | {
+        total_price?: number | null
+        status?: string | null
+        return_accepted?: boolean | null
+      }[]
+    | null
   profiles?: { full_name?: string } | null
   tables?: { name?: string; table_categories?: { name?: string } | null } | null
 }
 
-interface Report {
+export interface Report {
   period: string
   reportType: string
   generatedAt: string
@@ -164,11 +175,22 @@ export default function Reports() {
   const toast = useToast()
   const printRef = useRef<HTMLDivElement>(null)
   const now = new Date()
+  const [searchParams] = useSearchParams()
+  // Linked from the owner dashboard: ?today=1 opens today's report,
+  // ?week=1 opens the last 7 business days. Both generate immediately.
+  const requestedRange =
+    searchParams.get('today') === '1' ? 'today' : searchParams.get('week') === '1' ? 'week' : null
+  const todayMode = requestedRange === 'today'
+  const lagosToday = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
 
-  const [reportType, setReportType] = useState('daily')
-  const [selectedDay, setSelectedDay] = useState(now.getDate())
-  const [selectedMonth, setSelectedMonth] = useState(now.getMonth())
-  const [selectedYear, setSelectedYear] = useState(now.getFullYear())
+  const [reportType, setReportType] = useState(requestedRange === 'week' ? 'week' : 'daily')
+  const [selectedDay, setSelectedDay] = useState(todayMode ? lagosToday.getDate() : now.getDate())
+  const [selectedMonth, setSelectedMonth] = useState(
+    todayMode ? lagosToday.getMonth() : now.getMonth()
+  )
+  const [selectedYear, setSelectedYear] = useState(
+    todayMode ? lagosToday.getFullYear() : now.getFullYear()
+  )
   const [loading, setLoading] = useState(false)
   const [report, setReport] = useState<Report | null>(null)
 
@@ -197,6 +219,17 @@ export default function Reports() {
         return lagosDayWindow(d.getFullYear(), d.getMonth(), d.getDate())
       }
       return lagosDayWindow(selectedYear, selectedMonth, selectedDay)
+    } else if (reportType === 'week') {
+      // Last 7 business days (8am–8am WAT), ending with today's session
+      const WAT = 60 * 60 * 1000
+      const wat = new Date(Date.now() + WAT)
+      if (wat.getUTCHours() < 8) wat.setUTCDate(wat.getUTCDate() - 1)
+      wat.setUTCHours(8, 0, 0, 0)
+      const todayStart = new Date(wat.getTime() - WAT)
+      return {
+        start: new Date(todayStart.getTime() - 6 * 86400000).toISOString(),
+        end: new Date(todayStart.getTime() + 86400000).toISOString(),
+      }
     } else if (reportType === 'month') {
       return {
         start: new Date(selectedYear, selectedMonth, 1).toISOString(),
@@ -211,8 +244,30 @@ export default function Reports() {
   }
 
   const getPeriodLabel = () => {
-    if (reportType === 'daily' || reportType === 'zreport')
-      return `${selectedDay} ${MONTHS[selectedMonth]} ${selectedYear} · 8:00 AM – 8:00 AM`
+    if (reportType === 'daily' || reportType === 'zreport') {
+      // Label the session by its actual start date: before 8am "today" is
+      // really yesterday's 8am–8am session.
+      const { start } = getDateBounds()
+      const day = new Date(start).toLocaleDateString('en-NG', {
+        timeZone: 'Africa/Lagos',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
+      return `${day} · 8:00 AM – 8:00 AM`
+    }
+    if (reportType === 'week') {
+      const { start, end } = getDateBounds()
+      const fmt = (iso: string) =>
+        new Date(iso).toLocaleDateString('en-NG', {
+          timeZone: 'Africa/Lagos',
+          day: 'numeric',
+          month: 'short',
+        })
+      // end is 8am of the day after the last session
+      const last = new Date(new Date(end).getTime() - 1)
+      return `${fmt(start)} – ${fmt(last.toISOString())} · 8:00 AM – 8:00 AM`
+    }
     if (reportType === 'month') return `${MONTHS[selectedMonth]} ${selectedYear}`
     return `Year ${selectedYear}`
   }
@@ -260,7 +315,9 @@ export default function Reports() {
           .select(
             '*, profiles(full_name), tables(name, table_categories(name)), order_items(total_price, return_requested, return_accepted, status)'
           )
-          .gte('created_at', start)
+          // Two extra days back so orders opened before the window but settled
+          // inside it are still fetched and attributed by closed_at below.
+          .gte('created_at', new Date(new Date(start).getTime() - 2 * 86400000).toISOString())
           .lte('created_at', end),
         supabase
           .from('order_items')
@@ -286,13 +343,22 @@ export default function Reports() {
           .lte('requested_at', end),
       ])
 
-      const orders = (ordersRes.data || []) as PaidOrder[]
-      const paidOrders = orders.filter(
-        (o) => (o as unknown as { status: string }).status === 'paid'
-      ) as PaidOrder[]
-      const cancelledOrders = orders.filter(
-        (o) => (o as unknown as { status: string }).status === 'cancelled'
-      ).length
+      const allFetchedOrders = (ordersRes.data || []) as PaidOrder[]
+      const startMs = new Date(start).getTime()
+      const endMs = new Date(end).getTime()
+      const time = (iso?: string | null) => (iso ? new Date(iso).getTime() : NaN)
+      // Orders opened in the window (for volume/cancellations)…
+      const orders = allFetchedOrders.filter((o) => {
+        const t = time(o.created_at)
+        return t >= startMs && t <= endMs
+      })
+      // …but revenue belongs to the day the order was settled, exactly like
+      // the owner dashboard KPI: paid and closed inside the 8am–8am window.
+      const paidOrders = allFetchedOrders.filter((o) => {
+        const t = time(o.closed_at)
+        return o.status === 'paid' && t >= startMs && t < endMs
+      })
+      const cancelledOrders = orders.filter((o) => o.status === 'cancelled').length
       const allItems = (orderItemsRes.data || []) as {
         quantity?: number
         total_price?: number
@@ -343,12 +409,13 @@ export default function Reports() {
         return i.orders?.status === 'paid' && !cancelled && !returned
       })
 
+      // Per-order net comes from each paid order itself (same rule as the
+      // owner KPI): non-cancelled items, minus accepted returns.
       const perOrderNet: Record<string, number> = {}
-      filteredItems.forEach((i) => {
-        const id = i.order_id || ''
-        if (!id) return
-        const rev = i.total_price || (i.unit_price || 0) * (i.quantity || 0)
-        perOrderNet[id] = (perOrderNet[id] || 0) + rev
+      paidOrders.forEach((o) => {
+        perOrderNet[o.id] = (o.order_items || [])
+          .filter((i) => !i.return_accepted && String(i.status || '').toLowerCase() !== 'cancelled')
+          .reduce((s, i) => s + (i.total_price || 0), 0)
       })
 
       const grossRevenue = Object.values(perOrderNet).reduce((s, v) => s + v, 0)
@@ -646,6 +713,15 @@ export default function Reports() {
     savePDF(doc, 'report-' + r.period.replace(/ /g, '-') + '.pdf')
   }
 
+  // Auto-generate once when arriving from the owner dashboard's Today's Revenue card
+  const autoRan = useRef(false)
+  useEffect(() => {
+    if (!requestedRange || autoRan.current) return
+    autoRan.current = true
+    void generateReport()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const chartData = report?.reportType === 'daily' ? report?.hourlyData : report?.dailyBreakdown
 
   return (
@@ -705,6 +781,7 @@ export default function Reports() {
                 {(
                   [
                     ['daily', 'Daily'],
+                    ['week', 'Weekly'],
                     ['month', 'Monthly'],
                     ['year', 'Annual'],
                     ['zreport', 'Z-Report'],
@@ -803,11 +880,13 @@ export default function Reports() {
                   <h1 className="text-white font-bold text-2xl">
                     {report.reportType === 'daily'
                       ? 'Daily'
-                      : report.reportType === 'month'
-                        ? 'Monthly'
-                        : report.reportType === 'zreport'
-                          ? 'Z-Report (End of Day)'
-                          : 'Annual'}{' '}
+                      : report.reportType === 'week'
+                        ? 'Weekly'
+                        : report.reportType === 'month'
+                          ? 'Monthly'
+                          : report.reportType === 'zreport'
+                            ? 'Z-Report (End of Day)'
+                            : 'Annual'}{' '}
                     Report
                   </h1>
                   <p className="text-brand-400 text-lg font-semibold">{report.period}</p>
@@ -817,7 +896,12 @@ export default function Reports() {
                   <p className="text-white font-bold text-3xl">
                     ₦{report.totalRevenue.toLocaleString()}
                   </p>
-                  <p className="text-gray-400 text-sm">Total Revenue</p>
+                  <p className="text-gray-400 text-sm">
+                    Total Revenue
+                    {report.roomRevenue > 0
+                      ? ` (F&B ₦${report.grossRevenue.toLocaleString()} + Rooms ₦${report.roomRevenue.toLocaleString()})`
+                      : ''}
+                  </p>
                   <button
                     onClick={() => exportReportPDF(report)}
                     className="mt-2 flex items-center gap-1.5 text-xs bg-brand-500 hover:bg-brand-400 text-black font-bold px-3 py-1.5 rounded-xl ml-auto"
@@ -915,6 +999,14 @@ export default function Reports() {
                 </div>
               ))}
             </div>
+
+            {['daily', 'week', 'zreport'].includes(report.reportType) && (
+              <OwnerStory
+                report={report}
+                windowStart={getDateBounds().start}
+                windowEnd={getDateBounds().end}
+              />
+            )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-plum-900 border border-plum-800 rounded-2xl p-5">
