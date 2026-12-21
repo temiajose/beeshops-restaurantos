@@ -18,6 +18,7 @@ const GrillerKDS = lazy(() => import('./pages/kds/GrillerKDS'))
 const MixologistKDS = lazy(() => import('./pages/kds/MixologistKDS'))
 // Management — managers only
 const Management = lazy(() => import('./pages/management/Management'))
+const TablesOverview = lazy(() => import('./pages/tables/TablesOverview'))
 // Executive — owner only
 const Executive = lazy(() => import('./pages/executive/Executive'))
 // Accounting suite
@@ -163,6 +164,18 @@ function AppRoutes() {
                 <RoleGuard allowed={[...OWNER_LEVEL_ROLES, 'manager']}>
                   <EB title="Management error">
                     <Management />
+                  </EB>
+                </RoleGuard>
+              </PrivateRoute>
+            }
+          />
+          <Route
+            path="/tables"
+            element={
+              <PrivateRoute>
+                <RoleGuard allowed={[...OWNER_LEVEL_ROLES, 'manager', 'supervisor']}>
+                  <EB title="Tables error">
+                    <TablesOverview />
                   </EB>
                 </RoleGuard>
               </PrivateRoute>

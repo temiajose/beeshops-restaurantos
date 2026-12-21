@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { requestPushPermission } from '../hooks/usePushNotifications'
-import { supabase } from '../lib/supabase'
 import BrandLogo from './BrandLogo'
 import {
   LayoutDashboard,
@@ -21,7 +20,6 @@ import {
   Menu,
   X,
   BarChart2,
-  ChevronDown,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -70,14 +68,6 @@ const NAV_ITEMS: Record<string, NavItem[]> = {
 }
 
 const BARE_ROLES = ['kitchen', 'bar', 'griller', 'waitron', 'games_master', 'shisha_attendant']
-const ZONES = ['Outdoor', 'Indoor', 'VIP Lounge', 'The Nook']
-
-interface TableRow {
-  id: string
-  name: string
-  status: string
-  table_categories?: { name: string } | null
-}
 
 function NavButton({
   item,
@@ -101,78 +91,6 @@ function NavButton({
   )
 }
 
-function TableWidget({ tables }: { tables: TableRow[] }) {
-  const [collapsed, setCollapsed] = useState(true)
-  const occupiedCount = tables.filter((t) => t.status === 'occupied').length
-  const freeCount = tables.filter((t) => t.status === 'available').length
-
-  return (
-    <div className="px-3 py-2 border-b border-plum-800">
-      <button
-        type="button"
-        onClick={() => setCollapsed((v) => !v)}
-        className="w-full flex items-center justify-between gap-2 px-1"
-        title={collapsed ? 'Show tables' : 'Hide tables'}
-      >
-        <p className="text-gray-500 text-xs font-medium uppercase tracking-wider">Tables</p>
-        <div className="flex items-center gap-2 text-[10px] text-gray-500">
-          <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-sm bg-brand-500 inline-block" />
-            {occupiedCount}
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-sm bg-plum-700 inline-block" />
-            {freeCount}
-          </span>
-          <ChevronDown
-            size={14}
-            className={`text-gray-600 transition-transform ${collapsed ? '' : 'rotate-180'}`}
-          />
-        </div>
-      </button>
-
-      {!collapsed && (
-        <>
-          <div className="mt-2 max-h-32 overflow-y-auto pr-1">
-            {ZONES.map((zone) => {
-              const zone_tables = tables.filter((t) => t.table_categories?.name === zone)
-              if (!zone_tables.length) return null
-              return (
-                <div key={zone} className="mb-2">
-                  <p className="text-gray-600 text-[9px] uppercase tracking-wider px-0.5 mb-1">
-                    {zone}
-                  </p>
-                  <div className="flex flex-wrap gap-1">
-                    {zone_tables.map((t) => (
-                      <div
-                        key={t.id}
-                        title={`${t.name} — ${t.status}`}
-                        className={`w-4 h-4 rounded-sm flex items-center justify-center text-[8px] font-bold cursor-default
-                    ${t.status === 'occupied' ? 'bg-brand-500 text-black' : t.status === 'reserved' ? 'bg-red-500 text-white' : 'bg-plum-700 text-gray-400'}`}
-                      >
-                        {t.name?.replace(/[^0-9]/g, '') || '·'}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-          <div className="flex items-center gap-3 mt-2 px-1">
-            <span className="flex items-center gap-1 text-[10px] text-gray-500">
-              <span className="w-2 h-2 rounded-sm bg-brand-500 inline-block" /> {occupiedCount}{' '}
-              occupied
-            </span>
-            <span className="flex items-center gap-1 text-[10px] text-gray-500">
-              <span className="w-2 h-2 rounded-sm bg-plum-700 inline-block" /> {freeCount} free
-            </span>
-          </div>
-        </>
-      )}
-    </div>
-  )
-}
-
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const { profile, signOut } = useAuth()
   const role = profile?.role || ''
@@ -188,27 +106,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const granted = await requestPushPermission(profile.id)
     setNotifPermission(granted ? 'granted' : 'denied')
   }
-  const [tables, setTables] = useState<TableRow[]>([])
-
-  useEffect(() => {
-    if (!['owner', 'general_manager', 'manager'].includes(role)) return
-    const fetchTables = async () => {
-      const { data } = await supabase
-        .from('tables')
-        .select('id, name, status, category_id, table_categories(name)')
-        .order('name')
-      if (data) setTables(data as unknown as TableRow[])
-    }
-    fetchTables()
-    const ch = supabase
-      .channel('shell-tables')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'tables' }, fetchTables)
-      .subscribe()
-    return () => {
-      supabase.removeChannel(ch)
-    }
-  }, [role])
-
   useEffect(() => {
     setDrawerOpen(false)
   }, [location.pathname])
@@ -246,9 +143,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               />
             ))}
           </nav>
-          {['owner', 'general_manager', 'manager'].includes(role) && tables.length > 0 && (
-            <TableWidget tables={tables} />
-          )}
           <div className="px-3 py-3 border-t border-plum-800 space-y-2">
             {notifPermission !== 'granted' && (
               <button

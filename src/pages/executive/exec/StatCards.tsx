@@ -32,7 +32,7 @@ export default function StatCards({ stats, onLowStockClick }: Props) {
       icon: LayoutDashboard,
       color: 'text-blue-400',
       bg: 'bg-blue-400/10',
-      onClick: () => navigate('/management?tab=orders'),
+      onClick: () => navigate('/tables'),
     },
     {
       label: 'Occupied Rooms',
