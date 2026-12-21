@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Trophy, RefreshCw, Download, Printer } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
+import { businessDayKey, businessDayStart, DAY_MS } from '../../../lib/wat'
 
 type Period = 'today' | 'week' | 'month' | 'quarter'
 
@@ -13,38 +14,35 @@ interface WaitronRow {
 }
 
 function getRange(period: Period) {
-  const wat = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
-  const start = new Date(wat)
-  start.setHours(8, 0, 0, 0)
-  if (wat.getHours() < 8) start.setDate(start.getDate() - 1)
-
+  // Same 8am WAT business-day windows as Reports/Analytics/Accounting
+  const s = businessDayStart(0)
+  const dayEnd = new Date(s.getTime() + DAY_MS)
+  const key = businessDayKey(s)
   if (period === 'today') {
-    const end = new Date(start)
-    end.setDate(end.getDate() + 1)
-    return { start: start.toISOString(), end: end.toISOString(), label: 'Today' }
+    return { start: s.toISOString(), end: dayEnd.toISOString(), label: 'Today' }
   }
   if (period === 'week') {
-    const s = new Date(start)
-    s.setDate(s.getDate() - s.getDay()) // Sunday
-    s.setHours(8, 0, 0, 0)
-    const end = new Date(start)
-    end.setDate(end.getDate() + 1)
-    return { start: s.toISOString(), end: end.toISOString(), label: 'This Week' }
+    return {
+      start: new Date(s.getTime() - 6 * DAY_MS).toISOString(),
+      end: dayEnd.toISOString(),
+      label: 'This Week',
+    }
   }
   if (period === 'month') {
-    const s = new Date(start.getFullYear(), start.getMonth(), 1)
-    s.setHours(8, 0, 0, 0)
-    const end = new Date(start)
-    end.setDate(end.getDate() + 1)
-    return { start: s.toISOString(), end: end.toISOString(), label: 'This Month' }
+    return {
+      start: new Date(`${key.slice(0, 7)}-01T08:00:00+01:00`).toISOString(),
+      end: dayEnd.toISOString(),
+      label: 'This Month',
+    }
   }
-  // quarter
-  const qMonth = Math.floor(start.getMonth() / 3) * 3
-  const s = new Date(start.getFullYear(), qMonth, 1)
-  s.setHours(8, 0, 0, 0)
-  const end = new Date(start)
-  end.setDate(end.getDate() + 1)
-  return { start: s.toISOString(), end: end.toISOString(), label: 'This Quarter' }
+  const qStartMonth = Math.floor((Number(key.slice(5, 7)) - 1) / 3) * 3 + 1
+  return {
+    start: new Date(
+      `${key.slice(0, 4)}-${String(qStartMonth).padStart(2, '0')}-01T08:00:00+01:00`
+    ).toISOString(),
+    end: dayEnd.toISOString(),
+    label: 'This Quarter',
+  }
 }
 
 export default function StaffPerformanceTab() {
