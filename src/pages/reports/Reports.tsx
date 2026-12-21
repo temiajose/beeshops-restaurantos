@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { createPDF, addTable, savePDF } from '../../lib/pdfExport'
 import OwnerStory from './OwnerStory'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { HelpTooltip } from '../../components/HelpTooltip'
 import { useAuth } from '../../context/AuthContext'
 import {
@@ -171,6 +172,17 @@ export interface Report {
 }
 
 const PAGE_SIZE = 1000
+
+/** Paged query that keeps the `{ data }` shape of a Supabase result. */
+async function pagedRows<T>(
+  build: (
+    from: number,
+    to: number
+  ) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+  label = 'query'
+) {
+  return { data: await fetchAllRows(build, label) }
+}
 
 /**
  * Every paid order settled in [start, end), paged past PostgREST's 1000-row
@@ -399,21 +411,83 @@ export default function Reports() {
         // (PostgREST caps a single response at 1000 rows)
         fetchAllPaidOrders(start, end),
         fetchAllReportItems(start, end),
-        supabase.from('payouts').select('*').gte('created_at', start).lte('created_at', end),
-        supabase
-          .from('till_sessions')
-          .select('*, profiles(full_name)')
-          .gte('opened_at', start)
-          .lte('opened_at', end),
-        supabase.from('debtors').select('*').gte('created_at', start).lte('created_at', end),
-        supabase.from('room_stays').select('*').gte('created_at', start).lte('created_at', end),
-        supabase.from('void_log').select('*').gte('created_at', start).lte('created_at', end),
-        supabase.from('attendance').select('*').gte('clock_in', start).lte('clock_in', end),
-        supabase
-          .from('returns_log')
-          .select('id, item_name, quantity, item_total, status, requested_at')
-          .gte('requested_at', start)
-          .lte('requested_at', end),
+        pagedRows(
+          (f, t) =>
+            supabase
+              .from('payouts')
+              .select('*')
+              .gte('created_at', start)
+              .lt('created_at', end)
+              .order('created_at')
+              .range(f, t),
+          'report payouts'
+        ),
+        pagedRows(
+          (f, t) =>
+            supabase
+              .from('till_sessions')
+              .select('*, profiles(full_name)')
+              .gte('opened_at', start)
+              .lt('opened_at', end)
+              .order('opened_at')
+              .range(f, t),
+          'report tills'
+        ),
+        pagedRows(
+          (f, t) =>
+            supabase
+              .from('debtors')
+              .select('*')
+              .gte('created_at', start)
+              .lt('created_at', end)
+              .order('created_at')
+              .range(f, t),
+          'report debtors'
+        ),
+        pagedRows(
+          (f, t) =>
+            supabase
+              .from('room_stays')
+              .select('*')
+              .gte('created_at', start)
+              .lt('created_at', end)
+              .order('created_at')
+              .range(f, t),
+          'report room stays'
+        ),
+        pagedRows(
+          (f, t) =>
+            supabase
+              .from('void_log')
+              .select('*')
+              .gte('created_at', start)
+              .lt('created_at', end)
+              .order('created_at')
+              .range(f, t),
+          'report voids'
+        ),
+        pagedRows(
+          (f, t) =>
+            supabase
+              .from('attendance')
+              .select('*')
+              .gte('clock_in', start)
+              .lt('clock_in', end)
+              .order('clock_in')
+              .range(f, t),
+          'report attendance'
+        ),
+        pagedRows(
+          (f, t) =>
+            supabase
+              .from('returns_log')
+              .select('id, item_name, quantity, item_total, status, requested_at')
+              .gte('requested_at', start)
+              .lt('requested_at', end)
+              .order('requested_at')
+              .range(f, t),
+          'report returns'
+        ),
       ])
 
       // Orders placed in the window (volume + cancellations)
