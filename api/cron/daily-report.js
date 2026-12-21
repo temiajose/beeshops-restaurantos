@@ -245,6 +245,7 @@ async function sendDailyReport(res) {
 
   const [
     { data: orders },
+    { data: settledOrders },
     { data: orderItems },
     { data: returnsLog },
     { data: tillSessions },
@@ -256,6 +257,8 @@ async function sendDailyReport(res) {
     { data: reservations },
   ] = await Promise.all([
     paged(supabase.from('orders').select('*, profiles(full_name), tables(name, table_categories(name)), covers, order_items(total_price, return_requested, return_accepted, status)').gte('created_at', start).lt('created_at', end).order('created_at'), 'daily orders'),
+    // Paid sales are attributed by settlement time, same rule as the Reports page
+    paged(supabase.from('orders').select('*, profiles(full_name), tables(name, table_categories(name)), covers, order_items(total_price, return_requested, return_accepted, status)').eq('status', 'paid').gte('closed_at', start).lt('closed_at', end).order('closed_at'), 'daily settled orders'),
     paged(supabase.from('order_items').select('*, menu_items(name, menu_categories(name))').gte('created_at', start).lt('created_at', end).neq('status', 'cancelled').order('created_at'), 'daily order items'),
     paged(supabase.from('returns_log').select('*').gte('requested_at', start).lt('requested_at', end).order('requested_at'), 'daily returns'),
     paged(supabase.from('till_sessions').select('*, profiles(full_name)').gte('opened_at', start).lt('opened_at', end).order('opened_at'), 'till sessions'),
@@ -267,7 +270,7 @@ async function sendDailyReport(res) {
     paged(supabase.from('reservations').select('*').gte('created_at', start).lt('created_at', end).order('created_at'), 'reservations'),
   ])
 
-  const paid       = (orders || []).filter(o => o.status === 'paid')
+  const paid       = settledOrders || []
   const openOrders = (orders || []).filter(o => o.status === 'open')
   const totalRev   = paid.reduce((s, o) => s + netOrderAmount(o), 0)
   const avgOrder   = paid.length ? totalRev / paid.length : 0
@@ -341,8 +344,9 @@ async function sendDailyReport(res) {
 async function sendWeeklyReport(res) {
   const { start, end, label, short } = getWeekWindowWAT()
 
-  const [orders, orderItems, returnsLog, payouts, debtors, inventory, roomStays, reservations] = await Promise.all([
+  const [orders, settledOrders, orderItems, returnsLog, payouts, debtors, inventory, roomStays, reservations] = await Promise.all([
     paged(supabase.from('orders').select('*, profiles(full_name), tables(name, table_categories(name)), covers, order_items(total_price, return_requested, return_accepted, status)').gte('created_at', start).lt('created_at', end).order('created_at'), 'weekly orders'),
+    paged(supabase.from('orders').select('*, profiles(full_name), tables(name, table_categories(name)), covers, order_items(total_price, return_requested, return_accepted, status)').eq('status', 'paid').gte('closed_at', start).lt('closed_at', end).order('closed_at'), 'weekly settled orders'),
     paged(supabase.from('order_items').select('*, menu_items(name, menu_categories(name))').gte('created_at', start).lt('created_at', end).neq('status', 'cancelled').order('created_at'), 'weekly order items'),
     paged(supabase.from('returns_log').select('*').gte('requested_at', start).lt('requested_at', end).order('requested_at'), 'weekly returns'),
     paged(supabase.from('payouts').select('*').gte('created_at', start).lt('created_at', end).order('created_at'), 'weekly payouts'),
@@ -353,7 +357,7 @@ async function sendWeeklyReport(res) {
   ])
 
   const inv      = (inventory?.data || [])
-  const paid     = (orders?.data || []).filter(o => o.status === 'paid')
+  const paid     = settledOrders?.data || []
   const totalRev = paid.reduce((s, o) => s + netOrderAmount(o), 0)
   const avgOrder = paid.length ? totalRev / paid.length : 0
 

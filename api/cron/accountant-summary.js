@@ -72,6 +72,7 @@ export default async function handler(req, res) {
 
     const [
       { data: orders },
+      { data: settledOrders },
       { data: orderItems },
       { data: returnsLog },
       { data: payouts },
@@ -81,12 +82,22 @@ export default async function handler(req, res) {
       { data: debtors },
     ] = await Promise.all([
       paged(supabase.from('orders').select('*, profiles(full_name), tables(name), order_items(*, menu_items(name))').gte('created_at', start).lt('created_at', end).order('created_at'), 'daily orders'),
+      // Paid sales are attributed by settlement time, same rule as the Reports page
+      paged(supabase.from('orders').select('*, profiles(full_name), tables(name), order_items(*, menu_items(name))').eq('status', 'paid').gte('closed_at', start).lt('closed_at', end).order('closed_at'), 'daily settled orders'),
       paged(supabase.from('order_items').select('*, menu_items(name, menu_categories(name))').gte('created_at', start).lt('created_at', end).neq('status', 'cancelled').order('created_at'), 'daily order items'),
       paged(supabase.from('returns_log').select('*').gte('requested_at', start).lt('requested_at', end).order('requested_at'), 'daily returns'),
       paged(supabase.from('payouts').select('*, profiles(full_name)').gte('created_at', start).lt('created_at', end).order('created_at'), 'daily payouts'),
       paged(supabase.from('attendance').select('*').eq('date', dateStr), 'attendance'),
-      supabase.from('settings').select('value').eq('id', `recon_${dateKey}`).single(),
-      supabase.from('settings').select('value').eq('id', `manifest_${dateKey}`).single(),
+      supabase
+        .from('settings')
+        .select('value')
+        .eq('id', `recon_${dateKey}`)
+        .maybeSingle(),
+      supabase
+        .from('settings')
+        .select('value')
+        .eq('id', `manifest_${dateKey}`)
+        .maybeSingle(),
       paged(supabase.from('debtors').select('*').gt('current_balance', 0), 'debtors'),
     ])
 
@@ -99,7 +110,7 @@ export default async function handler(req, res) {
     const manifestNotes = (manifestData?.value || '').toString().trim()
 
     // Revenue
-    const paid = (orders || []).filter(o => o.status === 'paid')
+    const paid = settledOrders || []
     const netOrderAmount = (o) => (o.order_items || [])
       .filter(i => !i.return_accepted && (i.status || '').toLowerCase() !== 'cancelled')
       .reduce((s, i) => s + (i.total_price || 0), 0)

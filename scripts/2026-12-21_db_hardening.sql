@@ -124,3 +124,8 @@ grant execute on function reactivate_staff(uuid) to authenticated;
 -- One row per person: [{ person, total, method, change }]. Lets reports
 -- recover the cash leg of a split bill.
 alter table public.orders add column if not exists split_payments jsonb;
+
+-- ── 7. payouts.paid_to ───────────────────────────────────────────────────
+-- The UI records a free-text payee but the column was never created, so
+-- every payouts select/insert containing it failed.
+alter table public.payouts add column if not exists paid_to text;
