@@ -1,6 +1,23 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Package, RefreshCw, Search, Download, Filter, Check, X } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
+import { fetchAllRows } from '../../../lib/fetchAll'
+
+/** Inventory, paged past PostgREST's 1000-row cap, in Supabase result shape. */
+async function pagedInventory() {
+  const data = await fetchAllRows(
+    (f, t) =>
+      supabase
+        .from('inventory')
+        .select('id, item_name, category, unit, current_stock, minimum_stock, cost_price')
+        .eq('is_active', true)
+        .order('current_stock', { ascending: false })
+        .order('id')
+        .range(f, t),
+    'inventory'
+  )
+  return { data }
+}
 import { useAuth } from '../../../context/AuthContext'
 import { useToast } from '../../../context/ToastContext'
 import { audit } from '../../../lib/audit'
@@ -68,11 +85,7 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
     dayEnd.setDate(dayEnd.getDate() + 1)
 
     const [{ data: inv }, { data: reqs }] = await Promise.all([
-      supabase
-        .from('inventory')
-        .select('id, item_name, category, unit, current_stock, minimum_stock, cost_price')
-        .eq('is_active', true)
-        .order('current_stock', { ascending: false }),
+      pagedInventory(),
       supabase
         .from('store_requests')
         .select(

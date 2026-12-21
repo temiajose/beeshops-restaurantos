@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ThumbsDown, ThumbsUp, RefreshCw } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
+import { fetchAllRows } from '../../../lib/fetchAll'
 
 type RatingRow = {
   id: string
@@ -107,14 +108,19 @@ export default function ServiceRatingsTab() {
     setError(null)
     const { start, end } = periodWindow(p, d)
     try {
-      const { data, error: fetchError } = await supabase
-        .from('service_ratings')
-        .select('id, zone_id, zone_name, rating, created_at')
-        .gte('created_at', start)
-        .lt('created_at', end)
-        .order('created_at', { ascending: false })
-        .limit(5000)
-      if (fetchError) throw fetchError
+      // .limit(5000) cannot beat PostgREST's 1000-row cap: page instead
+      const data = await fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('service_ratings')
+            .select('id, zone_id, zone_name, rating, created_at')
+            .gte('created_at', start)
+            .lt('created_at', end)
+            .order('created_at', { ascending: false })
+            .order('id')
+            .range(f, t),
+        'service ratings'
+      )
       setRows((data || []) as RatingRow[])
     } catch {
       setError('Could not load ratings (service_ratings table not found or access denied).')
