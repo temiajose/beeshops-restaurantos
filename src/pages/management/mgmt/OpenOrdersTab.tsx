@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { ShoppingBag, XCircle, Edit2, AlertTriangle, CheckCircle, X, Trash2 } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
+import { fetchAllRows } from '../../../lib/fetchAll'
 import { audit } from '../../../lib/audit'
 import { useAuth } from '../../../context/AuthContext'
 import { useToast } from '../../../context/ToastContext'
@@ -139,14 +140,20 @@ export default function OpenOrdersTab() {
   }
 
   const fetchOrders = useCallback(async () => {
-    const { data, error } = await supabase
-      .from('orders')
-      .select(
-        '*, table_id, tables(name, table_categories(name)), profiles(full_name), order_items(*, menu_items(name, menu_categories(name, destination)))'
-      )
-      .eq('status', 'open')
-      .order('created_at', { ascending: false })
-    if (!error) setOrders(data || [])
+    const data = await fetchAllRows(
+      (f, t) =>
+        supabase
+          .from('orders')
+          .select(
+            '*, table_id, tables(name, table_categories(name)), profiles(full_name), order_items(*, menu_items(name, menu_categories(name, destination)))'
+          )
+          .eq('status', 'open')
+          .order('created_at', { ascending: false })
+          .order('id')
+          .range(f, t),
+      'open orders'
+    )
+    setOrders(data || [])
     setLoading(false)
   }, [])
 

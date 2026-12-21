@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { Bell, CheckCircle, X } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -19,18 +20,20 @@ export default function WaiterCalls() {
   const [calls, setCalls] = useState<WaiterCall[]>([])
 
   const fetchCalls = useCallback(async () => {
-    let query = supabase
-      .from('waiter_calls')
-      .select('id, table_name, waitron_id, waitron_name, called_at, status')
-      .eq('status', 'pending')
-      .order('called_at', { ascending: false })
-
-    if (profile?.role === 'waitron') {
-      query = query.eq('waitron_id', profile.id)
-    }
-
-    const { data } = await query
-    setCalls((data as WaiterCall[]) || [])
+    const rows = await fetchAllRows((f, t) => {
+      let query = supabase
+        .from('waiter_calls')
+        .select('id, table_name, waitron_id, waitron_name, called_at, status')
+        .eq('status', 'pending')
+        .order('called_at', { ascending: false })
+        .order('id')
+        .range(f, t)
+      if (profile?.role === 'waitron') {
+        query = query.eq('waitron_id', profile.id)
+      }
+      return query
+    }, 'waiter calls')
+    setCalls((rows as WaiterCall[]) || [])
   }, [profile?.id, profile?.role])
 
   useEffect(() => {
