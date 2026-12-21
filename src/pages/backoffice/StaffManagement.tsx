@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
+import { createClient } from '@supabase/supabase-js'
 
 import {
   ArrowLeft,
@@ -159,6 +160,22 @@ export default function StaffManagement({ onBack }: Props) {
   })
   const f = (v: Partial<StaffForm>) => setForm((prev) => ({ ...prev, ...v }))
 
+  // Staff writes go through the server endpoint: a PIN session has no
+  // Supabase JWT, so direct profile writes are blocked by RLS.
+  const staffAdmin = async (body: Record<string, unknown>) => {
+    const res = await fetch('/api/admin/staff', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-internal-secret': (import.meta.env.VITE_INTERNAL_API_SECRET as string) ?? '',
+      },
+      body: JSON.stringify(body),
+    })
+    const payload = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(payload?.error || 'Staff update failed')
+    return payload as { ok: boolean; id?: string }
+  }
+
   useEffect(() => {
     fetchStaff()
   }, [])
@@ -254,15 +271,7 @@ export default function StaffManagement({ onBack }: Props) {
     setSaving(true)
     try {
       const nextRoles = [...customRoles, { role: normalized, access: roleForm.access }]
-      const { error } = await supabase.from('settings').upsert(
-        {
-          id: 'staff_roles_custom',
-          value: JSON.stringify(nextRoles),
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'id' }
-      )
-      if (error) throw error
+      await staffAdmin({ action: 'save_role', roles: nextRoles })
       setCustomRoles(nextRoles)
       f({ role: normalized })
       setRoleForm({ name: '', access: 'office' })
@@ -298,29 +307,11 @@ export default function StaffManagement({ onBack }: Props) {
 
     setSaving(true)
     try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession()
-      if (!session?.access_token)
-        throw new Error('You need to log in again before resetting passwords')
-
-      const res = await fetch('/api/staff-reset-password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          staffId: editingStaff.id,
-          newPassword: resetPasswordForm.password,
-        }),
+      await staffAdmin({
+        action: 'reset_password',
+        id: editingStaff.id,
+        password: resetPasswordForm.password,
       })
-
-      const payload = await res.json().catch(() => ({}))
-      if (!res.ok) {
-        throw new Error(payload?.error || payload?.message || 'Failed to reset staff password')
-      }
-
       setResetPasswordForm({ password: '', confirm: '' })
       toast.success('Password Updated', `${editingStaff.full_name}'s password was reset`)
     } catch (e) {
@@ -351,28 +342,35 @@ export default function StaffManagement({ onBack }: Props) {
           is_active: form.is_active,
         }
         if (form.pin) updates.pin = form.pin
-        const { error } = await supabase.from('profiles').update(updates).eq('id', editingStaff.id)
-        if (error) throw error
+        await staffAdmin({ action: 'save', profile: { id: editingStaff.id, ...updates } })
       } else if (isFloorRole(form.role)) {
-        const { error } = await supabase.from('profiles').insert({
-          id: crypto.randomUUID(),
-          full_name: form.full_name,
-          email: form.email || null,
-          phone: form.phone,
-          role: form.role,
-          pin: form.pin,
-          hire_date: form.hire_date,
-          emergency_contact: form.emergency_contact,
-          notes: form.notes,
-          is_active: true,
+        await staffAdmin({
+          action: 'save',
+          profile: {
+            full_name: form.full_name,
+            email: form.email || null,
+            phone: form.phone,
+            role: form.role,
+            pin: form.pin,
+            hire_date: form.hire_date,
+            emergency_contact: form.emergency_contact,
+            notes: form.notes,
+            is_active: true,
+          },
         })
-        if (error) throw error
       } else {
         // Office staff (auditor, accountant, manager, owner) need auth accounts.
         // Use a separate Supabase client to avoid disrupting the current session.
         let userId: string
         try {
-          const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+          // Throwaway client: signing up must not replace the session the
+          // manager is currently using.
+          const authClient = createClient(
+            import.meta.env.VITE_SUPABASE_URL as string,
+            import.meta.env.VITE_SUPABASE_ANON_KEY as string,
+            { auth: { persistSession: false, autoRefreshToken: false } }
+          )
+          const { data: signUpData, error: signUpError } = await authClient.auth.signUp({
             email: form.email,
             password: form.password,
             options: { data: { full_name: form.full_name } },
@@ -433,8 +431,7 @@ export default function StaffManagement({ onBack }: Props) {
           notes: form.notes,
           is_active: true,
         }
-        const { error: upsertError } = await supabase.from('profiles').upsert(profileData)
-        if (upsertError) throw upsertError
+        await staffAdmin({ action: 'save', profile: profileData })
       }
       await fetchStaff()
       setSaving(false)
@@ -449,12 +446,14 @@ export default function StaffManagement({ onBack }: Props) {
   }
 
   const toggleActive = async (member: Profile) => {
-    const { error } = await supabase
-      .from('profiles')
-      .update({ is_active: !(member as unknown as { is_active?: boolean }).is_active })
-      .eq('id', member.id)
-    if (error) {
-      toast.error('Error', 'Failed to update staff status: ' + error.message)
+    try {
+      await staffAdmin({
+        action: 'toggle_active',
+        id: member.id,
+        is_active: !(member as unknown as { is_active?: boolean }).is_active,
+      })
+    } catch (e) {
+      toast.error('Error', 'Failed to update staff status: ' + (e as Error).message)
       return
     }
     fetchStaff()

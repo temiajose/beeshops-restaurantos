@@ -200,7 +200,7 @@ function MixologistKDSInner() {
             .gte('created_at', since)
             .in('status', ['pending', 'preparing'])
             .or(
-              'destination.eq.mixologist,destination.eq.cocktail,destination.eq.cocktails,destination.eq.mixo,destination.eq.mixology'
+              'destination.eq.mixologist,destination.eq.cocktail,destination.eq.cocktails,destination.eq.mixo,destination.eq.mixology,destination.is.null'
             )
             .order('created_at', { ascending: true })
             .order('id', { ascending: true })
@@ -436,6 +436,25 @@ function MixologistKDSInner() {
       toast.error('Error', 'Failed to accept return')
       return
     }
+    // Take the returned item off the bill, or the waitron is charged for it.
+    const { data: itemData } = await supabase
+      .from('order_items')
+      .select('order_id')
+      .eq('id', itemId)
+      .single()
+    if (itemData) {
+      const { data: remaining } = await supabase
+        .from('order_items')
+        .select('total_price, return_accepted')
+        .eq('order_id', itemData.order_id)
+      const newTotal = (remaining || [])
+        .filter((r: { return_accepted?: boolean }) => !r.return_accepted)
+        .reduce((sum: number, r: { total_price: number }) => sum + (r.total_price || 0), 0)
+      await supabase
+        .from('orders')
+        .update({ total_amount: newTotal, updated_at: new Date().toISOString() })
+        .eq('id', itemData.order_id)
+    }
     await supabase
       .from('returns_log')
       .update({
@@ -595,13 +614,22 @@ function MixologistKDSInner() {
     }
     document.addEventListener('visibilitychange', onVisible)
 
+    // Coalesce bursts of realtime events into one refetch.
+    let refetchTimer: ReturnType<typeof setTimeout> | null = null
+    const scheduleFetch = () => {
+      if (refetchTimer) clearTimeout(refetchTimer)
+      refetchTimer = setTimeout(() => {
+        if (document.visibilityState === 'visible') fetchOrders()
+      }, 500)
+    }
     const sub = supabase
       .channel('mixologist-kds')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'order_items' }, fetchOrders)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'order_items' }, scheduleFetch)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'settings' }, loadRequests)
       .subscribe()
     return () => {
       clearInterval(pollTimer)
+      if (refetchTimer) clearTimeout(refetchTimer)
       document.removeEventListener('visibilitychange', onVisible)
       supabase.removeChannel(sub)
     }

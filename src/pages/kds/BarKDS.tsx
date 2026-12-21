@@ -339,8 +339,8 @@ function BarKDSInner() {
     async (d?: string) => {
       if (!profile) return
       const targetDate = d || historyDate
-      const dayStart = new Date(targetDate)
-      dayStart.setHours(8, 0, 0, 0)
+      // 8am business-day boundary in Lagos time, regardless of device TZ
+      const dayStart = new Date(targetDate + 'T08:00:00+01:00')
       const dayEnd = new Date(dayStart)
       dayEnd.setDate(dayEnd.getDate() + 1)
       const rows = await fetchAllRows<any>(
@@ -630,6 +630,14 @@ function BarKDSInner() {
       fetchReturnHistory()
       loadMixoRequests()
     }, 120000)
+    // Coalesce bursts of realtime events into one refetch.
+    let refetchTimer: ReturnType<typeof setTimeout> | null = null
+    const scheduleFetch = () => {
+      if (refetchTimer) clearTimeout(refetchTimer)
+      refetchTimer = setTimeout(() => {
+        if (document.visibilityState === 'visible') fetchOrders()
+      }, 500)
+    }
     const channel = supabase
       .channel('bar-channel')
       .on(
@@ -637,10 +645,7 @@ function BarKDSInner() {
         // Wake up immediately when any new item is created (any station).
         // fetchOrders still pulls only pending/preparing bar items.
         { event: 'INSERT', schema: 'public', table: 'order_items' },
-        () => {
-          if (document.visibilityState !== 'visible') return
-          fetchOrders()
-        }
+        scheduleFetch
       )
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders' }, () => {
         if (document.visibilityState !== 'visible') return
@@ -660,6 +665,7 @@ function BarKDSInner() {
       clearInterval(tickTimer)
       clearInterval(pollTimer)
       clearInterval(slowPollTimer)
+      if (refetchTimer) clearTimeout(refetchTimer)
       supabase.removeChannel(channel)
       document.removeEventListener('visibilitychange', onVisible)
     }

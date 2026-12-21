@@ -501,8 +501,8 @@ function KitchenKDSInner() {
   const fetchReturnHistory = useCallback(
     async (d?: string) => {
       const targetDate = d || historyDate
-      const dayStart = new Date(targetDate)
-      dayStart.setHours(8, 0, 0, 0)
+      // 8am business-day boundary in Lagos time, regardless of device TZ
+      const dayStart = new Date(targetDate + 'T08:00:00+01:00')
       const dayEnd = new Date(dayStart)
       dayEnd.setDate(dayEnd.getDate() + 1)
       const rows = await fetchAllRows<any>(

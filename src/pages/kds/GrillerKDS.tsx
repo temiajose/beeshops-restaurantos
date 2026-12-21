@@ -22,6 +22,18 @@ import type { GrillerTicket, GrillerItem } from './types'
 import { useToast } from '../../context/ToastContext'
 import DailySummaryTab from './DailySummaryTab'
 
+/** A griller item is either explicitly destined to the grill or, for legacy
+ *  rows without a destination, belongs to a griller menu category. */
+const isGrillerItem = (item: {
+  destination?: string | null
+  menu_items?: { menu_categories?: { destination?: string | null } | null } | null
+}): boolean => {
+  const dest = (item.destination || '').toLowerCase()
+  if (dest) return dest === 'griller' || dest === 'grill' || dest === 'grilling'
+  const cat = (item.menu_items?.menu_categories?.destination || '').toLowerCase()
+  return cat === 'griller' || cat === 'grill' || cat === 'grilling'
+}
+
 const HELP_TIPS = [
   {
     id: 'grill-tickets',
@@ -303,8 +315,8 @@ function GrillerKDSInner() {
     async (d?: string) => {
       if (!profile) return
       const targetDate = d || historyDate
-      const dayStart = new Date(targetDate)
-      dayStart.setHours(8, 0, 0, 0)
+      // 8am business-day boundary in Lagos time, regardless of device TZ
+      const dayStart = new Date(targetDate + 'T08:00:00+01:00')
       const dayEnd = new Date(dayStart)
       dayEnd.setDate(dayEnd.getDate() + 1)
       const data = await fetchAllRows<any>(
@@ -469,7 +481,7 @@ function GrillerKDSInner() {
               menu_items(name, menu_categories(name, destination)),
               orders(id, order_type, customer_name, staff_id, tables(name))`
             )
-            .eq('destination', 'griller')
+            .or('destination.eq.griller,destination.is.null')
             .in('status', ['pending', 'preparing'])
             .order('created_at', { ascending: true })
             .order('id', { ascending: true })
@@ -485,7 +497,7 @@ function GrillerKDSInner() {
               menu_items(name, menu_categories(name, destination)),
               orders(id, order_type, customer_name, staff_id, tables(name))`
             )
-            .eq('destination', 'griller')
+            .or('destination.eq.griller,destination.is.null')
             .eq('return_requested', true)
             .eq('return_accepted', false)
             .order('created_at', { ascending: true })
@@ -495,7 +507,7 @@ function GrillerKDSInner() {
       ),
     ])
 
-    const grillerItems = data
+    const grillerItems = data.filter(isGrillerItem)
 
     const orderMap: Record<string, GrillerTicket> = {}
     grillerItems.forEach((item) => {
@@ -532,7 +544,7 @@ function GrillerKDSInner() {
 
     // Return requests (griller items with return_requested but not yet accepted)
     if (ret) {
-      const returns = (ret as any[]).map((i) => ({
+      const returns = (ret as any[]).filter(isGrillerItem).map((i) => ({
         ...i,
         tableName: i.orders?.tables?.name || i.orders?.customer_name || 'Unknown',
         orderId: i.order_id,
