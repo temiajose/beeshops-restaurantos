@@ -24,6 +24,7 @@
  */
 
 import { createClient } from '@supabase/supabase-js'
+import { businessDayKey } from '../api/_lib/businessDay.js'
 
 const SUPABASE_URL = 'https://qdibeyhdrcrddckouqmc.supabase.co'
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -32,40 +33,18 @@ if (!SUPABASE_SERVICE_KEY) throw new Error('Set SUPABASE_SERVICE_ROLE_KEY (see .
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY)
 
 // ── Day helpers (8am WAT boundary, matching the rest of the app) ──────────
-function watNow() {
-  return new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
-}
-
-function toDateStr(d) {
-  return d.toLocaleDateString('en-CA')
-}
-
-function prevBusinessDateStr(dateObj) {
-  const d = new Date(dateObj)
-  // Business day starts at 08:00 WAT; before that we still belong to "yesterday"
-  if (d.getHours() < 8) d.setDate(d.getDate() - 1)
-  return toDateStr(d)
-}
 
 // ── Build the list of target business days (oldest → newest) ─────────────
 const daysArg = parseInt(process.argv[2], 10)
 const daysCount = Number.isFinite(daysArg) && daysArg >= 1 ? daysArg : 5
 const DRY_RUN = process.argv.includes('--dry-run')
 
-const now = watNow()
-const todayDate = new Date(now)
-if (now.getHours() < 8) todayDate.setDate(todayDate.getDate() - 1)
-const todayStr = toDateStr(todayDate) // today (business), we do NOT backfill it
-// "yesterday" is the most recent complete business day
-const yesterdayStr = prevBusinessDateStr(new Date(todayDate.getTime() - 24 * 60 * 60 * 1000))
-
-const targetDays = []
-for (let i = 0; i < daysCount; i++) {
-  const d = new Date(todayDate)
-  d.setDate(d.getDate() - (i + 1))
-  targetDays.push(toDateStr(d))
-}
-targetDays.sort()
+const todayStr = businessDayKey(new Date()) // current business day, not backfilled
+const targetDays = Array.from({ length: daysCount }, (_, i) =>
+  businessDayKey(
+    new Date(new Date(`${todayStr}T12:00:00+01:00`).getTime() - (i + 1) * 86400000)
+  )
+).sort()
 
 console.log(`Business today: ${todayStr} (not backfilled)`)
 console.log(`${DRY_RUN ? '[DRY-RUN] ' : ''}Backfilling ${targetDays.length} days: ${targetDays.join(', ')}`)

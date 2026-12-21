@@ -390,31 +390,60 @@ export default function Analytics() {
       return
     }
     const ordersSelect =
-      'id, status, total_amount, payment_method, created_at, closed_at, order_type, customer_phone, table_id, staff_id, profiles(full_name), tables(name, table_categories(name)), order_items(total_price, return_accepted, status)'
+      'id, status, total_amount, payment_method, created_at, closed_at, order_type, customer_phone, table_id, staff_id, profiles(full_name), tables(name, table_categories(name)), order_items(total_price, return_accepted, status, quantity, unit_price, menu_items(name, menu_categories(name)))'
+    // Paged: PostgREST caps one response at 1000 rows and a month easily
+    // exceeds that, which silently under-reported monthly revenue.
+    const fetchPaged = async <T,>(
+      build: (
+        fromIndex: number,
+        toIndex: number
+      ) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>
+    ): Promise<T[]> => {
+      const PAGE = 1000
+      const rows: T[] = []
+      for (let i = 0; ; i += PAGE) {
+        const { data, error } = await build(i, i + PAGE - 1)
+        if (error) {
+          console.error('analytics page failed:', error.message)
+          break
+        }
+        rows.push(...(data || []))
+        if (!data || data.length < PAGE) break
+      }
+      return rows
+    }
     // Paid sales are attributed by settlement time (closed_at), everything
     // else by when it was placed. Same rule as the Reports page.
-    const [{ data: placedOrders }, { data: settledOrders }] = await Promise.all([
-      supabase.from('orders').select(ordersSelect).gte('created_at', from).lte('created_at', to),
-      supabase
-        .from('orders')
-        .select(ordersSelect)
-        .eq('status', 'paid')
-        .gte('closed_at', from)
-        .lt('closed_at', to),
+    const [placedOrders, settledOrders] = await Promise.all([
+      fetchPaged<Record<string, unknown>>((f, t) =>
+        supabase
+          .from('orders')
+          .select(ordersSelect)
+          .gte('created_at', from)
+          .lte('created_at', to)
+          .order('id', { ascending: true })
+          .range(f, t)
+      ),
+      fetchPaged<Record<string, unknown>>((f, t) =>
+        supabase
+          .from('orders')
+          .select(ordersSelect)
+          .eq('status', 'paid')
+          .gte('closed_at', from)
+          .lt('closed_at', to)
+          .order('id', { ascending: true })
+          .range(f, t)
+      ),
     ])
-    const orders = [
-      ...(placedOrders || []).filter((o: { status: string }) => o.status !== 'paid'),
-      ...(settledOrders || []),
-    ]
-    const orderIds = orders.map((o: { id: string }) => o.id)
-    const { data: items } = orderIds.length
-      ? await supabase
-          .from('order_items')
-          .select(
-            'id, quantity, unit_price, total_price, order_id, return_accepted, status, menu_items(name, menu_categories(name))'
-          )
-          .in('order_id', orderIds)
-      : { data: [] }
+    const orders = [...placedOrders.filter((o) => o.status !== 'paid'), ...settledOrders]
+    // Items come embedded in each order, so no giant `in(...)` URL
+    const items = orders.flatMap(
+      (o) =>
+        (o.order_items as Record<string, unknown>[] | undefined)?.map((i) => ({
+          ...i,
+          order_id: o.id,
+        })) || []
+    )
     const { data: staff } = await supabase
       .from('profiles')
       .select('id, full_name, role')
@@ -426,7 +455,7 @@ export default function Analytics() {
     const { data: tables } = await supabase
       .from('tables')
       .select('id, category_id, table_categories(name)')
-    processData(orders, items || [], staff || [], debtors || [], tables || [])
+    processData(orders, items, staff || [], debtors || [], tables || [])
     setLoading(false)
   }, [range, custom, processData])
 

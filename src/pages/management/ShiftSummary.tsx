@@ -58,6 +58,8 @@ interface OrderItemEntry {
   quantity?: number
   unit_price?: number
   total_price?: number
+  status?: string
+  return_accepted?: boolean
   menu_items?: { name?: string } | null
 }
 interface OrderEntry {
@@ -122,7 +124,7 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
       supabase
         .from('orders')
         .select(
-          'id, total_amount, payment_method, order_type, closed_at, created_at, tables(name, table_categories(name)), order_items(id, quantity, unit_price, total_price, menu_items(name))'
+          'id, total_amount, payment_method, order_type, closed_at, created_at, tables(name, table_categories(name)), order_items(id, quantity, unit_price, total_price, status, return_accepted, menu_items(name))'
         )
         .eq('staff_id', shift.staff_id)
         .eq('status', 'paid')
@@ -132,7 +134,7 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
       supabase
         .from('orders')
         .select(
-          'id, total_amount, payment_method, order_type, closed_at, created_at, tables(name, table_categories(name)), order_items(id, quantity, unit_price, total_price, menu_items(name))'
+          'id, total_amount, payment_method, order_type, closed_at, created_at, tables(name, table_categories(name)), order_items(id, quantity, unit_price, total_price, status, return_accepted, menu_items(name))'
         )
         .eq('staff_id', shift.staff_id)
         .eq('status', 'paid')
@@ -169,12 +171,17 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
     const voidsArr = (voidsRes.data || []) as VoidEntry[]
     const callsArr = callsRes.data || []
 
-    const totalSales = ordersArr.reduce((s, o) => s + (o.total_amount || 0), 0)
+    // Net collected: accepted returns and cancelled items never count as sales
+    const netOf = (o: OrderEntry) =>
+      (o.order_items || [])
+        .filter((i) => !i.return_accepted && (i.status || '').toLowerCase() !== 'cancelled')
+        .reduce((s, i) => s + (i.total_price || 0), 0)
+    const totalSales = ordersArr.reduce((s, o) => s + netOf(o), 0)
     const totalVoided = voidsArr.reduce((s, v) => s + (v.total_value || 0), 0)
     const paymentBreakdown: Record<string, number> = {}
     ordersArr.forEach((o) => {
       const m = o.payment_method || 'unknown'
-      paymentBreakdown[m] = (paymentBreakdown[m] || 0) + (o.total_amount || 0)
+      paymentBreakdown[m] = (paymentBreakdown[m] || 0) + netOf(o)
     })
     const typeBreakdown: Record<string, number> = {}
     ordersArr.forEach((o) => {
@@ -187,6 +194,7 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
     const itemSales: Record<string, { qty: number; total: number }> = {}
     ordersArr.forEach((o) =>
       o.order_items?.forEach((item) => {
+        if (item.return_accepted || (item.status || '').toLowerCase() === 'cancelled') return
         const n = item.menu_items?.name || 'Unknown'
         if (!itemSales[n]) itemSales[n] = { qty: 0, total: 0 }
         itemSales[n].qty += item.quantity || 0
@@ -196,10 +204,10 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
     const topItems = Object.entries(itemSales).sort((a, b) => b[1].total - a[1].total)
     const cashSales = ordersArr
       .filter((o) => o.payment_method === 'cash')
-      .reduce((s, o) => s + (o.total_amount || 0), 0)
+      .reduce((s, o) => s + netOf(o), 0)
     const creditSales = ordersArr
       .filter((o) => o.payment_method === 'credit')
-      .reduce((s, o) => s + (o.total_amount || 0), 0)
+      .reduce((s, o) => s + netOf(o), 0)
 
     setData({
       clockIn: shift.clock_in,
