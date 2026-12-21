@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
 import { audit } from '../../lib/audit'
 import { useAuth } from '../../context/AuthContext'
+import { isOwnerLevel } from '../../lib/roles'
 import { sendPushToStaff } from '../../hooks/usePushNotifications'
 import {
   X,
@@ -168,6 +169,9 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
     setOrder(orderProp)
   }, [orderProp])
   const { profile } = useAuth()
+  // Debt is an owner-level action: waitrons and managers cannot settle an
+  // order as "Pay Later" any more.
+  const canEnterDebt = isOwnerLevel(profile?.role)
   const toast = useToast()
 
   const refreshOrder = async () => {
@@ -570,7 +574,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
       const s = parseFloat(secondarySplit || '0')
       return c + s >= total && c >= 0 && s >= 0
     }
-    if (paymentMethod === 'credit') return debtorName.trim().length > 0
+    if (paymentMethod === 'credit') return canEnterDebt && debtorName.trim().length > 0
     return true
   }
 
@@ -970,6 +974,10 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
       onClose()
       return
     }
+    if (paymentMethod === 'credit' && !canEnterDebt) {
+      toast.error('Not allowed', 'Only the owner or general manager can record debt.')
+      return
+    }
     setProcessing(true)
     // The reconciled server total is what every later write must use
     let effectiveTotal = total
@@ -1127,7 +1135,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
     { id: 'run_tab', label: 'Run Tab', icon: Beer, color: 'text-white' },
     { id: 'cash+transfer', label: 'Cash + Transfer', icon: Smartphone, color: 'text-white' },
     { id: 'cash+card', label: 'Cash + POS', icon: CreditCard, color: 'text-blue-400' },
-  ]
+  ].filter((m) => m.id !== 'credit' || canEnterDebt)
 
   if (splitMode && !success)
     return (

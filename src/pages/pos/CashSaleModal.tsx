@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../context/AuthContext'
+import { isOwnerLevel } from '../../lib/roles'
 import { audit } from '../../lib/audit'
 import {
   X,
@@ -91,6 +92,8 @@ const normalizeDestination = (
 
 export default function CashSaleModal({ type, menuItems, staffId, onSuccess, onClose }: Props) {
   const { profile } = useAuth()
+  // Debt is an owner-level action; waitrons and managers cannot create it.
+  const canEnterDebt = isOwnerLevel(profile?.role)
   const toast = useToast()
   const [orderItems, setOrderItems] = useState<OrderItemLocal[]>([])
   const [search, setSearch] = useState('')
@@ -351,7 +354,7 @@ export default function CashSaleModal({ type, menuItems, staffId, onSuccess, onC
   const canPay = () => {
     if (processing) return false
     if (isTakeaway && !customerName) return false
-    if (paymentMethod === 'credit' && !customerName) return false
+    if (paymentMethod === 'credit' && (!canEnterDebt || !customerName)) return false
     if (paymentMethod === 'cash') return parseFloat(cashTendered) >= total
     return true
   }
@@ -360,6 +363,8 @@ export default function CashSaleModal({ type, menuItems, staffId, onSuccess, onC
     if (orderItems.length === 0) return toast.warning('Required', 'Add at least one item')
     if (isTakeaway && !customerName)
       return toast.warning('Required', 'Customer name is required for takeaway')
+    if (paymentMethod === 'credit' && !canEnterDebt)
+      return toast.error('Not allowed', 'Only the owner or general manager can record debt.')
     if (paymentMethod === 'credit' && !customerName)
       return toast.warning('Required', 'Customer name is required for credit')
     setProcessing(true)
@@ -957,16 +962,18 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                       ['transfer', 'Transfer', Smartphone],
                       ['credit', 'Credit', Clock],
                     ] as const
-                  ).map(([id, label, Icon]) => (
-                    <button
-                      key={id}
-                      onClick={() => setPaymentMethod(id)}
-                      className={`flex flex-col items-center gap-1 py-2 rounded-xl border-2 transition-all text-xs font-medium ${paymentMethod === id ? 'border-white bg-white/10 text-white' : 'border-plum-700 bg-plum-800 text-gray-500'}`}
-                    >
-                      <Icon size={14} />
-                      {label}
-                    </button>
-                  ))}
+                  )
+                    .filter(([id]) => id !== 'credit' || canEnterDebt)
+                    .map(([id, label, Icon]) => (
+                      <button
+                        key={id}
+                        onClick={() => setPaymentMethod(id)}
+                        className={`flex flex-col items-center gap-1 py-2 rounded-xl border-2 transition-all text-xs font-medium ${paymentMethod === id ? 'border-white bg-white/10 text-white' : 'border-plum-700 bg-plum-800 text-gray-500'}`}
+                      >
+                        <Icon size={14} />
+                        {label}
+                      </button>
+                    ))}
                 </div>
                 {paymentMethod === 'cash' && (
                   <div className="space-y-2">

@@ -113,7 +113,8 @@ export default function Debtors({ onBack, embedded = false }: Props) {
   const [sendingStatement, setSendingStatement] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const canEdit = ['owner', 'general_manager', 'manager'].includes(profile?.role || '')
+  // Entering debt is owner-level only; managers can still view and receive payments.
+  const canEdit = ['owner', 'general_manager'].includes(profile?.role || '')
   const canPay = ['owner', 'general_manager', 'manager', 'accountant'].includes(profile?.role || '')
 
   // Month-based filtering

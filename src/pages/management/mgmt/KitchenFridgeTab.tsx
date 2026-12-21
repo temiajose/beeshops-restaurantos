@@ -5,6 +5,7 @@ import { fetchAllRows } from '../../../lib/fetchAll'
 import { useAuth } from '../../../context/AuthContext'
 import { useToast } from '../../../context/ToastContext'
 import { audit } from '../../../lib/audit'
+import { isOwnerLevel } from '../../../lib/roles'
 import type { Profile } from '../../../types'
 
 interface FridgeEntry {
@@ -28,6 +29,9 @@ const todayWAT = () => {
 export default function KitchenFridgeTab() {
   const { profile } = useAuth()
   const toast = useToast()
+  // Recording fridge items charges the waitron's debt account, so it is
+  // owner-level only.
+  const canEnterDebt = isOwnerLevel(profile?.role)
   const [date, setDate] = useState(todayWAT())
   const [entries, setEntries] = useState<FridgeEntry[]>([])
   const [loading, setLoading] = useState(true)
@@ -94,6 +98,10 @@ export default function KitchenFridgeTab() {
   }, [date, fetchData])
 
   const addEntry = async () => {
+    if (!canEnterDebt) {
+      toast.error('Not allowed', 'Only the owner or general manager can enter debt.')
+      return
+    }
     const food = foodItems.find((f) => f.name === form.item)
     const waitron = waitrons.find((w) => w.id === form.waitron)
     if (!food) {
@@ -282,12 +290,14 @@ export default function KitchenFridgeTab() {
         <button onClick={() => fetchData(date)} className="p-2 text-gray-400 hover:text-white">
           <RefreshCw size={14} />
         </button>
-        <button
-          onClick={() => setShowAdd(true)}
-          className="flex items-center gap-1 bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs px-3 py-2 rounded-xl"
-        >
-          <Plus size={13} /> Record Item
-        </button>
+        {canEnterDebt && (
+          <button
+            onClick={() => setShowAdd(true)}
+            className="flex items-center gap-1 bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs px-3 py-2 rounded-xl"
+          >
+            <Plus size={13} /> Record Item
+          </button>
+        )}
         {entries.length > 0 && (
           <button
             onClick={printReport}
