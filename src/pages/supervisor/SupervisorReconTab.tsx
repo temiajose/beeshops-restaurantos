@@ -112,7 +112,7 @@ export default function SupervisorReconTab() {
           `and(status.eq.paid,closed_at.gte.${start},closed_at.lt.${end}),and(status.neq.paid,created_at.gte.${start},created_at.lt.${end})`
         )
         .order('created_at', { ascending: true }),
-      supabase.from('settings').select('value').eq('id', `recon_${reconDate}`).single(),
+      supabase.from('settings').select('value').eq('id', `recon_${reconDate}`).maybeSingle(),
     ])
 
     const orders = (orderRes.data || []) as unknown as ReconOrder[]

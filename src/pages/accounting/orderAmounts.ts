@@ -34,10 +34,9 @@ export function getValidOrderItems(order: OrderLike) {
 }
 
 export function getNetOrderAmount(order: OrderLike) {
-  return getValidOrderItems(order).reduce(
-    (sum, item) => sum + (item.total_price || 0) + (item.extra_charge || 0),
-    0
-  )
+  // total_price already includes any extra_charge at order creation, so
+  // adding it again would double count. Same rule as Reports/Analytics.
+  return getValidOrderItems(order).reduce((sum, item) => sum + (item.total_price || 0), 0)
 }
 
 export function getValidOrderItemCount(order: OrderLike) {

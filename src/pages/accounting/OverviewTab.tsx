@@ -137,7 +137,7 @@ export default function OverviewTab({
         .from('settings')
         .select('value')
         .eq('id', `recon_${reconDate}`)
-        .single()
+        .maybeSingle()
       if (data?.value) {
         try {
           setRecon(normalizeRecon(JSON.parse(data.value)))
@@ -206,7 +206,7 @@ export default function OverviewTab({
       .from('settings')
       .select('value')
       .eq('id', `manifest_${reconDate}`)
-      .single()
+      .maybeSingle()
     setManifestNotes(data?.value || '')
     setManifestLoading(false)
   }, [reconDate, dateRangeType])

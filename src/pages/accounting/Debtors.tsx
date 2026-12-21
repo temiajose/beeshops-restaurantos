@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { audit } from '../../lib/audit'
@@ -197,16 +198,22 @@ export default function Debtors({ onBack, embedded = false }: Props) {
       .order('created_at', { ascending: false })
     setDebtors((data || []) as Debtor[])
     if (data?.length) {
-      const { data: pmts } = await supabase
-        .from('debt_payments')
-        .select(
-          'id, debtor_id, amount, payment_method, payment_reference, notes, recorded_by, recorded_by_name, created_at'
-        )
-        .in(
-          'debtor_id',
-          data.map((d: { id: string }) => d.id)
-        )
-        .order('created_at', { ascending: false })
+      const pmts = await fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('debt_payments')
+            .select(
+              'id, debtor_id, amount, payment_method, payment_reference, notes, recorded_by, recorded_by_name, created_at'
+            )
+            .in(
+              'debtor_id',
+              data.map((d: { id: string }) => d.id)
+            )
+            .order('created_at', { ascending: false })
+            .order('id')
+            .range(f, t),
+        'debtor payments'
+      )
       const map: Record<string, DebtPayment[]> = {}
       ;(pmts || []).forEach((p: DebtPayment) => {
         if (!map[p.debtor_id]) map[p.debtor_id] = []
@@ -216,10 +223,16 @@ export default function Debtors({ onBack, embedded = false }: Props) {
       // Fetch order items for each debtor with order_id
       const orderIds = data.filter((d: any) => d.order_id).map((d: any) => d.order_id)
       if (orderIds.length > 0) {
-        const { data: ois } = await supabase
-          .from('order_items')
-          .select('order_id, quantity, menu_items(name)')
-          .in('order_id', orderIds)
+        const ois = await fetchAllRows(
+          (f, t) =>
+            supabase
+              .from('order_items')
+              .select('order_id, quantity, menu_items(name)')
+              .in('order_id', orderIds)
+              .order('id')
+              .range(f, t),
+          'debtor order items'
+        )
         const oiMap: Record<string, string[]> = {}
         for (const oi of (ois || []) as any[]) {
           if (!oiMap[oi.order_id]) oiMap[oi.order_id] = []

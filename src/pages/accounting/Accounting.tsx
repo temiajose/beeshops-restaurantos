@@ -154,13 +154,14 @@ export default function Accounting() {
       start = new Date(`${pickedDate}T08:00:00+01:00`)
       end = new Date(start.getTime() + DAY_MS)
     } else if (dateRange === 'This Week') {
+      // Rolling 7 business days ending with today's session, matching Reports
       const s = sessionStart()
-      const weekday = new Date(`${businessDayKey(s)}T12:00:00+01:00`).getUTCDay()
-      start = new Date(s.getTime() - weekday * DAY_MS)
-      end = new Date(start.getTime() + 7 * DAY_MS)
+      start = new Date(s.getTime() - 6 * DAY_MS)
+      end = new Date(s.getTime() + DAY_MS)
     } else if (dateRange === 'This Month') {
+      // Whole business month including today's session
       start = new Date(`${businessDayKey(sessionStart()).slice(0, 7)}-01T08:00:00+01:00`)
-      end = sessionStart()
+      end = new Date(sessionStart().getTime() + DAY_MS)
     } else if (dateRange === 'Custom' && customStart && customEnd) {
       start = new Date(`${customStart}T08:00:00+01:00`)
       end = new Date(new Date(`${customEnd}T08:00:00+01:00`).getTime() + DAY_MS)

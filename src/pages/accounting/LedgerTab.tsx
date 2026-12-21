@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CalendarDays, Download, Printer, RefreshCw, Search, X } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { createPDF, addTable, savePDF } from '../../lib/pdfExport'
 import ReceiptModal from '../pos/ReceiptModal'
 import type { LedgerEntry, PayoutRow } from './types'
@@ -95,27 +96,40 @@ export default function LedgerTab({ dateRange }: Props) {
 
   const fetchLedger = useCallback(async () => {
     setLoading(true)
-    const [ordersRes, payoutsRes] = await Promise.all([
-      supabase
-        .from('orders')
-        .select(
-          'id, created_at, closed_at, status, payment_method, order_type, total_amount, staff_id, profiles(full_name), tables(id, name), order_items(id, quantity, total_price, extra_charge, status, destination, modifier_notes, return_requested, return_accepted, menu_items(name, price))'
-        )
-        .eq('status', 'paid')
-        .gte('created_at', activePeriod.start)
-        .lte('created_at', activePeriod.end)
-        .order('created_at', { ascending: false }),
-      supabase
-        .from('payouts')
-        .select('id, amount, reason, category, paid_to, created_at, profiles(full_name)')
-        .gte('created_at', activePeriod.start)
-        .lte('created_at', activePeriod.end)
-        .order('created_at', { ascending: false }),
+    const [ordersRows, payoutsRows] = await Promise.all([
+      // Paid sales belong to the day they were settled
+      fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('orders')
+            .select(
+              'id, created_at, closed_at, status, payment_method, order_type, total_amount, staff_id, profiles(full_name), tables(id, name), order_items(id, quantity, total_price, extra_charge, status, destination, modifier_notes, return_requested, return_accepted, menu_items(name, price))'
+            )
+            .eq('status', 'paid')
+            .gte('closed_at', activePeriod.start)
+            .lt('closed_at', activePeriod.end)
+            .order('closed_at', { ascending: false })
+            .order('id')
+            .range(f, t),
+        'ledger orders'
+      ),
+      fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('payouts')
+            .select('id, amount, reason, category, paid_to, created_at, profiles(full_name)')
+            .gte('created_at', activePeriod.start)
+            .lt('created_at', activePeriod.end)
+            .order('created_at', { ascending: false })
+            .order('id')
+            .range(f, t),
+        'ledger payouts'
+      ),
     ])
 
     const ledger: LedgerRecord[] = []
 
-    for (const order of (ordersRes.data || []) as unknown as LedgerOrder[]) {
+    for (const order of ordersRows as unknown as LedgerOrder[]) {
       ledger.push({
         id: order.id,
         date: order.created_at,
@@ -132,7 +146,7 @@ export default function LedgerTab({ dateRange }: Props) {
       })
     }
 
-    for (const payout of (payoutsRes.data || []) as unknown as Array<
+    for (const payout of payoutsRows as unknown as Array<
       PayoutRow & { profiles?: { full_name: string } | null }
     >) {
       ledger.push({
