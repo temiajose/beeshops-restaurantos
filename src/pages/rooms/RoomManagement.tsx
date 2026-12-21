@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { useAuth } from '../../context/AuthContext'
 import { HelpTooltip } from '../../components/HelpTooltip'
 import { BedDouble, Users, Clock, Wrench } from 'lucide-react'
@@ -108,14 +109,20 @@ export default function RoomManagement() {
   const fetchAll = useCallback(async () => {
     const [roomsRes, staysRes] = await Promise.all([
       supabase.from('rooms').select('*').order('name'),
-      supabase
-        .from('room_stays')
-        .select('*')
-        .eq('status', 'active')
-        .order('check_in_at', { ascending: false }),
+      fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('room_stays')
+            .select('*')
+            .eq('status', 'active')
+            .order('check_in_at', { ascending: false })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'active room stays'
+      ),
     ])
     if (roomsRes.data) setRooms(roomsRes.data as RoomRow[])
-    if (staysRes.data) setStays(staysRes.data as StayRow[])
+    setStays(staysRes as StayRow[])
     setLoading(false)
   }, [])
 

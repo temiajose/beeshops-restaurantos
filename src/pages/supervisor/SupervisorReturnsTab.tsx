@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { RotateCcw, RefreshCw } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 
 interface ReturnEntry {
   id: string
@@ -56,14 +57,20 @@ export default function SupervisorReturnsTab() {
 
   const fetchReturns = useCallback(async (d: string) => {
     setLoading(true)
-    const { data } = await supabase
-      .from('returns_log')
-      .select(
-        'id, order_id, order_item_id, item_name, quantity, item_total, table_name, waitron_name, barman_name, return_reason, status, requested_at, resolved_at, shift_date'
-      )
-      .eq('shift_date', d)
-      .order('requested_at', { ascending: false })
-    setReturns((data as ReturnEntry[]) || [])
+    const data = await fetchAllRows<ReturnEntry>(
+      (f, t) =>
+        supabase
+          .from('returns_log')
+          .select(
+            'id, order_id, order_item_id, item_name, quantity, item_total, table_name, waitron_name, barman_name, return_reason, status, requested_at, resolved_at, shift_date'
+          )
+          .eq('shift_date', d)
+          .order('requested_at', { ascending: false })
+          .order('id', { ascending: true })
+          .range(f, t),
+      'supervisor returns'
+    )
+    setReturns(data)
     setLoading(false)
   }, [])
 

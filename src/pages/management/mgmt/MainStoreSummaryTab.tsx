@@ -84,19 +84,25 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
     const dayEnd = new Date(dayStart)
     dayEnd.setDate(dayEnd.getDate() + 1)
 
-    const [{ data: inv }, { data: reqs }] = await Promise.all([
+    const [{ data: inv }, reqs] = await Promise.all([
       pagedInventory(),
-      supabase
-        .from('store_requests')
-        .select(
-          'id, item_name, inventory_id, quantity, unit, requested_by, requested_by_name, status, approved_by_name, reject_reason, reason, created_at, resolved_at'
-        )
-        .gte('created_at', dayStart.toISOString())
-        .lt('created_at', dayEnd.toISOString())
-        .order('created_at', { ascending: false }),
+      fetchAllRows<StoreRequest>(
+        (f, t) =>
+          supabase
+            .from('store_requests')
+            .select(
+              'id, item_name, inventory_id, quantity, unit, requested_by, requested_by_name, status, approved_by_name, reject_reason, reason, created_at, resolved_at'
+            )
+            .gte('created_at', dayStart.toISOString())
+            .lt('created_at', dayEnd.toISOString())
+            .order('created_at', { ascending: false })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'main store requests'
+      ),
     ])
     setItems((inv || []) as InventoryItem[])
-    setRequests((reqs || []) as StoreRequest[])
+    setRequests(reqs)
     setLoading(false)
   }, [date])
 

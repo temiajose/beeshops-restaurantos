@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { useAuth } from '../../context/AuthContext'
 import {
   LogOut,
@@ -146,10 +147,16 @@ export default function ApartmentDashboard() {
     setLoading(true)
     const [roomsRes, staysRes, serviceRes, staffRes] = await Promise.all([
       supabase.from('rooms').select('*').order('room_number'),
-      supabase
-        .from('room_stays')
-        .select('*, rooms(room_number, room_type, rate_per_night)')
-        .order('created_at', { ascending: false }),
+      fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('room_stays')
+            .select('*, rooms(room_number, room_type, rate_per_night)')
+            .order('created_at', { ascending: false })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'apartment room stays'
+      ),
       supabase
         .from('room_service_orders')
         .select('*, rooms(room_number)')
@@ -161,7 +168,7 @@ export default function ApartmentDashboard() {
         .eq('is_active', true),
     ])
     setRooms((roomsRes.data || []) as Room[])
-    setStays((staysRes.data || []) as RoomStay[])
+    setStays(staysRes as RoomStay[])
     setServiceOrders((serviceRes.data || []) as ServiceOrder[])
     setStaff(
       ((staffRes.data || []) as StaffMember[]).filter(

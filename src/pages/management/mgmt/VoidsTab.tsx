@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Trash2, RefreshCw, Printer, CheckCircle, X, AlertTriangle } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
+import { fetchAllRows } from '../../../lib/fetchAll'
 import { useAuth } from '../../../context/AuthContext'
 import { audit } from '../../../lib/audit'
 import { useToast } from '../../../context/ToastContext'
@@ -36,15 +37,21 @@ export default function VoidsTab() {
     dayStart.setHours(8, 0, 0, 0)
     const dayEnd = new Date(dayStart)
     dayEnd.setDate(dayEnd.getDate() + 1)
-    const { data } = await supabase
-      .from('void_requests')
-      .select(
-        'id, item_name, quantity, reason, station, requested_by, requested_by_name, status, requested_at, resolved_at, resolved_by_name'
-      )
-      .gte('requested_at', dayStart.toISOString())
-      .lte('requested_at', dayEnd.toISOString())
-      .order('requested_at', { ascending: false })
-    setVoids((data || []) as VoidRequest[])
+    const data = await fetchAllRows<VoidRequest>(
+      (f, t) =>
+        supabase
+          .from('void_requests')
+          .select(
+            'id, item_name, quantity, reason, station, requested_by, requested_by_name, status, requested_at, resolved_at, resolved_by_name'
+          )
+          .gte('requested_at', dayStart.toISOString())
+          .lte('requested_at', dayEnd.toISOString())
+          .order('requested_at', { ascending: false })
+          .order('id', { ascending: true })
+          .range(f, t),
+      'void requests'
+    )
+    setVoids(data)
     setLoading(false)
   }, [])
 

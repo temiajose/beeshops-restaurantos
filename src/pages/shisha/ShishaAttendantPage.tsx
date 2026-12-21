@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { Wind, LogOut, RefreshCw, Banknote, CreditCard, Smartphone, Trash2 } from 'lucide-react'
@@ -77,14 +78,20 @@ export default function ShishaAttendantPage() {
     const today = new Date(todayStr())
     const [varRes, salesRes] = await Promise.all([
       supabase.from('shisha_variants').select('*').eq('is_active', true).order('category, name'),
-      supabase
-        .from('shisha_sales')
-        .select('*')
-        .gte('created_at', today.toISOString())
-        .order('created_at', { ascending: false }),
+      fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('shisha_sales')
+            .select('*')
+            .gte('created_at', today.toISOString())
+            .order('created_at', { ascending: false })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'shisha sales'
+      ),
     ])
     if (varRes.data) setVariants(varRes.data as ShishaVariant[])
-    if (salesRes.data) setSales(salesRes.data as ShishaSale[])
+    setSales(salesRes as ShishaSale[])
     setLoading(false)
   }, [])
 

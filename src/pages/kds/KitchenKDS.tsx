@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { sendPushToStaff } from '../../hooks/usePushNotifications'
 import { audit } from '../../lib/audit'
 import { HelpTooltip } from '../../components/HelpTooltip'
@@ -411,36 +412,48 @@ function KitchenKDSInner() {
 
   const fetchOrders = useCallback(async () => {
     // Egress optimization: fetch only orders that have active kitchen items.
-    const [{ data, error }, { data: retItems, error: retErr }] = await Promise.all([
-      supabase
-        .from('orders')
-        .select(
-          `id, created_at, notes, staff_id,
-          tables(name),
-          order_items!inner(id, quantity, status, destination, created_at, notes, modifier_notes, return_requested, return_accepted, return_reason,
-            menu_items(name, menu_categories(name, destination)))`
-        )
-        .in('status', ['open', 'paid'])
-        .in('order_items.status', ['pending', 'preparing'])
-        // Some items have destination NULL but category destination=Kitchen.
-        // Pull pending/preparing rows where destination is kitchen OR null, then filter locally.
-        .or('order_items.destination.eq.kitchen,order_items.destination.is.null')
-        .order('created_at', { ascending: false }),
-      supabase
-        .from('order_items')
-        .select(
-          `id, order_id, quantity, status, destination, created_at, notes, modifier_notes, return_requested, return_accepted, return_reason,
-          menu_items(name, menu_categories(name, destination)),
-          orders(id, staff_id, status, tables(name))`
-        )
-        .eq('destination', 'kitchen')
-        .eq('return_requested', true)
-        .eq('return_accepted', false)
-        .in('orders.status', ['open', 'paid'])
-        .order('created_at', { ascending: true }),
+    const [data, retItems] = await Promise.all([
+      fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('orders')
+            .select(
+              `id, created_at, notes, staff_id,
+              tables(name),
+              order_items!inner(id, quantity, status, destination, created_at, notes, modifier_notes, return_requested, return_accepted, return_reason,
+                menu_items(name, menu_categories(name, destination)))`
+            )
+            .in('status', ['open', 'paid'])
+            .in('order_items.status', ['pending', 'preparing'])
+            // Some items have destination NULL but category destination=Kitchen.
+            // Pull pending/preparing rows where destination is kitchen OR null, then filter locally.
+            .or('order_items.destination.eq.kitchen,order_items.destination.is.null')
+            .order('created_at', { ascending: false })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'kitchen kds orders'
+      ),
+      fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('order_items')
+            .select(
+              `id, order_id, quantity, status, destination, created_at, notes, modifier_notes, return_requested, return_accepted, return_reason,
+              menu_items(name, menu_categories(name, destination)),
+              orders(id, staff_id, status, tables(name))`
+            )
+            .eq('destination', 'kitchen')
+            .eq('return_requested', true)
+            .eq('return_accepted', false)
+            .in('orders.status', ['open', 'paid'])
+            .order('created_at', { ascending: true })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'kitchen kds returns'
+      ),
     ])
 
-    if (!error && data) {
+    if (data) {
       const allOrders = data as unknown as KdsOrder[]
       const kitchen = allOrders
         .map((o) => ({
@@ -465,7 +478,7 @@ function KitchenKDSInner() {
       setOrders(kitchen)
     }
 
-    if (!retErr && retItems) {
+    if (retItems) {
       const returns: typeof returnItems = []
       ;(retItems as any[]).forEach((i) => {
         const tableName = i.orders?.tables?.name ?? 'Unknown'
@@ -491,15 +504,21 @@ function KitchenKDSInner() {
       dayStart.setHours(8, 0, 0, 0)
       const dayEnd = new Date(dayStart)
       dayEnd.setDate(dayEnd.getDate() + 1)
-      const { data } = await supabase
-        .from('returns_log')
-        .select(
-          'id, item_name, quantity, item_total, table_name, waitron_name, return_reason, status, requested_at, resolved_at'
-        )
-        .gte('requested_at', dayStart.toISOString())
-        .lte('requested_at', dayEnd.toISOString())
-        .order('requested_at', { ascending: false })
-      if (data) setReturnHistory(data)
+      const rows = await fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('returns_log')
+            .select(
+              'id, item_name, quantity, item_total, table_name, waitron_name, return_reason, status, requested_at, resolved_at'
+            )
+            .gte('requested_at', dayStart.toISOString())
+            .lte('requested_at', dayEnd.toISOString())
+            .order('requested_at', { ascending: false })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'kitchen kds return history'
+      )
+      setReturnHistory(rows)
     },
     [historyDate]
   )

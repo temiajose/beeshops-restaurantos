@@ -305,25 +305,37 @@ export default function Accounting() {
 
     // Compute UNPAID credit debts per waitron (from debtors table, respects paid status)
     const { start: dStart, end: dEnd } = getDateBounds()
-    const { data: unpaidDebts } = await supabase
-      .from('debtors')
-      .select('name, current_balance, notes, created_at, recorded_by_name, order_id')
-      .in('status', ['outstanding', 'partial'])
-      .in('debt_type', ['credit_order', 'table_order', 'fridge'])
-      .gte('created_at', dStart)
-      .lt('created_at', dEnd)
-      .order('created_at', { ascending: false })
+    const unpaidDebts = await fetchAllRows<any>(
+      (f, t) =>
+        supabase
+          .from('debtors')
+          .select('name, current_balance, notes, created_at, recorded_by_name, order_id')
+          .in('status', ['outstanding', 'partial'])
+          .in('debt_type', ['credit_order', 'table_order', 'fridge'])
+          .gte('created_at', dStart)
+          .lt('created_at', dEnd)
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: true })
+          .range(f, t),
+      'accounting unpaid debtors'
+    )
     // Fetch order items for each debt
-    const orderIds = (unpaidDebts || []).map((d: any) => d.order_id).filter(Boolean)
-    const { data: debtOrderItems } =
+    const orderIds = unpaidDebts.map((d: any) => d.order_id).filter(Boolean)
+    const debtOrderItems =
       orderIds.length > 0
-        ? await supabase
-            .from('order_items')
-            .select('order_id, quantity, return_requested, return_accepted, menu_items(name)')
-            .in('order_id', orderIds)
-        : { data: [] }
+        ? await fetchAllRows<any>(
+            (f, t) =>
+              supabase
+                .from('order_items')
+                .select('order_id, quantity, return_requested, return_accepted, menu_items(name)')
+                .in('order_id', orderIds)
+                .order('id', { ascending: true })
+                .range(f, t),
+            'credit order items'
+          )
+        : []
     const itemsByOrder: Record<string, string[]> = {}
-    for (const oi of (debtOrderItems || []) as any[]) {
+    for (const oi of debtOrderItems) {
       if (oi.return_accepted) continue
       if (!itemsByOrder[oi.order_id]) itemsByOrder[oi.order_id] = []
       itemsByOrder[oi.order_id].push(`${oi.quantity}x ${oi.menu_items?.name || 'Item'}`)
@@ -337,7 +349,7 @@ export default function Accounting() {
       by: string
       items: string
     }> = []
-    for (const d of (unpaidDebts || []) as Array<{
+    for (const d of unpaidDebts as Array<{
       name: string
       current_balance: number
       notes: string

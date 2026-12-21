@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { businessDayStart } from '../../lib/wat'
 import { useAuth } from '../../context/AuthContext'
 import ErrorBoundary from '../../components/ErrorBoundary'
@@ -158,13 +159,19 @@ function SupervisorDashboardInner() {
   const fetchAll = useCallback(async () => {
     const today = businessDayStart(0)
     const [oR, sR, cR, vR, storeR] = await Promise.all([
-      supabase
-        .from('orders')
-        .select(
-          'id,created_at,order_type,tables(name),profiles(full_name),order_items(id,status,destination,menu_items(name))'
-        )
-        .eq('status', 'open')
-        .order('created_at', { ascending: true }),
+      fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('orders')
+            .select(
+              'id,created_at,order_type,tables(name),profiles(full_name),order_items(id,status,destination,menu_items(name))'
+            )
+            .eq('status', 'open')
+            .order('created_at', { ascending: true })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'supervisor open orders'
+      ),
       supabase
         .from('attendance')
         .select('id,staff_id,staff_name,role,clock_in')
@@ -187,7 +194,7 @@ function SupervisorDashboardInner() {
         .select('id', { count: 'exact', head: true })
         .eq('status', 'pending'),
     ])
-    setOrders((oR.data || []) as unknown as OpenOrder[])
+    setOrders(oR as unknown as OpenOrder[])
     setShifts((sR.data || []) as ActiveShift[])
     setCalls((cR.data || []) as WaiterCall[])
     setVoids((vR.data || []) as VoidEntry[])

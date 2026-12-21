@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { businessDayStart, DAY_MS } from '../../lib/wat'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -92,29 +93,48 @@ export default function TillManagement({ onClose }: Props) {
     if (data) setSessions(data)
   }
   const fetchPayouts = async () => {
-    const { data } = await supabase
-      .from('payouts')
-      .select('*, profiles!payouts_staff_id_fkey(full_name)')
-      .gte('created_at', sessionStartIso())
-      .order('created_at', { ascending: false })
-    if (data) setPayouts(data)
+    const rows = await fetchAllRows<any>(
+      (f, t) =>
+        supabase
+          .from('payouts')
+          .select('*, profiles!payouts_staff_id_fkey(full_name)')
+          .gte('created_at', sessionStartIso())
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: true })
+          .range(f, t),
+      'till payouts'
+    )
+    setPayouts(rows)
   }
   const fetchTodayStats = async () => {
     const startIso = sessionStartIso()
     const endIso = new Date(new Date(startIso).getTime() + DAY_MS).toISOString()
-    const [ordersRes, payoutsRes] = await Promise.all([
-      supabase
-        .from('orders')
-        .select(
-          'status, total_amount, payment_method, closed_at, order_items(total_price, return_accepted, status)'
-        )
-        .gte('closed_at', startIso)
-        .lt('closed_at', endIso),
-      supabase.from('payouts').select('amount').gte('created_at', startIso),
+    const [dayOrders, dayPayouts] = await Promise.all([
+      fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('orders')
+            .select(
+              'status, total_amount, payment_method, closed_at, order_items(total_price, return_accepted, status)'
+            )
+            .gte('closed_at', startIso)
+            .lt('closed_at', endIso)
+            .order('id', { ascending: true })
+            .range(f, t),
+        'till day orders'
+      ),
+      fetchAllRows<{ amount: number }>(
+        (f, t) =>
+          supabase
+            .from('payouts')
+            .select('amount')
+            .gte('created_at', startIso)
+            .order('id', { ascending: true })
+            .range(f, t),
+        'till day payouts'
+      ),
     ])
-    const paidOrders = (ordersRes.data || []).filter(
-      (o: { status: string }) => o.status === 'paid'
-    ) as {
+    const paidOrders = dayOrders.filter((o: { status: string }) => o.status === 'paid') as {
       total_amount?: number
       payment_method?: string
       order_items?: { total_price?: number; return_accepted?: boolean; status?: string }[]
@@ -130,13 +150,8 @@ export default function TillManagement({ onClose }: Props) {
     const cardRevenue = paidOrders
       .filter((o) => ['card', 'bank_pos'].includes((o.payment_method || '').toLowerCase()))
       .reduce((s, o) => s + netOf(o), 0)
-    const totalPayouts = (payoutsRes.data || []).reduce(
-      (s: number, p: { amount: number }) => s + (p.amount || 0),
-      0
-    )
-    const openOrders = (ordersRes.data || []).filter(
-      (o: { status: string }) => o.status === 'open'
-    ).length
+    const totalPayouts = dayPayouts.reduce((s, p) => s + (p.amount || 0), 0)
+    const openOrders = dayOrders.filter((o: { status: string }) => o.status === 'open').length
     setTodayStats({ totalRevenue, totalPayouts, cashRevenue, cardRevenue, openOrders })
   }
 

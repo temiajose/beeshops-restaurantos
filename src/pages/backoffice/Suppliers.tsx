@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { useAuth } from '../../context/AuthContext'
 import { audit } from '../../lib/audit'
 import { useToast } from '../../context/ToastContext'
@@ -124,9 +125,18 @@ export default function Suppliers({ onBack }: Props) {
 
   const fetchAll = useCallback(async () => {
     setLoading(true)
-    const [suppRes, poRes, invRes] = await Promise.all([
+    const [suppRes, poRows, invRes] = await Promise.all([
       supabase.from('suppliers').select('*').eq('is_active', true).order('name'),
-      supabase.from('purchase_orders').select('*').order('created_at', { ascending: false }),
+      fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('purchase_orders')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'purchase orders'
+      ),
       supabase
         .from('inventory')
         .select('id, item_name, unit, current_stock')
@@ -134,7 +144,7 @@ export default function Suppliers({ onBack }: Props) {
         .order('item_name'),
     ])
     setSuppliers(suppRes.data || [])
-    setPOs(poRes.data || [])
+    setPOs(poRows)
     setInventory(invRes.data || [])
     setLoading(false)
   }, [])

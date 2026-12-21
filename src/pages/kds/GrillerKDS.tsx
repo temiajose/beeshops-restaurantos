@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { sendPushToStaff } from '../../hooks/usePushNotifications'
 import { audit } from '../../lib/audit'
 import { HelpTooltip } from '../../components/HelpTooltip'
@@ -305,14 +306,20 @@ function GrillerKDSInner() {
       dayStart.setHours(8, 0, 0, 0)
       const dayEnd = new Date(dayStart)
       dayEnd.setDate(dayEnd.getDate() + 1)
-      const { data } = await supabase
-        .from('returns_log')
-        .select(
-          'id, item_name, quantity, item_total, table_name, waitron_name, return_reason, status, requested_at, resolved_at, order_item_id'
-        )
-        .gte('requested_at', dayStart.toISOString())
-        .lte('requested_at', dayEnd.toISOString())
-        .order('requested_at', { ascending: false })
+      const data = await fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('returns_log')
+            .select(
+              'id, item_name, quantity, item_total, table_name, waitron_name, return_reason, status, requested_at, resolved_at, order_item_id'
+            )
+            .gte('requested_at', dayStart.toISOString())
+            .lte('requested_at', dayEnd.toISOString())
+            .order('requested_at', { ascending: false })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'griller return history'
+      )
       if (data) {
         const itemIds = data.map((r) => r.order_item_id)
         if (itemIds.length > 0) {
@@ -451,36 +458,43 @@ function GrillerKDSInner() {
 
   const fetchTickets = async (isRealtime = false) => {
     // Egress optimization: fetch only active griller items + return requests.
-    const [{ data, error }, { data: ret, error: retErr }] = await Promise.all([
-      supabase
-        .from('order_items')
-        .select(
-          `id, order_id, quantity, status, destination, created_at, notes, modifier_notes, return_requested, return_accepted, return_reason,
-          menu_items(name, menu_categories(name, destination)),
-          orders(id, order_type, customer_name, staff_id, tables(name))`
-        )
-        .eq('destination', 'griller')
-        .in('status', ['pending', 'preparing'])
-        .order('created_at', { ascending: true }),
-      supabase
-        .from('order_items')
-        .select(
-          `id, order_id, quantity, status, destination, created_at, notes, modifier_notes, return_requested, return_accepted, return_reason,
-          menu_items(name, menu_categories(name, destination)),
-          orders(id, order_type, customer_name, staff_id, tables(name))`
-        )
-        .eq('destination', 'griller')
-        .eq('return_requested', true)
-        .eq('return_accepted', false)
-        .order('created_at', { ascending: true }),
+    const [data, ret] = await Promise.all([
+      fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('order_items')
+            .select(
+              `id, order_id, quantity, status, destination, created_at, notes, modifier_notes, return_requested, return_accepted, return_reason,
+              menu_items(name, menu_categories(name, destination)),
+              orders(id, order_type, customer_name, staff_id, tables(name))`
+            )
+            .eq('destination', 'griller')
+            .in('status', ['pending', 'preparing'])
+            .order('created_at', { ascending: true })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'griller tickets'
+      ),
+      fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('order_items')
+            .select(
+              `id, order_id, quantity, status, destination, created_at, notes, modifier_notes, return_requested, return_accepted, return_reason,
+              menu_items(name, menu_categories(name, destination)),
+              orders(id, order_type, customer_name, staff_id, tables(name))`
+            )
+            .eq('destination', 'griller')
+            .eq('return_requested', true)
+            .eq('return_accepted', false)
+            .order('created_at', { ascending: true })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'griller returns'
+      ),
     ])
 
-    if (error) {
-      console.error(error)
-      return
-    }
-
-    const grillerItems = (data || []) as any
+    const grillerItems = data
 
     const orderMap: Record<string, GrillerTicket> = {}
     grillerItems.forEach((item) => {
@@ -516,7 +530,7 @@ function GrillerKDSInner() {
     setTickets(newTickets)
 
     // Return requests (griller items with return_requested but not yet accepted)
-    if (!retErr && ret) {
+    if (ret) {
       const returns = (ret as any[]).map((i) => ({
         ...i,
         tableName: i.orders?.tables?.name || i.orders?.customer_name || 'Unknown',

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Package, Search, RefreshCw, Check, X, Plus, Clock } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { sendPushToStaff } from '../../hooks/usePushNotifications'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -74,7 +75,7 @@ export default function SupervisorMainStoreTab() {
     const dayStart = new Date(reqDate + 'T08:00:00+01:00')
     const dayEnd = new Date(dayStart)
     dayEnd.setDate(dayEnd.getDate() + 1)
-    const [{ data: inv }, { data: reqs }] = await Promise.all([
+    const [{ data: inv }, reqs] = await Promise.all([
       supabase
         .from('inventory')
         .select(
@@ -82,16 +83,22 @@ export default function SupervisorMainStoreTab() {
         )
         .eq('is_active', true)
         .order('item_name'),
-      supabase
-        .from('store_requests')
-        .select('*')
-        .gte('created_at', dayStart.toISOString())
-        .lt('created_at', dayEnd.toISOString())
-        .eq('status', 'pending')
-        .order('created_at', { ascending: true }),
+      fetchAllRows<StoreRequest>(
+        (f, t) =>
+          supabase
+            .from('store_requests')
+            .select('*')
+            .gte('created_at', dayStart.toISOString())
+            .lt('created_at', dayEnd.toISOString())
+            .eq('status', 'pending')
+            .order('created_at', { ascending: true })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'supervisor store requests'
+      ),
     ])
     setItems((inv || []) as InventoryItem[])
-    setRequests((reqs || []) as StoreRequest[])
+    setRequests(reqs)
     setLoading(false)
   }, [reqDate])
 

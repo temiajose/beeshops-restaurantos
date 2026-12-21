@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { useAuth } from '../../context/AuthContext'
 import { audit } from '../../lib/audit'
 import DailySummaryTab from './DailySummaryTab'
@@ -185,31 +186,41 @@ function MixologistKDSInner() {
     // Query `order_items` directly (instead of `orders`) to avoid missing mixologist items
     // when the restaurant has a lot of other pending station items (PostgREST row limits).
     const since = new Date(Date.now() - 1000 * 60 * 60 * 24 * 7).toISOString() // last 7 days
-    const [{ data: itemRows, error }, { data: pendingReturns, error: pendingErr }] =
-      await Promise.all([
-        supabase
-          .from('order_items')
-          .select(
-            `id, order_id, quantity, status, destination, notes, return_requested, return_accepted, return_reason,
-          menu_items(name, menu_categories(name, destination)),
-          orders(id, created_at, notes, staff_id, order_type, customer_name, tables(name), profiles(full_name))`
-          )
-          .gte('created_at', since)
-          .in('status', ['pending', 'preparing'])
-          .or(
-            'destination.eq.mixologist,destination.eq.cocktail,destination.eq.cocktails,destination.eq.mixo,destination.eq.mixology'
-          )
-          .order('created_at', { ascending: true }),
-        supabase.from('returns_log').select('order_item_id').eq('status', 'pending'),
-      ])
+    const [itemRows, pendingReturns] = await Promise.all([
+      fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('order_items')
+            .select(
+              `id, order_id, quantity, status, destination, notes, return_requested, return_accepted, return_reason,
+            menu_items(name, menu_categories(name, destination)),
+            orders(id, created_at, notes, staff_id, order_type, customer_name, tables(name), profiles(full_name))`
+            )
+            .gte('created_at', since)
+            .in('status', ['pending', 'preparing'])
+            .or(
+              'destination.eq.mixologist,destination.eq.cocktail,destination.eq.cocktails,destination.eq.mixo,destination.eq.mixology'
+            )
+            .order('created_at', { ascending: true })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'mixologist kds items'
+      ),
+      fetchAllRows<{ order_item_id: string | null }>(
+        (f, t) =>
+          supabase
+            .from('returns_log')
+            .select('order_item_id')
+            .eq('status', 'pending')
+            .order('id', { ascending: true })
+            .range(f, t),
+        'mixologist kds pending returns'
+      ),
+    ])
 
-    const pendingReturnIds = new Set(
-      ((pendingReturns || []) as Array<{ order_item_id: string | null }>)
-        .map((row) => row.order_item_id)
-        .filter(Boolean)
-    )
+    const pendingReturnIds = new Set(pendingReturns.map((row) => row.order_item_id).filter(Boolean))
 
-    if (!error && itemRows) {
+    if (itemRows) {
       const byOrder = new Map<string, KdsOrder>()
       for (const row of itemRows as any[]) {
         const order = Array.isArray(row.orders) ? row.orders[0] : row.orders
@@ -255,20 +266,26 @@ function MixologistKDSInner() {
       setOrders(mixo)
 
       // Return requests: fetch only orders that contain the returned mixologist items (small set).
-      if (!pendingErr && pendingReturnIds.size > 0) {
+      if (pendingReturnIds.size > 0) {
         const ids = Array.from(pendingReturnIds)
-        const { data: retOrders } = await supabase
-          .from('orders')
-          .select(
-            `id, staff_id,
-            tables(name),
-            order_items!inner(id, quantity, status, destination, notes, return_requested, return_accepted, return_reason,
-              menu_items(name, menu_categories(name, destination)))`
-          )
-          .in('order_items.id', ids)
-          .order('created_at', { ascending: true })
+        const retOrders = await fetchAllRows<any>(
+          (f, t) =>
+            supabase
+              .from('orders')
+              .select(
+                `id, staff_id,
+                tables(name),
+                order_items!inner(id, quantity, status, destination, notes, return_requested, return_accepted, return_reason,
+                  menu_items(name, menu_categories(name, destination)))`
+              )
+              .in('order_items.id', ids)
+              .order('created_at', { ascending: true })
+              .order('id', { ascending: true })
+              .range(f, t),
+          'mixologist kds return orders'
+        )
         const returns: typeof returnItems = []
-        ;((retOrders || []) as unknown as KdsOrder[]).forEach((o) => {
+        ;(retOrders as KdsOrder[]).forEach((o) => {
           ;(o.order_items || []).forEach((i) => {
             if (pendingReturnIds.has(i.id) && isMixologistItem(i)) {
               returns.push({
@@ -295,18 +312,24 @@ function MixologistKDSInner() {
     // even while pending. Business rule now: only accepted items appear in summary.
     // So we auto-accept any pending mixologist items in the current business day window.
     const { start, end } = dayWindow(currentBusinessDateWAT())
-    const { data } = await supabase
-      .from('order_items')
-      .select(
-        `id, status, destination, return_accepted,
-        menu_items(name, menu_categories(name, destination))`
-      )
-      .gte('created_at', start)
-      .lt('created_at', end)
-      .eq('status', 'pending')
+    const data = await fetchAllRows<any>(
+      (f, t) =>
+        supabase
+          .from('order_items')
+          .select(
+            `id, status, destination, return_accepted,
+            menu_items(name, menu_categories(name, destination))`
+          )
+          .gte('created_at', start)
+          .lt('created_at', end)
+          .eq('status', 'pending')
+          .order('id', { ascending: true })
+          .range(f, t),
+      'mixologist pending items'
+    )
 
     const ids =
-      (data || [])
+      data
         .filter((r: any) => !r.return_accepted && isMixologistItem(r as any))
         .map((r: any) => r.id)
         .filter((id: any) => typeof id === 'string' && id.length > 0) || []
@@ -528,14 +551,20 @@ function MixologistKDSInner() {
       const targetDate = d || historyDate
       const { start, end } = dayWindow(targetDate)
 
-      const { data } = await supabase
-        .from('returns_log')
-        .select('*')
-        .eq('status', 'accepted')
-        .gte('requested_at', start)
-        .lte('requested_at', end)
-        .order('requested_at', { ascending: false })
-      setReturnHistory(((data || []) as any[]).filter((r) => r.barman_name))
+      const rows = await fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('returns_log')
+            .select('*')
+            .eq('status', 'accepted')
+            .gte('requested_at', start)
+            .lte('requested_at', end)
+            .order('requested_at', { ascending: false })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'mixologist return history'
+      )
+      setReturnHistory(rows.filter((r) => r.barman_name))
     },
     [historyDate, profile]
   )

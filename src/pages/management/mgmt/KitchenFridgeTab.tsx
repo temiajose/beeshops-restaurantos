@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Refrigerator, Plus, RefreshCw, Printer, X } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
+import { fetchAllRows } from '../../../lib/fetchAll'
 import { useAuth } from '../../../context/AuthContext'
 import { useToast } from '../../../context/ToastContext'
 import { audit } from '../../../lib/audit'
@@ -42,15 +43,21 @@ export default function KitchenFridgeTab() {
     const dayEnd = new Date(dayStart)
     dayEnd.setDate(dayEnd.getDate() + 1)
 
-    const [{ data: entries }, { data: menu }, { data: staff }] = await Promise.all([
-      supabase
-        .from('kitchen_fridge_log')
-        .select(
-          'id, item_name, quantity, cost_price, total_cost, waitron_name, waitron_id, recorded_by_name, created_at'
-        )
-        .gte('created_at', dayStart.toISOString())
-        .lt('created_at', dayEnd.toISOString())
-        .order('created_at', { ascending: false }),
+    const [entries, { data: menu }, { data: staff }] = await Promise.all([
+      fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('kitchen_fridge_log')
+            .select(
+              'id, item_name, quantity, cost_price, total_cost, waitron_name, waitron_id, recorded_by_name, created_at'
+            )
+            .gte('created_at', dayStart.toISOString())
+            .lt('created_at', dayEnd.toISOString())
+            .order('created_at', { ascending: false })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'kitchen fridge log'
+      ),
       supabase
         .from('menu_items')
         .select('id, name, price, menu_categories(destination)')
@@ -62,7 +69,7 @@ export default function KitchenFridgeTab() {
         .order('staff_name'),
     ])
 
-    setEntries((entries || []) as FridgeEntry[])
+    setEntries(entries as FridgeEntry[])
 
     const foods = ((menu || []) as any[])
       .filter(

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { Gamepad2, LogOut, RefreshCw, Banknote, CreditCard, Smartphone, Trash2 } from 'lucide-react'
@@ -75,12 +76,18 @@ export default function GamesMasterPage() {
         .from('menu_items')
         .select('id, name, price, menu_categories(destination)')
         .eq('is_available', true),
-      supabase
-        .from('game_sales')
-        .select('*')
-        .gte('created_at', dayStart.toISOString())
-        .lt('created_at', dayEnd.toISOString())
-        .order('created_at', { ascending: false }),
+      fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('game_sales')
+            .select('*')
+            .gte('created_at', dayStart.toISOString())
+            .lt('created_at', dayEnd.toISOString())
+            .order('created_at', { ascending: false })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'game sales'
+      ),
       supabase
         .from('attendance')
         .select('staff_id, staff_name')
@@ -93,7 +100,7 @@ export default function GamesMasterPage() {
         .map((i) => ({ id: i.id, name: i.name, price: i.price, is_active: true }))
       setGameTypes(gamesFromMenu as GameType[])
     }
-    if (salesRes.data) setSales(salesRes.data as GameSale[])
+    setSales(salesRes as GameSale[])
     if (staffRes.data) {
       const unique = new Map<string, string>()
       staffRes.data.forEach((s: { staff_id: string; staff_name: string }) =>

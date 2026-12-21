@@ -21,6 +21,7 @@ import {
   Legend,
 } from 'recharts'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import type { Report } from './Reports'
 
 const COLORS = [
@@ -88,13 +89,21 @@ export default function OwnerStory({ report, windowStart, windowEnd }: Props) {
         return d.toISOString().slice(0, 10)
       })
       const from = new Date(`${keys[0]}T08:00:00+01:00`).toISOString()
-      const [ordersRes, stockRes, openRes] = await Promise.all([
-        supabase
-          .from('orders')
-          .select('id, closed_at, total_amount, order_items(total_price, return_accepted, status)')
-          .eq('status', 'paid')
-          .gte('closed_at', from)
-          .lt('closed_at', windowEnd),
+      const [orderRows, stockRes, openRes] = await Promise.all([
+        fetchAllRows<any>(
+          (f, t) =>
+            supabase
+              .from('orders')
+              .select(
+                'id, closed_at, total_amount, order_items(total_price, return_accepted, status)'
+              )
+              .eq('status', 'paid')
+              .gte('closed_at', from)
+              .lt('closed_at', windowEnd)
+              .order('id', { ascending: true })
+              .range(f, t),
+          'owner story orders'
+        ),
         supabase.from('inventory').select('id, current_stock, minimum_stock').eq('is_active', true),
         supabase.from('orders').select('id').eq('status', 'open'),
       ])
@@ -102,7 +111,7 @@ export default function OwnerStory({ report, windowStart, windowEnd }: Props) {
 
       const map: Record<string, DayPoint> = {}
       for (const key of keys) map[key] = { key, label: dayLabel(key), revenue: 0, orders: 0 }
-      for (const o of ordersRes.data || []) {
+      for (const o of orderRows) {
         if (!o.closed_at) continue
         const key = businessDayKey(o.closed_at)
         if (!map[key]) continue

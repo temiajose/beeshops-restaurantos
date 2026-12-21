@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { X, Printer, User, CheckCircle, Loader2 } from 'lucide-react'
 
 const fmt = (n: number | null | undefined) =>
@@ -120,56 +121,73 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
 
     // Query orders closed within this exact shift window — no day-wide fallback
     // This prevents orders from other shifts or days leaking in
-    const [ordersRes, ordersNullClosedRes, voidsRes, callsRes] = await Promise.all([
-      supabase
-        .from('orders')
-        .select(
-          'id, total_amount, payment_method, order_type, closed_at, created_at, tables(name, table_categories(name)), order_items(id, quantity, unit_price, total_price, status, return_accepted, menu_items(name))'
-        )
-        .eq('staff_id', shift.staff_id)
-        .eq('status', 'paid')
-        .gte('closed_at', clockInUTC)
-        .lte('closed_at', clockOutUTC)
-        .order('closed_at', { ascending: true }),
-      supabase
-        .from('orders')
-        .select(
-          'id, total_amount, payment_method, order_type, closed_at, created_at, tables(name, table_categories(name)), order_items(id, quantity, unit_price, total_price, status, return_accepted, menu_items(name))'
-        )
-        .eq('staff_id', shift.staff_id)
-        .eq('status', 'paid')
-        .is('closed_at', null)
-        .gte('created_at', clockInUTC)
-        .lte('created_at', clockOutUTC),
-      supabase
-        .from('void_log')
-        .select('id, total_value, menu_item_name, void_type, approved_by_name, created_at')
-        .eq('approved_by', shift.staff_id)
-        .gte('created_at', clockInUTC)
-        .lte('created_at', clockOutUTC),
-      supabase
-        .from('waiter_calls')
-        .select('id, resolved_at, table_name')
-        .eq('waitron_id', shift.staff_id)
-        .gte('created_at', clockInUTC)
-        .lte('created_at', clockOutUTC)
-        .not('resolved_at', 'is', null),
+    const [ordersRows, ordersNullClosedRows, voidsArr, callsArr] = await Promise.all([
+      fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('orders')
+            .select(
+              'id, total_amount, payment_method, order_type, closed_at, created_at, tables(name, table_categories(name)), order_items(id, quantity, unit_price, total_price, status, return_accepted, menu_items(name))'
+            )
+            .eq('staff_id', shift.staff_id)
+            .eq('status', 'paid')
+            .gte('closed_at', clockInUTC)
+            .lte('closed_at', clockOutUTC)
+            .order('closed_at', { ascending: true })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'shift orders'
+      ),
+      fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('orders')
+            .select(
+              'id, total_amount, payment_method, order_type, closed_at, created_at, tables(name, table_categories(name)), order_items(id, quantity, unit_price, total_price, status, return_accepted, menu_items(name))'
+            )
+            .eq('staff_id', shift.staff_id)
+            .eq('status', 'paid')
+            .is('closed_at', null)
+            .gte('created_at', clockInUTC)
+            .lte('created_at', clockOutUTC)
+            .order('id', { ascending: true })
+            .range(f, t),
+        'shift orders (null closed_at)'
+      ),
+      fetchAllRows<VoidEntry>(
+        (f, t) =>
+          supabase
+            .from('void_log')
+            .select('id, total_value, menu_item_name, void_type, approved_by_name, created_at')
+            .eq('approved_by', shift.staff_id)
+            .gte('created_at', clockInUTC)
+            .lte('created_at', clockOutUTC)
+            .order('id', { ascending: true })
+            .range(f, t),
+        'shift voids'
+      ),
+      fetchAllRows<{ id: string; resolved_at: string | null; table_name: string | null }>(
+        (f, t) =>
+          supabase
+            .from('waiter_calls')
+            .select('id, resolved_at, table_name')
+            .eq('waitron_id', shift.staff_id)
+            .gte('created_at', clockInUTC)
+            .lte('created_at', clockOutUTC)
+            .not('resolved_at', 'is', null)
+            .order('id', { ascending: true })
+            .range(f, t),
+        'shift waiter calls'
+      ),
     ])
-
-    if (ordersRes.error) console.error('ShiftSummary orders error:', ordersRes.error)
-    if (voidsRes.error) console.error('ShiftSummary voids error:', voidsRes.error)
 
     // Merge and deduplicate orders from both queries
     const seen = new Set<string>()
-    const ordersArr = [...(ordersRes.data || []), ...(ordersNullClosedRes.data || [])].filter(
-      (o) => {
-        if (seen.has(o.id)) return false
-        seen.add(o.id)
-        return true
-      }
-    ) as OrderEntry[]
-    const voidsArr = (voidsRes.data || []) as VoidEntry[]
-    const callsArr = callsRes.data || []
+    const ordersArr = [...ordersRows, ...ordersNullClosedRows].filter((o) => {
+      if (seen.has(o.id)) return false
+      seen.add(o.id)
+      return true
+    })
 
     // Net collected: accepted returns and cancelled items never count as sales
     const netOf = (o: OrderEntry) =>

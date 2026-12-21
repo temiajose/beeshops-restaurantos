@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { fetchAllRows } from '../lib/fetchAll'
 import { AlertTriangle, UserPlus, Clock } from 'lucide-react'
 
 interface Waitron {
@@ -18,17 +19,19 @@ export default function UnassignedCustomerOrders() {
     try {
       const today = new Date()
       today.setHours(8, 0, 0, 0)
-      const { data: pending } = await supabase
-        .from('customer_orders')
-        .select('*, tables(id, name, assigned_staff, table_categories(name))')
-        .eq('status', 'pending')
-        .gte('created_at', today.toISOString())
-        .order('created_at', { ascending: true })
-      setOrders(
-        ((pending || []) as Record<string, unknown>[]).filter(
-          (o) => !(o.tables as Record<string, unknown>)?.assigned_staff
-        )
+      const pending = await fetchAllRows<Record<string, unknown>>(
+        (f, t) =>
+          supabase
+            .from('customer_orders')
+            .select('*, tables(id, name, assigned_staff, table_categories(name))')
+            .eq('status', 'pending')
+            .gte('created_at', today.toISOString())
+            .order('created_at', { ascending: true })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'unassigned customer orders'
       )
+      setOrders(pending.filter((o) => !(o.tables as Record<string, unknown>)?.assigned_staff))
 
       const { data: att } = await supabase
         .from('attendance')

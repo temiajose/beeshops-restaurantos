@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { fetchAllRows } from '../lib/fetchAll'
 import { ShoppingCart, Check, X, ChevronDown, ChevronUp, Clock } from 'lucide-react'
 import type { Profile } from '../types'
 
@@ -241,14 +242,20 @@ export default function CustomerOrderAlerts({ profile, assignedTableIds }: Props
     const directIds = (directTables || []).map((t) => t.id)
     const allTableIds = [...new Set([...(assignedTableIds || []), ...directIds])]
     if (!allTableIds.length) return
-    const { data } = await supabase
-      .from('customer_orders')
-      .select('*')
-      .eq('status', 'pending')
-      .in('table_id', allTableIds)
-      .gte('created_at', today.toISOString())
-      .order('created_at', { ascending: true })
-    setPendingOrders((data || []) as CustomerOrder[])
+    const data = await fetchAllRows<CustomerOrder>(
+      (f, t) =>
+        supabase
+          .from('customer_orders')
+          .select('*')
+          .eq('status', 'pending')
+          .in('table_id', allTableIds)
+          .gte('created_at', today.toISOString())
+          .order('created_at', { ascending: true })
+          .order('id', { ascending: true })
+          .range(f, t),
+      'pending customer orders'
+    )
+    setPendingOrders(data)
   }
 
   useEffect(() => {

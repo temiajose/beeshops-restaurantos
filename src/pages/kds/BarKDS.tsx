@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { sendPushToStaff } from '../../hooks/usePushNotifications'
 import { audit } from '../../lib/audit'
 import { HelpTooltip } from '../../components/HelpTooltip'
@@ -146,30 +147,40 @@ function BarKDSInner() {
     // Egress optimization:
     // - Fetch ONLY orders that have pending/preparing bar items (via inner join filters).
     // - Fetch return requests separately (returns_log is usually tiny).
-    const [{ data: barData, error }, { data: pendingReturns, error: pendingErr }] =
-      await Promise.all([
-        supabase
-          .from('orders')
-          .select(
-            `id, created_at, notes, staff_id, order_type, customer_name,
-            tables(name),
-            profiles(full_name),
-            order_items!inner(id, quantity, status, destination, notes, return_requested, return_accepted, return_reason,
-              menu_items(name, menu_categories(name, destination)))`
-          )
-          .in('status', ['open', 'paid'])
-          .in('order_items.status', ['pending', 'preparing'])
-          .order('created_at', { ascending: true }),
-        supabase.from('returns_log').select('order_item_id').eq('status', 'pending'),
-      ])
+    const [barData, pendingReturns] = await Promise.all([
+      fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('orders')
+            .select(
+              `id, created_at, notes, staff_id, order_type, customer_name,
+              tables(name),
+              profiles(full_name),
+              order_items!inner(id, quantity, status, destination, notes, return_requested, return_accepted, return_reason,
+                menu_items(name, menu_categories(name, destination)))`
+            )
+            .in('status', ['open', 'paid'])
+            .in('order_items.status', ['pending', 'preparing'])
+            .order('created_at', { ascending: true })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'bar kds orders'
+      ),
+      fetchAllRows<{ order_item_id: string | null }>(
+        (f, t) =>
+          supabase
+            .from('returns_log')
+            .select('order_item_id')
+            .eq('status', 'pending')
+            .order('id', { ascending: true })
+            .range(f, t),
+        'bar kds pending returns'
+      ),
+    ])
 
-    const pendingReturnIds = new Set(
-      ((pendingReturns || []) as Array<{ order_item_id: string | null }>)
-        .map((row) => row.order_item_id)
-        .filter(Boolean)
-    )
+    const pendingReturnIds = new Set(pendingReturns.map((row) => row.order_item_id).filter(Boolean))
 
-    if (!error && barData) {
+    if (barData) {
       // Already filtered on server to pending/preparing; keep only the bar items that should display.
       // NOTE: some deployments rely on category destination instead of order_items.destination,
       // so we must apply `isBarItem` here (not just destination=bar).
@@ -188,20 +199,26 @@ function BarKDSInner() {
     }
 
     // Return requests: fetch only orders that contain the returned bar items (small set).
-    if (!pendingErr && pendingReturnIds.size > 0) {
+    if (pendingReturnIds.size > 0) {
       const ids = Array.from(pendingReturnIds)
-      const { data: retOrders } = await supabase
-        .from('orders')
-        .select(
-          `id, staff_id,
-          tables(name),
-          order_items!inner(id, quantity, status, destination, notes, return_requested, return_accepted, return_reason,
-            menu_items(name, menu_categories(name, destination)))`
-        )
-        .in('order_items.id', ids)
-        .order('created_at', { ascending: true })
+      const retOrders = await fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('orders')
+            .select(
+              `id, staff_id,
+              tables(name),
+              order_items!inner(id, quantity, status, destination, notes, return_requested, return_accepted, return_reason,
+                menu_items(name, menu_categories(name, destination)))`
+            )
+            .in('order_items.id', ids)
+            .order('created_at', { ascending: true })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'bar kds return orders'
+      )
       const returns: typeof returnItems = []
-      ;((retOrders || []) as unknown as KdsOrder[]).forEach((o) => {
+      ;(retOrders as KdsOrder[]).forEach((o) => {
         ;(o.order_items || []).forEach((i) => {
           if (pendingReturnIds.has(i.id) && isBarItem(i)) {
             returns.push({
@@ -325,15 +342,21 @@ function BarKDSInner() {
       dayStart.setHours(8, 0, 0, 0)
       const dayEnd = new Date(dayStart)
       dayEnd.setDate(dayEnd.getDate() + 1)
-      const { data } = await supabase
-        .from('returns_log')
-        .select(
-          'id, item_name, quantity, item_total, table_name, waitron_name, return_reason, status, requested_at, resolved_at'
-        )
-        .gte('requested_at', dayStart.toISOString())
-        .lte('requested_at', dayEnd.toISOString())
-        .order('requested_at', { ascending: false })
-      if (data) setReturnHistory(data)
+      const rows = await fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('returns_log')
+            .select(
+              'id, item_name, quantity, item_total, table_name, waitron_name, return_reason, status, requested_at, resolved_at'
+            )
+            .gte('requested_at', dayStart.toISOString())
+            .lte('requested_at', dayEnd.toISOString())
+            .order('requested_at', { ascending: false })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'bar kds return history'
+      )
+      setReturnHistory(rows)
     },
     [profile, historyDate]
   )

@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 
@@ -283,31 +284,44 @@ export default function KitchenStock({ onBack }: Props) {
   }, [])
 
   const loadSoldQty = useCallback(async (d: string) => {
-    const { data: orders } = await supabase
-      .from('orders')
-      .select('id')
-      .eq('status', 'paid')
-      .gte('created_at', `${d}T07:00:00.000Z`)
-      .lt('created_at', new Date(new Date(`${d}T07:00:00.000Z`).getTime() + 86400000).toISOString())
-    if (!orders?.length) {
+    const orders = await fetchAllRows<{ id: string }>(
+      (f, t) =>
+        supabase
+          .from('orders')
+          .select('id')
+          .eq('status', 'paid')
+          .gte('created_at', `${d}T07:00:00.000Z`)
+          .lt(
+            'created_at',
+            new Date(new Date(`${d}T07:00:00.000Z`).getTime() + 86400000).toISOString()
+          )
+          .order('id', { ascending: true })
+          .range(f, t),
+      'kitchen paid orders'
+    )
+    if (!orders.length) {
       setSoldMap({})
       return
     }
-    const { data: items } = await supabase
-      .from('order_items')
-      .select('quantity, menu_items(name)')
-      .in(
-        'order_id',
-        orders.map((o: { id: string }) => o.id)
-      )
-      .eq('destination', 'kitchen')
-    const map: Record<string, number> = {}
-    ;(items || ([] as any[])).forEach(
-      (i: { quantity: number; menu_items?: { name?: string } | null }) => {
-        const n = i.menu_items?.name
-        if (n) map[n] = (map[n] || 0) + i.quantity
-      }
+    const items = await fetchAllRows<any>(
+      (f, t) =>
+        supabase
+          .from('order_items')
+          .select('quantity, menu_items(name)')
+          .in(
+            'order_id',
+            orders.map((o) => o.id)
+          )
+          .eq('destination', 'kitchen')
+          .order('id', { ascending: true })
+          .range(f, t),
+      'kitchen order items'
     )
+    const map: Record<string, number> = {}
+    items.forEach((i) => {
+      const n = i.menu_items?.name
+      if (n) map[n] = (map[n] || 0) + i.quantity
+    })
     setSoldMap(map)
   }, [])
 

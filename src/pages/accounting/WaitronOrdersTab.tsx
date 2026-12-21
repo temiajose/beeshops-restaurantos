@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Users, Printer } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { getNetOrderAmount, getValidOrderItemCount, getValidOrderItems } from './orderAmounts'
 
 const todayWAT = () =>
@@ -251,18 +252,21 @@ export default function WaitronOrdersTab() {
     try {
       const { start } = sessionWindow(rangeStart)
       const { end } = sessionWindow(rangeEnd)
-      const { data, error } = await supabase
-        .from('orders')
-        .select(
-          'id, status, total_amount, payment_method, order_type, created_at, closed_at, staff_id, customer_name, customer_phone, notes, tables(name), profiles:staff_id(full_name, role), order_items(quantity, total_price, status, return_requested, return_accepted, destination, menu_items(name))'
-        )
-        .or(
-          `and(status.eq.paid,closed_at.gte.${start.toISOString()},closed_at.lt.${end.toISOString()}),and(status.neq.paid,created_at.gte.${start.toISOString()},created_at.lt.${end.toISOString()})`
-        )
-        .order('created_at', { ascending: true })
-      if (error) throw error
-
-      const all = (data || []) as any[]
+      const all = await fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('orders')
+            .select(
+              'id, status, total_amount, payment_method, order_type, created_at, closed_at, staff_id, customer_name, customer_phone, notes, tables(name), profiles:staff_id(full_name, role), order_items(quantity, total_price, status, return_requested, return_accepted, destination, menu_items(name))'
+            )
+            .or(
+              `and(status.eq.paid,closed_at.gte.${start.toISOString()},closed_at.lt.${end.toISOString()}),and(status.neq.paid,created_at.gte.${start.toISOString()},created_at.lt.${end.toISOString()})`
+            )
+            .order('created_at', { ascending: true })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'waitron orders export'
+      )
       const waitronOrders = all.filter((o) => (o.profiles?.role || '') === 'waitron')
 
       // Resolve "debt" vs "income" per order.

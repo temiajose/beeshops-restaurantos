@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 
 interface IssueEntry {
@@ -92,7 +93,7 @@ export default function BarIssueLogTab() {
     const dayEnd = new Date(dayStart)
     dayEnd.setDate(dayEnd.getDate() + 1)
 
-    const [{ data, error }, { data: returnsData, error: returnsErr }] = await Promise.all([
+    const [{ data, error }, returnsData] = await Promise.all([
       supabase
         .from('bar_issue_log')
         .select(
@@ -101,23 +102,24 @@ export default function BarIssueLogTab() {
         .eq('issue_date', d)
         .order('created_at', { ascending: false })
         .limit(300),
-      supabase
-        .from('returns_log')
-        .select(
-          'id, order_id, order_item_id, table_name, waitron_name, item_name, quantity, item_total, requested_at, resolved_at, status'
-        )
-        .eq('status', 'accepted')
-        .gte('resolved_at', dayStart.toISOString())
-        .lt('resolved_at', dayEnd.toISOString())
-        .order('resolved_at', { ascending: false }),
+      fetchAllRows<ReturnEntry>(
+        (f, t) =>
+          supabase
+            .from('returns_log')
+            .select(
+              'id, order_id, order_item_id, table_name, waitron_name, item_name, quantity, item_total, requested_at, resolved_at, status'
+            )
+            .eq('status', 'accepted')
+            .gte('resolved_at', dayStart.toISOString())
+            .lt('resolved_at', dayEnd.toISOString())
+            .order('resolved_at', { ascending: false })
+            .order('id', { ascending: true })
+            .range(f, t),
+        'bar issue accepted returns'
+      ),
     ])
 
-    if (!returnsErr) {
-      setReturnLog((returnsData || []) as ReturnEntry[])
-    } else {
-      console.warn('returns_log fetch failed:', returnsErr.message)
-      setReturnLog([])
-    }
+    setReturnLog(returnsData)
 
     if (error) {
       if (error.code === '42P01' || error.code === 'PGRST205') {
@@ -139,27 +141,26 @@ export default function BarIssueLogTab() {
       return
     }
 
-    const { data: fallbackRows, error: fallbackErr } = await supabase
-      .from('order_items')
-      .select(
-        'id, order_id, quantity, unit_price, total_price, created_at, menu_items(name), orders(tables(name), profiles(full_name))'
-      )
-      .eq('destination', 'bar')
-      .gte('created_at', dayStart.toISOString())
-      .lt('created_at', dayEnd.toISOString())
-      .order('created_at', { ascending: false })
-
-    if (fallbackErr) {
-      console.warn('bar issue fallback fetch failed:', fallbackErr.message)
-      setIssueLog([])
-      setLoading(false)
-      return
-    }
+    const fallbackRows = await fetchAllRows<any>(
+      (f, t) =>
+        supabase
+          .from('order_items')
+          .select(
+            'id, order_id, quantity, unit_price, total_price, created_at, menu_items(name), orders(tables(name), profiles(full_name))'
+          )
+          .eq('destination', 'bar')
+          .gte('created_at', dayStart.toISOString())
+          .lt('created_at', dayEnd.toISOString())
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: true })
+          .range(f, t),
+      'bar issue fallback items'
+    )
 
     setIssueLog(
       buildIssueFallback(
         d,
-        (fallbackRows || []) as Array<{
+        fallbackRows as Array<{
           id: string
           order_id: string
           quantity: number

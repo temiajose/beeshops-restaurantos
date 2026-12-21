@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { DollarSign, RefreshCw, Save, Printer, Download, X, UserPlus } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
+import { fetchAllRows } from '../../../lib/fetchAll'
 import { useAuth } from '../../../context/AuthContext'
 import { useToast } from '../../../context/ToastContext'
 import { audit } from '../../../lib/audit'
@@ -98,20 +99,26 @@ export default function PayrollTab() {
       .order('full_name')
 
     // Get attendance for the month with duration
-    const { data: attendance } = await supabase
-      .from('attendance')
-      .select('staff_id, date, duration_minutes')
-      .gte('date', monthStart)
-      .lte('date', monthEnd)
+    const attendance = await fetchAllRows<{
+      staff_id: string
+      date: string
+      duration_minutes: number | null
+    }>(
+      (f, t) =>
+        supabase
+          .from('attendance')
+          .select('staff_id, date, duration_minutes')
+          .gte('date', monthStart)
+          .lte('date', monthEnd)
+          .order('id', { ascending: true })
+          .range(f, t),
+      'payroll attendance'
+    )
 
     // Count qualified days: clocked in > 6 hours (360 minutes)
     // People get one day off per week, naturally reflected in attendance
     const daysMap: Record<string, Set<string>> = {}
-    for (const a of (attendance || []) as Array<{
-      staff_id: string
-      date: string
-      duration_minutes: number | null
-    }>) {
+    for (const a of attendance) {
       if (!daysMap[a.staff_id]) daysMap[a.staff_id] = new Set()
       // Only count completed shifts with more than 6 hours
       if (a.duration_minutes !== null && a.duration_minutes > 360) {
@@ -155,13 +162,19 @@ export default function PayrollTab() {
     // Sum UNPAID credit debts per waitron for the month (from debtors table)
     // This respects paid/partial status — paid debts are excluded
     // All unpaid debts a waitron is responsible for are included regardless of month.
-    const { data: unpaidDebts } = await supabase
-      .from('debtors')
-      .select('name, current_balance, recorded_by_name')
-      .in('status', ['outstanding', 'partial'])
-      .in('debt_type', ['credit_order', 'table_order', 'fridge', 'bar_tab', 'room_stay'])
+    const unpaidDebts = await fetchAllRows<any>(
+      (f, t) =>
+        supabase
+          .from('debtors')
+          .select('name, current_balance, recorded_by_name')
+          .in('status', ['outstanding', 'partial'])
+          .in('debt_type', ['credit_order', 'table_order', 'fridge', 'bar_tab', 'room_stay'])
+          .order('id', { ascending: true })
+          .range(f, t),
+      'payroll unpaid debtors'
+    )
     const creditByStaff: Record<string, number> = {}
-    for (const d of (unpaidDebts || []) as any[]) {
+    for (const d of unpaidDebts) {
       // "recorded_by_name" is the waitron/staff who recorded the pay-later debt.
       const key = normalizeStaffNameKey(d.recorded_by_name || 'Unknown')
       creditByStaff[key] = (creditByStaff[key] || 0) + (d.current_balance || 0)

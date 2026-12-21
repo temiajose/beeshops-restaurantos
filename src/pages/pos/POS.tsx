@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import {
   setPrintServerUrl,
   setStationPrinterUrl,
@@ -680,7 +681,7 @@ export default function POS() {
     const windowStartIso = activeClockIn
       ? new Date(activeClockIn).toISOString()
       : new Date(today).toISOString()
-    const [attendanceRes, ordersRes] = await Promise.all([
+    const [attendanceRes, ordersRows] = await Promise.all([
       // keep a single attendance record for UI display (open shift if available)
       supabase
         .from('attendance')
@@ -689,25 +690,31 @@ export default function POS() {
         .or('clock_out.is.null')
         .order('clock_in', { ascending: false })
         .limit(1),
-      supabase
-        .from('orders')
-        .select(
-          `id, total_amount, closed_at, tables(name),
-          order_items(
-            quantity,
-            total_price,
-            status,
-            return_requested,
-            return_accepted,
-            menu_items(name)
-          )`
-        )
-        .eq('staff_id', profile?.id)
-        .eq('status', 'paid')
-        .gte('closed_at', windowStartIso),
+      fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('orders')
+            .select(
+              `id, total_amount, closed_at, tables(name),
+              order_items(
+                quantity,
+                total_price,
+                status,
+                return_requested,
+                return_accepted,
+                menu_items(name)
+              )`
+            )
+            .eq('staff_id', profile?.id)
+            .eq('status', 'paid')
+            .gte('closed_at', windowStartIso)
+            .order('id', { ascending: true })
+            .range(f, t),
+        'pos shift paid orders'
+      ),
     ])
     const attendance = attendanceRes.data?.[0] as { clock_in: string } | undefined
-    const orders = (ordersRes.data || []) as unknown as ShiftOrder[]
+    const orders = ordersRows as unknown as ShiftOrder[]
 
     const filteredOrders = orders.map((o) => {
       const items = o.order_items.filter(
@@ -834,18 +841,24 @@ export default function POS() {
   }
 
   const fetchTables = async () => {
-    const [tablesRes, openOrdersRes] = await Promise.all([
+    const [tablesRes, openOrderRows] = await Promise.all([
       supabase
         .from('tables')
         .select(
           'id, name, status, category_id, capacity, assigned_staff, table_categories(id, name, hire_fee)'
         )
         .order('name'),
-      supabase
-        .from('orders')
-        .select('table_id, staff_id')
-        .eq('status', 'open')
-        .not('table_id', 'is', null),
+      fetchAllRows<{ table_id: string | null; staff_id: string | null }>(
+        (f, t) =>
+          supabase
+            .from('orders')
+            .select('table_id, staff_id')
+            .eq('status', 'open')
+            .not('table_id', 'is', null)
+            .order('id', { ascending: true })
+            .range(f, t),
+        'pos open orders staff map'
+      ),
     ])
     if (!tablesRes.error) {
       setTables((tablesRes.data || []) as any as Table[])
@@ -853,13 +866,11 @@ export default function POS() {
       console.error('Failed to load tables:', tablesRes.error.message)
     }
     // Build map: table_id → staff_id (who is serving each occupied table)
-    if (!openOrdersRes.error && openOrdersRes.data) {
-      const map: Record<string, string> = {}
-      for (const o of openOrdersRes.data) {
-        if (o.table_id && o.staff_id) map[o.table_id] = o.staff_id
-      }
-      setTableStaffMap(map)
+    const map: Record<string, string> = {}
+    for (const o of openOrderRows) {
+      if (o.table_id && o.staff_id) map[o.table_id] = o.staff_id
     }
+    setTableStaffMap(map)
     setLoading(false)
   }
 

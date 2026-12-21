@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Package, RefreshCw, Search } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 
 const todayWAT = () => {
   const wat = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
@@ -32,20 +33,26 @@ export default function StoreToChillerTab() {
     const dayEnd = new Date(dayStart)
     dayEnd.setDate(dayEnd.getDate() + 1)
 
-    const { data } = await supabase
-      .from('store_requests')
-      .select(
-        'id, item_name, quantity, unit, requested_by_name, approved_by_name, status, created_at, resolved_at'
-      )
-      .eq('status', 'approved')
-      // Prefer resolved_at when available (actual approval time), otherwise fall back to created_at.
-      // Some older rows/functions may not populate resolved_at on approval.
-      .or(
-        `and(resolved_at.gte.${dayStart.toISOString()},resolved_at.lt.${dayEnd.toISOString()}),and(resolved_at.is.null,created_at.gte.${dayStart.toISOString()},created_at.lt.${dayEnd.toISOString()})`
-      )
-      .order('created_at', { ascending: false })
+    const data = await fetchAllRows<Row>(
+      (f, t) =>
+        supabase
+          .from('store_requests')
+          .select(
+            'id, item_name, quantity, unit, requested_by_name, approved_by_name, status, created_at, resolved_at'
+          )
+          .eq('status', 'approved')
+          // Prefer resolved_at when available (actual approval time), otherwise fall back to created_at.
+          // Some older rows/functions may not populate resolved_at on approval.
+          .or(
+            `and(resolved_at.gte.${dayStart.toISOString()},resolved_at.lt.${dayEnd.toISOString()}),and(resolved_at.is.null,created_at.gte.${dayStart.toISOString()},created_at.lt.${dayEnd.toISOString()})`
+          )
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: true })
+          .range(f, t),
+      'store to chiller requests'
+    )
 
-    setRows((data || []) as Row[])
+    setRows(data)
     setLoading(false)
   }, [])
 

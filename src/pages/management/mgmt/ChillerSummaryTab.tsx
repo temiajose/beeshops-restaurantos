@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Beer, RefreshCw, Printer, Wrench } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
+import { fetchAllRows } from '../../../lib/fetchAll'
 import { useAuth } from '../../../context/AuthContext'
 import { fetchZoneUnitsPerSale, chillerQty } from '../../../lib/zoneUnits'
 import BarChillerStock from '../../backoffice/BarChillerStock'
@@ -53,7 +54,7 @@ export default function ChillerSummaryTab() {
     const dayEnd = new Date(base.getTime() + DAY_MS)
     const dateKey = d
 
-    const [entriesRes, soldRes, acceptedRes, prevRes, zoneUnits] = await Promise.all([
+    const [entriesRes, soldRows, acceptedRows, prevRes, zoneUnits] = await Promise.all([
       supabase
         .from('bar_chiller_stock')
         .select(
@@ -61,20 +62,32 @@ export default function ChillerSummaryTab() {
         )
         .eq('date', dateKey)
         .order('item_name'),
-      supabase
-        .from('order_items')
-        .select(
-          'quantity, status, return_accepted, menu_item_id, menu_items(name), orders(status, tables(category_id))'
-        )
-        .eq('destination', 'bar')
-        .gte('created_at', dayStart.toISOString())
-        .lte('created_at', dayEnd.toISOString()),
-      supabase
-        .from('returns_log')
-        .select('item_name, quantity, status')
-        .eq('status', 'accepted')
-        .gte('requested_at', dayStart.toISOString())
-        .lte('requested_at', dayEnd.toISOString()),
+      fetchAllRows<any>(
+        (f, t) =>
+          supabase
+            .from('order_items')
+            .select(
+              'quantity, status, return_accepted, menu_item_id, menu_items(name), orders(status, tables(category_id))'
+            )
+            .eq('destination', 'bar')
+            .gte('created_at', dayStart.toISOString())
+            .lte('created_at', dayEnd.toISOString())
+            .order('id', { ascending: true })
+            .range(f, t),
+        'chiller summary bar sales'
+      ),
+      fetchAllRows<{ item_name: string | null; quantity: number | null; status: string | null }>(
+        (f, t) =>
+          supabase
+            .from('returns_log')
+            .select('item_name, quantity, status')
+            .eq('status', 'accepted')
+            .gte('requested_at', dayStart.toISOString())
+            .lte('requested_at', dayEnd.toISOString())
+            .order('id', { ascending: true })
+            .range(f, t),
+        'chiller summary accepted returns'
+      ),
       supabase
         .from('bar_chiller_stock')
         .select('item_name, opening_qty, received_qty, sold_qty, void_qty, closing_qty')
@@ -98,46 +111,60 @@ export default function ChillerSummaryTab() {
         prevStart.setHours(8, 0, 0, 0)
         const prevEnd = new Date(prevStart)
         prevEnd.setDate(prevEnd.getDate() + 1)
-        const [{ data: prevSold }, { data: prevAccepted }, prevZoneUnits] = await Promise.all([
-          supabase
-            .from('order_items')
-            .select(
-              'quantity, status, return_accepted, menu_item_id, menu_items(name), orders(status, tables(category_id))'
-            )
-            .eq('destination', 'bar')
-            .gte('created_at', prevStart.toISOString())
-            .lte('created_at', prevEnd.toISOString()),
-          supabase
-            .from('returns_log')
-            .select('item_name, quantity, status')
-            .eq('status', 'accepted')
-            .gte('requested_at', prevStart.toISOString())
-            .lte('requested_at', prevEnd.toISOString()),
+        const [prevSold, prevAccepted, prevZoneUnits] = await Promise.all([
+          fetchAllRows<any>(
+            (f, t) =>
+              supabase
+                .from('order_items')
+                .select(
+                  'quantity, status, return_accepted, menu_item_id, menu_items(name), orders(status, tables(category_id))'
+                )
+                .eq('destination', 'bar')
+                .gte('created_at', prevStart.toISOString())
+                .lte('created_at', prevEnd.toISOString())
+                .order('id', { ascending: true })
+                .range(f, t),
+            'chiller summary prev bar sales'
+          ),
+          fetchAllRows<{
+            item_name: string | null
+            quantity: number | null
+            status: string | null
+          }>(
+            (f, t) =>
+              supabase
+                .from('returns_log')
+                .select('item_name, quantity, status')
+                .eq('status', 'accepted')
+                .gte('requested_at', prevStart.toISOString())
+                .lte('requested_at', prevEnd.toISOString())
+                .order('id', { ascending: true })
+                .range(f, t),
+            'chiller summary prev accepted returns'
+          ),
           fetchZoneUnitsPerSale(),
         ])
         const prevSoldMap: Record<string, number> = {}
-        if (prevSold) {
-          for (const item of prevSold as unknown as Array<{
-            quantity: number
-            status: string
-            return_accepted?: boolean
-            menu_item_id?: string | null
-            menu_items: { name: string } | null
-            orders: { status: string; tables?: { category_id?: string | null } | null } | null
-          }>) {
-            if (item.return_accepted) continue
-            if (item.orders?.status === 'cancelled') continue
-            if (item.status === 'cancelled') continue
-            const name = item.menu_items?.name
-            if (name) {
-              const units = chillerQty(
-                item.quantity,
-                prevZoneUnits,
-                item.menu_item_id,
-                item.orders?.tables?.category_id ?? null
-              )
-              prevSoldMap[name] = (prevSoldMap[name] || 0) + units
-            }
+        for (const item of prevSold as Array<{
+          quantity: number
+          status: string
+          return_accepted?: boolean
+          menu_item_id?: string | null
+          menu_items: { name: string } | null
+          orders: { status: string; tables?: { category_id?: string | null } | null } | null
+        }>) {
+          if (item.return_accepted) continue
+          if (item.orders?.status === 'cancelled') continue
+          if (item.status === 'cancelled') continue
+          const name = item.menu_items?.name
+          if (name) {
+            const units = chillerQty(
+              item.quantity,
+              prevZoneUnits,
+              item.menu_item_id,
+              item.orders?.tables?.category_id ?? null
+            )
+            prevSoldMap[name] = (prevSoldMap[name] || 0) + units
           }
         }
         const prevAcceptedMap = buildAcceptedReturnsMap(
@@ -215,37 +242,29 @@ export default function ChillerSummaryTab() {
     }
 
     const map: Record<string, number> = {}
-    if (soldRes.data) {
-      for (const item of soldRes.data as unknown as Array<{
-        quantity: number
-        status: string
-        return_accepted?: boolean
-        menu_item_id?: string | null
-        menu_items: { name: string } | null
-        orders: { status: string; tables?: { category_id?: string | null } | null } | null
-      }>) {
-        if (item.return_accepted) continue
-        if (item.orders?.status === 'cancelled') continue
-        if (item.status === 'cancelled') continue
-        const name = item.menu_items?.name
-        if (name) {
-          const units = chillerQty(
-            item.quantity,
-            zoneUnits,
-            item.menu_item_id,
-            item.orders?.tables?.category_id ?? null
-          )
-          map[name] = (map[name] || 0) + units
-        }
+    for (const item of soldRows as Array<{
+      quantity: number
+      status: string
+      return_accepted?: boolean
+      menu_item_id?: string | null
+      menu_items: { name: string } | null
+      orders: { status: string; tables?: { category_id?: string | null } | null } | null
+    }>) {
+      if (item.return_accepted) continue
+      if (item.orders?.status === 'cancelled') continue
+      if (item.status === 'cancelled') continue
+      const name = item.menu_items?.name
+      if (name) {
+        const units = chillerQty(
+          item.quantity,
+          zoneUnits,
+          item.menu_item_id,
+          item.orders?.tables?.category_id ?? null
+        )
+        map[name] = (map[name] || 0) + units
       }
     }
-    const acceptedMap = buildAcceptedReturnsMap(
-      (acceptedRes.data || []) as Array<{
-        item_name: string | null
-        quantity: number | null
-        status: string | null
-      }>
-    )
+    const acceptedMap = buildAcceptedReturnsMap(acceptedRows)
     for (const [name, qty] of Object.entries(acceptedMap)) {
       if (!(name in map)) continue
       map[name] = Math.max(0, (map[name] || 0) - qty)
