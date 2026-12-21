@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { useAuth } from '../../context/AuthContext'
 import { Printer, CheckCircle, Clock, Users, TrendingUp } from 'lucide-react'
 
@@ -44,14 +45,20 @@ export default function TipsTab({ dateRange }: Props) {
 
   const fetchTips = useCallback(async () => {
     setLoading(true)
-    const { data } = await supabase
-      .from('tips')
-      .select(
-        'id, order_id, waitron_id, waitron_name, table_name, order_total, amount_received, tip_amount, payment_method, shift_date, status, disbursed_at, disbursed_by_name, notes, created_at'
-      )
-      .gte('shift_date', dateRange.from)
-      .lte('shift_date', dateRange.to)
-      .order('created_at', { ascending: false })
+    const data = await fetchAllRows(
+      (f, t) =>
+        supabase
+          .from('tips')
+          .select(
+            'id, order_id, waitron_id, waitron_name, table_name, order_total, amount_received, tip_amount, payment_method, shift_date, status, disbursed_at, disbursed_by_name, notes, created_at'
+          )
+          .gte('shift_date', dateRange.from)
+          .lte('shift_date', dateRange.to)
+          .order('created_at', { ascending: false })
+          .order('id')
+          .range(f, t),
+      'tips'
+    )
 
     if (data) {
       // Cast numeric fields — Supabase returns numerics as strings

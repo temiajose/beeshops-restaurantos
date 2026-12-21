@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { useAuth } from '../../context/AuthContext'
 import { CheckCircle, Clock, XCircle, AlertTriangle, Printer } from 'lucide-react'
 
@@ -38,14 +39,20 @@ export default function ReturnsTab({ dateRange }: Props) {
 
   const fetchReturns = useCallback(async () => {
     setLoading(true)
-    const { data } = await supabase
-      .from('returns_log')
-      .select(
-        'id, order_id, order_item_id, item_name, quantity, item_total, table_name, waitron_name, barman_name, return_reason, status, requested_at, resolved_at, shift_date, reviewed, reviewed_by_name, reviewed_at, notes'
-      )
-      .gte('shift_date', dateRange.start)
-      .lte('shift_date', dateRange.end)
-      .order('requested_at', { ascending: false })
+    const data = await fetchAllRows(
+      (f, t) =>
+        supabase
+          .from('returns_log')
+          .select(
+            'id, order_id, order_item_id, item_name, quantity, item_total, table_name, waitron_name, barman_name, return_reason, status, requested_at, resolved_at, shift_date, reviewed, reviewed_by_name, reviewed_at, notes'
+          )
+          .gte('shift_date', dateRange.start)
+          .lte('shift_date', dateRange.end)
+          .order('requested_at', { ascending: false })
+          .order('id')
+          .range(f, t),
+      'returns'
+    )
     setEntries((data as ReturnEntry[]) || [])
     setLoading(false)
   }, [dateRange.start, dateRange.end])
