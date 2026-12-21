@@ -166,7 +166,7 @@ export default function OpenOrdersTab() {
   useVisibilityInterval(fetchDeleteRequests, 30_000, [fetchDeleteRequests])
 
   if (loading)
-    return <div className="flex items-center justify-center p-8 text-amber-500">Loading...</div>
+    return <div className="flex items-center justify-center p-8 text-brand-500">Loading...</div>
 
   return (
     <>
@@ -181,7 +181,7 @@ export default function OpenOrdersTab() {
           </div>
           <div className="space-y-2">
             {deleteRequests.map((req) => (
-              <div key={req.id} className="bg-gray-900 border border-gray-800 rounded-xl p-3">
+              <div key={req.id} className="bg-plum-900 border border-plum-800 rounded-xl p-3">
                 <div className="mb-2">
                   <p className="text-white text-sm font-semibold">
                     {req.quantity}x {req.item_name}
@@ -220,7 +220,7 @@ export default function OpenOrdersTab() {
 
       <div className="space-y-3">
         {orders.length === 0 ? (
-          <div className="bg-gray-900 rounded-2xl border border-gray-800 p-8 text-center">
+          <div className="bg-plum-900 rounded-2xl border border-plum-800 p-8 text-center">
             <ShoppingBag size={32} className="text-gray-600 mx-auto mb-3" />
             <p className="text-gray-400">No open orders right now</p>
           </div>
@@ -237,7 +237,7 @@ export default function OpenOrdersTab() {
             return (
               <div
                 key={order.id}
-                className={`bg-gray-900 rounded-2xl border p-4 ${totalMismatch ? 'border-red-500/40' : 'border-gray-800'}`}
+                className={`bg-plum-900 rounded-2xl border p-4 ${totalMismatch ? 'border-red-500/40' : 'border-plum-800'}`}
               >
                 <div className="flex items-center justify-between mb-3">
                   <div>
@@ -246,7 +246,7 @@ export default function OpenOrdersTab() {
                         {order.tables?.name || 'Unknown Table'}
                       </p>
                       {zoneName && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-400">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-plum-800 text-gray-400">
                           {zoneName}
                         </span>
                       )}
@@ -259,7 +259,7 @@ export default function OpenOrdersTab() {
                     <p className="text-gray-400 text-xs">{order.profiles?.full_name}</p>
                   </div>
                   <div className="text-right flex flex-col items-end gap-1.5">
-                    <p className="text-amber-400 font-bold">
+                    <p className="text-brand-400 font-bold">
                       ₦{order.total_amount?.toLocaleString()}
                     </p>
                     <p className="text-gray-500 text-xs">
@@ -272,7 +272,7 @@ export default function OpenOrdersTab() {
                     </p>
                     <button
                       onClick={() => setEditingOrder(order)}
-                      className="flex items-center gap-1 text-[10px] bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 rounded-lg px-2 py-1 transition-colors"
+                      className="flex items-center gap-1 text-[10px] bg-brand-500/10 hover:bg-brand-500/20 text-brand-400 border border-brand-500/20 rounded-lg px-2 py-1 transition-colors"
                     >
                       <Edit2 size={10} /> Edit Order
                     </button>

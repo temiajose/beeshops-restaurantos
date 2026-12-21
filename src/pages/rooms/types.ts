@@ -79,8 +79,8 @@ export const STATUS_CONFIG: Record<RoomStatus, { label: string; color: string; d
   },
   occupied: {
     label: 'Occupied',
-    color: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
-    dot: 'bg-amber-400',
+    color: 'bg-brand-500/20 text-brand-400 border-brand-500/30',
+    dot: 'bg-brand-400',
   },
   cleaning: {
     label: 'Cleaning',

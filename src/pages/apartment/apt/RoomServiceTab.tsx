@@ -17,7 +17,7 @@ export default function RoomServiceTab({ serviceOrders, onRefresh }: Props) {
         <div className="text-center py-16 text-gray-500">No room service orders yet</div>
       ) : (
         serviceOrders.map((order) => (
-          <div key={order.id} className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+          <div key={order.id} className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
             <div className="flex items-start justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-1">
@@ -25,10 +25,10 @@ export default function RoomServiceTab({ serviceOrders, onRefresh }: Props) {
                   <span
                     className={`text-xs px-2 py-0.5 rounded-full font-medium ${
                       order.status === 'pending'
-                        ? 'bg-amber-500/20 text-amber-400'
+                        ? 'bg-brand-500/20 text-brand-400'
                         : order.status === 'delivered'
                           ? 'bg-green-500/20 text-green-400'
-                          : 'bg-gray-700 text-gray-400'
+                          : 'bg-plum-700 text-gray-400'
                     }`}
                   >
                     {order.status}
@@ -42,7 +42,7 @@ export default function RoomServiceTab({ serviceOrders, onRefresh }: Props) {
                 )}
               </div>
               <div className="text-right">
-                <p className="text-amber-400 font-bold">{fmt(order.total_amount)}</p>
+                <p className="text-brand-400 font-bold">{fmt(order.total_amount)}</p>
                 {order.status === 'pending' && (
                   <button
                     onClick={async () => {

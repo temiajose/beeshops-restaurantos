@@ -318,8 +318,8 @@ export default function FloorPlan({ onBack }: Props) {
 
   if (loading) {
     return (
-      <div className="min-h-full bg-gray-950 flex items-center justify-center">
-        <Loader2 className="animate-spin text-amber-500" size={24} />
+      <div className="min-h-full bg-plum-950 flex items-center justify-center">
+        <Loader2 className="animate-spin text-brand-500" size={24} />
       </div>
     )
   }
@@ -327,9 +327,9 @@ export default function FloorPlan({ onBack }: Props) {
   const isDragging = dragTargetRef.current !== null || resizeTargetRef.current !== null
 
   return (
-    <div className="min-h-full bg-gray-950 flex flex-col">
+    <div className="min-h-full bg-plum-950 flex flex-col">
       {/* Header */}
-      <div className="bg-gray-900 border-b border-gray-800 px-6 py-4 flex items-center gap-3 shrink-0">
+      <div className="bg-plum-900 border-b border-plum-800 px-6 py-4 flex items-center gap-3 shrink-0">
         <button onClick={onBack} className="text-gray-400 hover:text-white">
           <ArrowLeft size={20} />
         </button>
@@ -342,27 +342,27 @@ export default function FloorPlan({ onBack }: Props) {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setZoom((z) => Math.max(0.5, z - 0.1))}
-            className="p-2 bg-gray-800 text-gray-400 hover:text-white rounded-lg"
+            className="p-2 bg-plum-800 text-gray-400 hover:text-white rounded-lg"
           >
             <ZoomOut size={16} />
           </button>
           <span className="text-gray-400 text-xs w-12 text-center">{Math.round(zoom * 100)}%</span>
           <button
             onClick={() => setZoom((z) => Math.min(1.5, z + 0.1))}
-            className="p-2 bg-gray-800 text-gray-400 hover:text-white rounded-lg"
+            className="p-2 bg-plum-800 text-gray-400 hover:text-white rounded-lg"
           >
             <ZoomIn size={16} />
           </button>
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-2 bg-gray-800 border border-gray-700 text-gray-300 hover:text-white rounded-xl text-sm transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 bg-plum-800 border border-plum-700 text-gray-300 hover:text-white rounded-xl text-sm transition-colors"
           >
             <RotateCcw size={14} /> Reset
           </button>
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-1.5 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-black font-semibold rounded-xl text-sm transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 px-4 py-2 bg-brand-500 hover:bg-brand-400 text-black font-semibold rounded-xl text-sm transition-colors disabled:opacity-50"
           >
             <Save size={14} /> {saving ? 'Saving...' : 'Save Layout'}
           </button>
@@ -370,15 +370,15 @@ export default function FloorPlan({ onBack }: Props) {
       </div>
 
       {/* Zone filter + selected table info */}
-      <div className="px-6 py-3 flex items-center gap-3 border-b border-gray-800 shrink-0 overflow-x-auto">
+      <div className="px-6 py-3 flex items-center gap-3 border-b border-plum-800 shrink-0 overflow-x-auto">
         {['All', ...zones.map((z) => z.name)].map((zone) => (
           <button
             key={zone}
             onClick={() => setFilterZone(zone)}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
               filterZone === zone
-                ? 'bg-amber-500 text-black'
-                : 'bg-gray-800 text-gray-400 hover:text-white'
+                ? 'bg-brand-500 text-black'
+                : 'bg-plum-800 text-gray-400 hover:text-white'
             }`}
           >
             {zone}
@@ -388,7 +388,7 @@ export default function FloorPlan({ onBack }: Props) {
         {filterZone !== 'All' && (
           <button
             onClick={() => addZoneSection(filterZone)}
-            className="flex items-center gap-1 px-2.5 py-1.5 bg-gray-800 border border-gray-700 text-gray-300 hover:text-white rounded-lg text-xs transition-colors"
+            className="flex items-center gap-1 px-2.5 py-1.5 bg-plum-800 border border-plum-700 text-gray-300 hover:text-white rounded-lg text-xs transition-colors"
           >
             <Plus size={12} /> Add Section
           </button>
@@ -402,7 +402,7 @@ export default function FloorPlan({ onBack }: Props) {
               </span>
               <button
                 onClick={() => toggleShape(selectedId)}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 border border-gray-700 text-gray-300 hover:text-white rounded-lg text-xs transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-plum-800 border border-plum-700 text-gray-300 hover:text-white rounded-lg text-xs transition-colors"
               >
                 {tableLayouts[selectedId]?.shape === 'rect' ? (
                   <>
@@ -423,7 +423,7 @@ export default function FloorPlan({ onBack }: Props) {
       <div className="flex-1 overflow-auto p-4">
         <div
           ref={canvasRef}
-          className="relative bg-gray-900/50 border border-gray-800 rounded-2xl cursor-crosshair select-none"
+          className="relative bg-plum-900/50 border border-plum-800 rounded-2xl cursor-crosshair select-none"
           style={{
             width: CANVAS_W * zoom,
             height: CANVAS_H * zoom,
@@ -635,7 +635,7 @@ export default function FloorPlan({ onBack }: Props) {
       </div>
 
       {/* Legend */}
-      <div className="px-6 py-3 border-t border-gray-800 flex items-center gap-6 shrink-0">
+      <div className="px-6 py-3 border-t border-plum-800 flex items-center gap-6 shrink-0">
         {Object.entries(ZONE_COLORS).map(([zone, c]) => (
           <div key={zone} className="flex items-center gap-2">
             <div className="w-3 h-3 rounded-sm" style={{ background: c.stroke }} />

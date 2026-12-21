@@ -411,12 +411,12 @@ export default function ApartmentDashboard() {
     return <GeofenceBlock status={geoStatus} distance={geoDist} location={geoLocation} />
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white pb-24">
+    <div className="min-h-screen bg-plum-950 text-white pb-24">
       {/* Header */}
-      <div className="sticky top-0 z-20 bg-gray-900 border-b border-gray-800 px-4 py-3">
+      <div className="sticky top-0 z-20 bg-plum-900 border-b border-plum-800 px-4 py-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-amber-500 rounded-xl flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 bg-brand-500 rounded-xl flex items-center justify-center shrink-0">
               <BedDouble size={17} className="text-black" />
             </div>
             <div>
@@ -426,12 +426,12 @@ export default function ApartmentDashboard() {
           </div>
           <div className="flex items-center gap-2">
             <HelpTooltip storageKey="apartment" tips={APARTMENT_HELP_TIPS} />
-            <button onClick={fetchAll} className="p-2 rounded-xl hover:bg-gray-800 text-gray-400">
+            <button onClick={fetchAll} className="p-2 rounded-xl hover:bg-plum-800 text-gray-400">
               <RefreshCw size={15} />
             </button>
             <button
               onClick={signOut}
-              className="flex items-center gap-1.5 text-gray-400 hover:text-red-400 text-xs border border-gray-700 rounded-xl px-3 py-2 transition-colors"
+              className="flex items-center gap-1.5 text-gray-400 hover:text-red-400 text-xs border border-plum-700 rounded-xl px-3 py-2 transition-colors"
             >
               <LogOut size={13} /> Out
             </button>
@@ -454,10 +454,10 @@ export default function ApartmentDashboard() {
         </div>
       )}
       {dueToday.length > 0 && (
-        <div className="mx-4 mt-2 bg-amber-500/10 border border-amber-500/30 rounded-2xl px-4 py-3 flex items-start gap-3">
-          <Clock size={16} className="text-amber-400 mt-0.5 shrink-0" />
+        <div className="mx-4 mt-2 bg-brand-500/10 border border-brand-500/30 rounded-2xl px-4 py-3 flex items-start gap-3">
+          <Clock size={16} className="text-brand-400 mt-0.5 shrink-0" />
           <div>
-            <p className="text-amber-400 font-semibold text-sm">
+            <p className="text-brand-400 font-semibold text-sm">
               {dueToday.length} guest{dueToday.length !== 1 ? 's' : ''} checking out today
             </p>
             <p className="text-gray-400 text-xs mt-0.5">
@@ -468,10 +468,10 @@ export default function ApartmentDashboard() {
       )}
 
       {/* KPI strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-gray-800 mx-4 mt-3 rounded-2xl overflow-hidden">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-plum-800 mx-4 mt-3 rounded-2xl overflow-hidden">
         {[
           { label: 'Available', value: available, color: 'text-green-400' },
-          { label: 'Occupied', value: `${occupied}/${rooms.length}`, color: 'text-amber-400' },
+          { label: 'Occupied', value: `${occupied}/${rooms.length}`, color: 'text-brand-400' },
           { label: 'Occupancy', value: `${occupancyPct}%`, color: 'text-blue-400' },
           {
             label: 'Outstanding',
@@ -479,7 +479,7 @@ export default function ApartmentDashboard() {
             color: totalOutstanding > 0 ? 'text-red-400' : 'text-gray-500',
           },
         ].map((k) => (
-          <div key={k.label} className="bg-gray-900 px-2 py-3 text-center">
+          <div key={k.label} className="bg-plum-900 px-2 py-3 text-center">
             <p className={`text-sm font-black ${k.color}`}>{k.value}</p>
             <p className="text-gray-600 text-[10px] mt-0.5">{k.label}</p>
           </div>
@@ -487,12 +487,12 @@ export default function ApartmentDashboard() {
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-gray-800 px-2 mt-3 overflow-x-auto">
+      <div className="flex border-b border-plum-800 px-2 mt-3 overflow-x-auto">
         {TABS.map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`flex items-center gap-1.5 px-3 py-3 text-xs font-semibold border-b-2 whitespace-nowrap transition-colors relative ${tab === t.id ? 'border-amber-500 text-amber-400' : 'border-transparent text-gray-500 hover:text-white'}`}
+            className={`flex items-center gap-1.5 px-3 py-3 text-xs font-semibold border-b-2 whitespace-nowrap transition-colors relative ${tab === t.id ? 'border-brand-500 text-brand-400' : 'border-transparent text-gray-500 hover:text-white'}`}
           >
             <t.icon size={13} />
             {t.label}
@@ -507,7 +507,7 @@ export default function ApartmentDashboard() {
 
       {loading ? (
         <div className="flex items-center justify-center h-64">
-          <Loader2 size={28} className="animate-spin text-amber-500" />
+          <Loader2 size={28} className="animate-spin text-brand-500" />
         </div>
       ) : (
         <div className="px-4 pt-4 space-y-4">
@@ -566,7 +566,7 @@ export default function ApartmentDashboard() {
                     return (
                       <div
                         key={stay.id}
-                        className="bg-gray-900 border border-blue-500/30 rounded-2xl p-4"
+                        className="bg-plum-900 border border-blue-500/30 rounded-2xl p-4"
                       >
                         <div className="flex items-start justify-between">
                           <div>
@@ -577,7 +577,7 @@ export default function ApartmentDashboard() {
                             <p className="text-gray-500 text-xs mt-1">
                               Check-in: <span className="text-white">{stay.check_in_date}</span>
                               {(stay as RoomStay & { check_in_time?: string }).check_in_time && (
-                                <span className="text-amber-400">
+                                <span className="text-brand-400">
                                   {' '}
                                   @ {(stay as RoomStay & { check_in_time?: string }).check_in_time}
                                 </span>
@@ -654,8 +654,8 @@ export default function ApartmentDashboard() {
       {/* Reservation Modal */}
       {showReserve && (
         <div className="fixed inset-0 bg-black/80 z-50 flex items-end sm:items-center justify-center px-4 pb-4 sm:pb-0">
-          <div className="bg-gray-900 border border-gray-700 rounded-3xl w-full max-w-sm overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-800">
+          <div className="bg-plum-900 border border-plum-700 rounded-3xl w-full max-w-sm overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-plum-800">
               <h2 className="text-white font-bold">New Reservation</h2>
               <button
                 onClick={() => setShowReserve(false)}
@@ -670,7 +670,7 @@ export default function ApartmentDashboard() {
                 <select
                   value={reserveForm.room_id}
                   onChange={(e) => setReserveForm((p) => ({ ...p, room_id: e.target.value }))}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-500"
                 >
                   <option value="">Select room…</option>
                   {rooms
@@ -688,7 +688,7 @@ export default function ApartmentDashboard() {
                   value={reserveForm.guest_name}
                   onChange={(e) => setReserveForm((p) => ({ ...p, guest_name: e.target.value }))}
                   placeholder="Full name"
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-500"
                 />
               </div>
               <div>
@@ -697,7 +697,7 @@ export default function ApartmentDashboard() {
                   value={reserveForm.guest_phone}
                   onChange={(e) => setReserveForm((p) => ({ ...p, guest_phone: e.target.value }))}
                   placeholder="080xxxxxxxx"
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-500"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -709,7 +709,7 @@ export default function ApartmentDashboard() {
                     onChange={(e) =>
                       setReserveForm((p) => ({ ...p, check_in_date: e.target.value }))
                     }
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-500"
                   />
                 </div>
                 <div>
@@ -720,7 +720,7 @@ export default function ApartmentDashboard() {
                     onChange={(e) =>
                       setReserveForm((p) => ({ ...p, check_in_time: e.target.value }))
                     }
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -732,7 +732,7 @@ export default function ApartmentDashboard() {
                   onChange={(e) =>
                     setReserveForm((p) => ({ ...p, check_out_date: e.target.value }))
                   }
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-500"
                 />
               </div>
               <div>
@@ -741,21 +741,21 @@ export default function ApartmentDashboard() {
                   value={reserveForm.notes}
                   onChange={(e) => setReserveForm((p) => ({ ...p, notes: e.target.value }))}
                   placeholder="Special requests…"
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-blue-500"
                 />
               </div>
             </div>
             <div className="px-5 pb-5 grid grid-cols-2 gap-2">
               <button
                 onClick={() => setShowReserve(false)}
-                className="py-3 rounded-xl bg-gray-800 text-gray-300 text-sm font-medium"
+                className="py-3 rounded-xl bg-plum-800 text-gray-300 text-sm font-medium"
               >
                 Cancel
               </button>
               <button
                 onClick={handleReserve}
                 disabled={saving}
-                className="py-3 rounded-xl bg-blue-500 hover:bg-blue-400 disabled:bg-gray-700 text-white font-bold text-sm"
+                className="py-3 rounded-xl bg-blue-500 hover:bg-blue-400 disabled:bg-plum-700 text-white font-bold text-sm"
               >
                 {saving ? 'Saving…' : 'Confirm Reservation'}
               </button>

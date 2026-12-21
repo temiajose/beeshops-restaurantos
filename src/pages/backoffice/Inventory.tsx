@@ -317,13 +317,13 @@ export default function Inventory({ onBack }: Props) {
     if (item.current_stock <= 0)
       return { label: 'Out of Stock', color: 'text-red-400 bg-red-500/10', icon: '🔴' }
     if (item.current_stock <= item.minimum_stock)
-      return { label: 'Low Stock', color: 'text-amber-400 bg-amber-500/10', icon: '🟡' }
+      return { label: 'Low Stock', color: 'text-brand-400 bg-brand-500/10', icon: '🟡' }
     return { label: 'In Stock', color: 'text-green-400 bg-green-500/10', icon: '🟢' }
   }
 
   return (
-    <div className="min-h-full bg-gray-950">
-      <div className="bg-gray-900 border-b border-gray-800 px-4 py-3 flex items-center justify-between">
+    <div className="min-h-full bg-plum-950">
+      <div className="bg-plum-900 border-b border-plum-800 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button onClick={onBack} className="text-gray-400 hover:text-white">
             <ArrowLeft size={20} />
@@ -346,23 +346,23 @@ export default function Inventory({ onBack }: Props) {
               setItemForm(blankItemForm)
               setShowAddItem(true)
             }}
-            className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-black font-bold px-4 py-2 rounded-xl text-sm transition-colors"
+            className="flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-bold px-4 py-2 rounded-xl text-sm transition-colors"
           >
             <Plus size={16} /> Add Item
           </button>
         </div>
       </div>
 
-      <div className="bg-gray-900 border-b border-gray-800 px-4 flex gap-1 py-2">
+      <div className="bg-plum-900 border-b border-plum-800 px-4 flex gap-1 py-2">
         <button
           onClick={() => setView('stock')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${view === 'stock' ? 'bg-amber-500 text-black' : 'text-gray-400 hover:text-white'}`}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${view === 'stock' ? 'bg-brand-500 text-black' : 'text-gray-400 hover:text-white'}`}
         >
           <Package size={14} /> Stock Levels
         </button>
         <button
           onClick={() => setView('log')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${view === 'log' ? 'bg-amber-500 text-black' : 'text-gray-400 hover:text-white'}`}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${view === 'log' ? 'bg-brand-500 text-black' : 'text-gray-400 hover:text-white'}`}
         >
           <Clock size={14} /> Restock Log
         </button>
@@ -370,7 +370,7 @@ export default function Inventory({ onBack }: Props) {
 
       <div className="p-6">
         {loading ? (
-          <div className="text-amber-500 text-center py-12">Loading...</div>
+          <div className="text-brand-500 text-center py-12">Loading...</div>
         ) : view === 'stock' ? (
           <>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
@@ -386,8 +386,8 @@ export default function Inventory({ onBack }: Props) {
                   label: 'Low Stock',
                   value: lowStockCount,
                   icon: AlertTriangle,
-                  color: 'text-amber-400',
-                  bg: 'bg-amber-400/10',
+                  color: 'text-brand-400',
+                  bg: 'bg-brand-400/10',
                 },
                 {
                   label: 'Out of Stock',
@@ -404,7 +404,7 @@ export default function Inventory({ onBack }: Props) {
                   bg: 'bg-green-400/10',
                 },
               ].map((card, i) => (
-                <div key={i} className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+                <div key={i} className="bg-plum-900 border border-plum-800 rounded-xl p-4">
                   <div className={`inline-flex p-2 rounded-lg ${card.bg} mb-2`}>
                     <card.icon size={16} className={card.color} />
                   </div>
@@ -423,12 +423,12 @@ export default function Inventory({ onBack }: Props) {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search items..."
-                  className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl pl-9 pr-4 py-2.5 focus:outline-none focus:border-amber-500 text-sm"
+                  className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl pl-9 pr-4 py-2.5 focus:outline-none focus:border-brand-500 text-sm"
                 />
               </div>
               <button
                 onClick={() => setFilterLow(!filterLow)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm border-2 transition-all ${filterLow ? 'border-amber-500 bg-amber-500/10 text-amber-400' : 'border-gray-700 bg-gray-900 text-gray-400 hover:text-white'}`}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm border-2 transition-all ${filterLow ? 'border-brand-500 bg-brand-500/10 text-brand-400' : 'border-plum-700 bg-plum-900 text-gray-400 hover:text-white'}`}
               >
                 <Filter size={14} /> Low Stock Only
               </button>
@@ -438,11 +438,11 @@ export default function Inventory({ onBack }: Props) {
                 No items found. Add your first inventory item.
               </div>
             ) : (
-              <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+              <div className="bg-plum-900 border border-plum-800 rounded-xl overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead>
-                      <tr className="border-b border-gray-800">
+                      <tr className="border-b border-plum-800">
                         {[
                           'Item',
                           'Category',
@@ -469,7 +469,7 @@ export default function Inventory({ onBack }: Props) {
                         return (
                           <tr
                             key={item.id}
-                            className={`border-b border-gray-800 last:border-0 ${i % 2 === 0 ? '' : 'bg-gray-800/20'}`}
+                            className={`border-b border-plum-800 last:border-0 ${i % 2 === 0 ? '' : 'bg-plum-800/20'}`}
                           >
                             <td className="px-4 py-3">
                               <p className="text-white font-medium text-sm">{item.item_name}</p>
@@ -479,7 +479,7 @@ export default function Inventory({ onBack }: Props) {
                             </td>
                             <td className="px-4 py-3">
                               <span
-                                className={`font-bold text-sm ${item.current_stock <= 0 ? 'text-red-400' : item.current_stock <= item.minimum_stock ? 'text-amber-400' : 'text-white'}`}
+                                className={`font-bold text-sm ${item.current_stock <= 0 ? 'text-red-400' : item.current_stock <= item.minimum_stock ? 'text-brand-400' : 'text-white'}`}
                               >
                                 {item.current_stock}
                               </span>
@@ -491,7 +491,7 @@ export default function Inventory({ onBack }: Props) {
                             <td className="px-4 py-3 text-gray-400 text-sm">
                               ₦{(item.selling_price || item.cost_price || 0).toLocaleString()}
                             </td>
-                            <td className="px-4 py-3 text-amber-400 text-sm font-medium">
+                            <td className="px-4 py-3 text-brand-400 text-sm font-medium">
                               ₦
                               {(
                                 (item.current_stock || 0) *
@@ -548,18 +548,18 @@ export default function Inventory({ onBack }: Props) {
                 type="date"
                 value={logStart}
                 onChange={(e) => setLogStart(e.target.value)}
-                className="bg-gray-900 border border-gray-800 text-white text-xs rounded-lg px-2 py-1.5"
+                className="bg-plum-900 border border-plum-800 text-white text-xs rounded-lg px-2 py-1.5"
               />
               <span className="text-gray-600 text-xs">to</span>
               <input
                 type="date"
                 value={logEnd}
                 onChange={(e) => setLogEnd(e.target.value)}
-                className="bg-gray-900 border border-gray-800 text-white text-xs rounded-lg px-2 py-1.5"
+                className="bg-plum-900 border border-plum-800 text-white text-xs rounded-lg px-2 py-1.5"
               />
               <button
                 onClick={() => fetchAll({ logStart, logEnd })}
-                className="px-3 py-1.5 text-xs rounded-lg bg-gray-900 text-gray-400 border border-gray-800 hover:text-white"
+                className="px-3 py-1.5 text-xs rounded-lg bg-plum-900 text-gray-400 border border-plum-800 hover:text-white"
               >
                 Apply
               </button>
@@ -569,7 +569,7 @@ export default function Inventory({ onBack }: Props) {
                   setLogEnd('')
                   fetchAll({ logStart: '', logEnd: '' })
                 }}
-                className="px-3 py-1.5 text-xs rounded-lg bg-gray-900 text-gray-400 border border-gray-800 hover:text-white"
+                className="px-3 py-1.5 text-xs rounded-lg bg-plum-900 text-gray-400 border border-plum-800 hover:text-white"
               >
                 Clear
               </button>
@@ -578,7 +578,7 @@ export default function Inventory({ onBack }: Props) {
               <div className="text-center py-12 text-gray-500">No restock history yet</div>
             ) : (
               restockLog.map((log) => (
-                <div key={log.id} className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+                <div key={log.id} className="bg-plum-900 border border-plum-800 rounded-xl p-4">
                   <div className="flex items-start justify-between mb-3">
                     <div>
                       <p className="text-white font-semibold">{log.item_name}</p>
@@ -613,14 +613,14 @@ export default function Inventory({ onBack }: Props) {
                       { label: 'Condition', value: log.condition },
                       { label: 'By', value: log.restocked_by_name || '—' },
                     ].map((f) => (
-                      <div key={f.label} className="bg-gray-800 rounded-lg px-3 py-2">
+                      <div key={f.label} className="bg-plum-800 rounded-lg px-3 py-2">
                         <p className="text-gray-500">{f.label}</p>
                         <p className="text-white font-medium capitalize">{f.value}</p>
                       </div>
                     ))}
                   </div>
                   {log.notes && (
-                    <div className="mt-2 text-xs text-gray-500 bg-gray-800 rounded-lg px-3 py-2">
+                    <div className="mt-2 text-xs text-gray-500 bg-plum-800 rounded-lg px-3 py-2">
                       📝 {log.notes}
                     </div>
                   )}
@@ -630,7 +630,7 @@ export default function Inventory({ onBack }: Props) {
                     </p>
                   )}
                   {log.condition !== 'good' && (
-                    <div className="mt-2 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2 text-xs text-amber-400">
+                    <div className="mt-2 bg-brand-500/10 border border-brand-500/20 rounded-lg px-3 py-2 text-xs text-brand-400">
                       ⚠️ Delivery condition: {log.condition}
                     </div>
                   )}
@@ -643,8 +643,8 @@ export default function Inventory({ onBack }: Props) {
 
       {showAddItem && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-900 rounded-2xl w-full max-w-md border border-gray-800 max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between p-5 border-b border-gray-800 shrink-0">
+          <div className="bg-plum-900 rounded-2xl w-full max-w-md border border-plum-800 max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between p-5 border-b border-plum-800 shrink-0">
               <h3 className="text-white font-bold">
                 {selectedItem ? 'Edit Inventory Item' : 'Add Inventory Item'}
               </h3>
@@ -666,7 +666,7 @@ export default function Inventory({ onBack }: Props) {
                     const sel = menuItems.find((m) => m.id === e.target.value)
                     fi({ menu_item_id: e.target.value, item_name: sel?.name || itemForm.item_name })
                   }}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                 >
                   <option value="">— Not linked —</option>
                   {menuItems.map((m) => (
@@ -683,7 +683,7 @@ export default function Inventory({ onBack }: Props) {
                 <input
                   value={itemForm.item_name}
                   onChange={(e) => fi({ item_name: e.target.value })}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                   placeholder="e.g. Heineken Bottle"
                 />
               </div>
@@ -695,7 +695,7 @@ export default function Inventory({ onBack }: Props) {
                   <input
                     value={itemForm.category}
                     onChange={(e) => fi({ category: e.target.value })}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                     placeholder="e.g. Beer, Spirits"
                   />
                 </div>
@@ -706,7 +706,7 @@ export default function Inventory({ onBack }: Props) {
                   <select
                     value={itemForm.unit}
                     onChange={(e) => fi({ unit: e.target.value })}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                   >
                     {UNITS.map((u) => (
                       <option key={u} value={u}>
@@ -725,7 +725,7 @@ export default function Inventory({ onBack }: Props) {
                     type="number"
                     value={itemForm.current_stock}
                     onChange={(e) => fi({ current_stock: e.target.value })}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                     placeholder="0"
                   />
                 </div>
@@ -737,7 +737,7 @@ export default function Inventory({ onBack }: Props) {
                     type="number"
                     value={itemForm.minimum_stock}
                     onChange={(e) => fi({ minimum_stock: e.target.value })}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                     placeholder="10"
                   />
                 </div>
@@ -751,7 +751,7 @@ export default function Inventory({ onBack }: Props) {
                     type="number"
                     value={itemForm.cost_price}
                     onChange={(e) => fi({ cost_price: e.target.value })}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                     placeholder="0"
                   />
                 </div>
@@ -763,7 +763,7 @@ export default function Inventory({ onBack }: Props) {
                     type="number"
                     value={itemForm.selling_price}
                     onChange={(e) => fi({ selling_price: e.target.value })}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                     placeholder="0"
                   />
                 </div>
@@ -771,7 +771,7 @@ export default function Inventory({ onBack }: Props) {
               <button
                 onClick={saveItem}
                 disabled={saving}
-                className="w-full bg-amber-500 hover:bg-amber-400 disabled:bg-gray-700 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2 transition-colors"
+                className="w-full bg-brand-500 hover:bg-brand-400 disabled:bg-plum-700 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2 transition-colors"
               >
                 <Save size={16} />
                 {saving ? 'Saving...' : selectedItem ? 'Update Item' : 'Add Item'}
@@ -783,13 +783,13 @@ export default function Inventory({ onBack }: Props) {
 
       {showRestock && selectedItem && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-900 rounded-2xl w-full max-w-md border border-gray-800 max-h-[92vh] flex flex-col">
-            <div className="flex items-center justify-between p-5 border-b border-gray-800 shrink-0">
+          <div className="bg-plum-900 rounded-2xl w-full max-w-md border border-plum-800 max-h-[92vh] flex flex-col">
+            <div className="flex items-center justify-between p-5 border-b border-plum-800 shrink-0">
               <div>
                 <h3 className="text-white font-bold">Restock — {selectedItem.item_name}</h3>
                 <p className="text-gray-400 text-xs mt-0.5">
                   Current stock:{' '}
-                  <span className="text-amber-400 font-bold">
+                  <span className="text-brand-400 font-bold">
                     {selectedItem.current_stock} {selectedItem.unit}
                   </span>
                 </p>
@@ -810,7 +810,7 @@ export default function Inventory({ onBack }: Props) {
                   type="number"
                   value={restockForm.quantity_added}
                   onChange={(e) => fr({ quantity_added: e.target.value })}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-2xl font-bold"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-2xl font-bold"
                   placeholder="0"
                 />
                 {restockForm.quantity_added && (
@@ -833,13 +833,13 @@ export default function Inventory({ onBack }: Props) {
                     type="number"
                     value={restockForm.cost_price_per_unit}
                     onChange={(e) => fr({ cost_price_per_unit: e.target.value })}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm font-bold"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm font-bold"
                     placeholder="0"
                   />
                 </div>
-                <div className="bg-gray-800 rounded-xl px-4 py-3 flex flex-col justify-center">
+                <div className="bg-plum-800 rounded-xl px-4 py-3 flex flex-col justify-center">
                   <p className="text-gray-500 text-xs">Total Cost</p>
-                  <p className="text-amber-400 font-bold text-lg">
+                  <p className="text-brand-400 font-bold text-lg">
                     ₦
                     {(
                       (parseFloat(restockForm.quantity_added) || 0) *
@@ -856,7 +856,7 @@ export default function Inventory({ onBack }: Props) {
                   <input
                     value={restockForm.supplier_name}
                     onChange={(e) => fr({ supplier_name: e.target.value })}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                     placeholder="e.g. Guinness Nigeria"
                   />
                 </div>
@@ -867,7 +867,7 @@ export default function Inventory({ onBack }: Props) {
                   <input
                     value={restockForm.supplier_phone}
                     onChange={(e) => fr({ supplier_phone: e.target.value })}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                     placeholder="08012345678"
                   />
                 </div>
@@ -880,7 +880,7 @@ export default function Inventory({ onBack }: Props) {
                   <input
                     value={restockForm.invoice_number}
                     onChange={(e) => fr({ invoice_number: e.target.value })}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                     placeholder="INV-0001"
                   />
                 </div>
@@ -891,7 +891,7 @@ export default function Inventory({ onBack }: Props) {
                   <select
                     value={restockForm.payment_method}
                     onChange={(e) => fr({ payment_method: e.target.value })}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                   >
                     {PAYMENT_METHODS.map((m) => (
                       <option key={m} value={m}>
@@ -908,7 +908,7 @@ export default function Inventory({ onBack }: Props) {
                 <input
                   value={restockForm.delivery_person}
                   onChange={(e) => fr({ delivery_person: e.target.value })}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                   placeholder="Name of person who delivered"
                 />
               </div>
@@ -921,7 +921,7 @@ export default function Inventory({ onBack }: Props) {
                     <button
                       key={c}
                       onClick={() => fr({ condition: c })}
-                      className={`py-2.5 rounded-xl text-sm font-medium border-2 capitalize transition-all ${restockForm.condition === c ? (c === 'good' ? 'border-green-500 bg-green-500/10 text-green-400' : c === 'damaged' ? 'border-red-500 bg-red-500/10 text-red-400' : 'border-amber-500 bg-amber-500/10 text-amber-400') : 'border-gray-700 bg-gray-800 text-gray-400'}`}
+                      className={`py-2.5 rounded-xl text-sm font-medium border-2 capitalize transition-all ${restockForm.condition === c ? (c === 'good' ? 'border-green-500 bg-green-500/10 text-green-400' : c === 'damaged' ? 'border-red-500 bg-red-500/10 text-red-400' : 'border-brand-500 bg-brand-500/10 text-brand-400') : 'border-plum-700 bg-plum-800 text-gray-400'}`}
                     >
                       {c === 'good' ? '✅' : c === 'damaged' ? '❌' : '⚠️'} {c}
                     </button>
@@ -937,7 +937,7 @@ export default function Inventory({ onBack }: Props) {
                   onChange={(e) => fr({ notes: e.target.value })}
                   rows={2}
                   placeholder="Any additional notes..."
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm resize-none"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm resize-none"
                 />
               </div>
               <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-3 text-xs text-blue-300">
@@ -951,7 +951,7 @@ export default function Inventory({ onBack }: Props) {
               <button
                 onClick={processRestock}
                 disabled={saving}
-                className="w-full bg-blue-600 hover:bg-blue-500 disabled:bg-gray-700 text-white font-bold rounded-xl py-3 flex items-center justify-center gap-2 transition-colors"
+                className="w-full bg-blue-600 hover:bg-blue-500 disabled:bg-plum-700 text-white font-bold rounded-xl py-3 flex items-center justify-center gap-2 transition-colors"
               >
                 <Truck size={16} />
                 {saving ? 'Processing...' : 'Confirm Restock'}

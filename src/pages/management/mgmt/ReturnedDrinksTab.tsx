@@ -309,7 +309,7 @@ export default function ReturnedDrinksTab() {
     if (s === 'bar_accepted')
       return {
         text: 'Bar Accepted',
-        color: 'bg-amber-500/20 text-amber-400',
+        color: 'bg-brand-500/20 text-brand-400',
         desc: 'Awaiting manager approval — reject returns it to the waitron',
       }
     if (s === 'kitchen_accepted')
@@ -343,7 +343,7 @@ export default function ReturnedDrinksTab() {
     if (s === 'pending')
       return {
         text: 'Pending',
-        color: 'bg-amber-500/20 text-amber-400',
+        color: 'bg-brand-500/20 text-brand-400',
         desc: 'Waiting for barman',
       }
     return { text: s, color: 'bg-gray-500/20 text-gray-400', desc: '' }
@@ -422,11 +422,11 @@ export default function ReturnedDrinksTab() {
           value={date}
           max={todayStr()}
           onChange={(e) => setDate(e.target.value)}
-          className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+          className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
         />
         <button
           onClick={() => setDate(todayStr())}
-          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === todayStr() ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === todayStr() ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
         >
           Today
         </button>
@@ -436,7 +436,7 @@ export default function ReturnedDrinksTab() {
             d.setDate(d.getDate() - 1)
             setDate(d.toISOString().slice(0, 10))
           }}
-          className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white transition-colors"
+          className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white transition-colors"
         >
           Prev Day
         </button>
@@ -446,7 +446,7 @@ export default function ReturnedDrinksTab() {
         {returns.length > 0 && (
           <button
             onClick={printReport}
-            className="flex items-center gap-1 px-3 py-2 bg-gray-800 text-gray-400 hover:text-white rounded-xl text-xs transition-colors ml-auto"
+            className="flex items-center gap-1 px-3 py-2 bg-plum-800 text-gray-400 hover:text-white rounded-xl text-xs transition-colors ml-auto"
           >
             <Printer size={12} /> Print
           </button>
@@ -455,14 +455,14 @@ export default function ReturnedDrinksTab() {
 
       {/* Pending manager approval banner */}
       {barAccepted.length > 0 && (
-        <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 mb-4">
+        <div className="bg-brand-500/10 border border-brand-500/30 rounded-xl p-3 mb-4">
           <div className="flex items-center gap-2 mb-2">
-            <AlertTriangle size={14} className="text-amber-400" />
-            <span className="text-amber-400 text-sm font-bold">
+            <AlertTriangle size={14} className="text-brand-400" />
+            <span className="text-brand-400 text-sm font-bold">
               {barAccepted.length} return{barAccepted.length > 1 ? 's' : ''} awaiting your approval
             </span>
           </div>
-          <p className="text-amber-400/70 text-xs">
+          <p className="text-brand-400/70 text-xs">
             Bar accepted these returns — items are temporarily off the waitron's bill. Approve to
             confirm, or reject and the item goes back on the waitron&apos;s account. Unconfirmed
             returns return automatically after 24 hours.
@@ -473,12 +473,12 @@ export default function ReturnedDrinksTab() {
       {/* Summary */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4">
         {[
-          { label: 'Total', value: returns.length, color: 'text-white', border: 'border-gray-800' },
+          { label: 'Total', value: returns.length, color: 'text-white', border: 'border-plum-800' },
           {
             label: 'Bar Accepted',
             value: barAccepted.length,
-            color: 'text-amber-400',
-            border: 'border-amber-500/20',
+            color: 'text-brand-400',
+            border: 'border-brand-500/20',
           },
           {
             label: 'Approved',
@@ -495,11 +495,11 @@ export default function ReturnedDrinksTab() {
           {
             label: 'Value',
             value: `N${acceptedTotal.toLocaleString()}`,
-            color: 'text-amber-400',
-            border: 'border-amber-500/20',
+            color: 'text-brand-400',
+            border: 'border-brand-500/20',
           },
         ].map(({ label, value, color, border }) => (
-          <div key={label} className={`bg-gray-900 border ${border} rounded-xl p-2.5 text-center`}>
+          <div key={label} className={`bg-plum-900 border ${border} rounded-xl p-2.5 text-center`}>
             <p className={`text-lg font-bold ${color}`}>{value}</p>
             <p className="text-gray-500 text-[9px] uppercase tracking-wider">{label}</p>
           </div>
@@ -507,10 +507,10 @@ export default function ReturnedDrinksTab() {
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-amber-500">Loading...</div>
+        <div className="text-center py-12 text-brand-500">Loading...</div>
       ) : returns.length === 0 ? (
         <div className="text-center py-12">
-          <RotateCcw size={32} className="text-gray-700 mx-auto mb-3" />
+          <RotateCcw size={32} className="text-plum-700 mx-auto mb-3" />
           <p className="text-gray-500">No returns for {date === todayStr() ? 'today' : date}</p>
         </div>
       ) : (
@@ -520,7 +520,7 @@ export default function ReturnedDrinksTab() {
             return (
               <div
                 key={r.id}
-                className={`bg-gray-900 border rounded-xl p-3 ${r.status === 'bar_accepted' ? 'border-amber-500/40' : r.status === 'accepted' ? 'border-green-500/20' : r.status === 'rejected' || r.status === 'manager_rejected' ? 'border-red-500/20' : 'border-gray-800'}`}
+                className={`bg-plum-900 border rounded-xl p-3 ${r.status === 'bar_accepted' ? 'border-brand-500/40' : r.status === 'accepted' ? 'border-green-500/20' : r.status === 'rejected' || r.status === 'manager_rejected' ? 'border-red-500/20' : 'border-plum-800'}`}
               >
                 <div className="flex items-start justify-between gap-3 mb-1.5">
                   <div>

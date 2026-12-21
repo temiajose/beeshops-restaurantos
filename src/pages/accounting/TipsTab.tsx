@@ -208,21 +208,21 @@ export default function TipsTab({ dateRange }: Props) {
     <div className="p-4 space-y-4">
       {/* Stats row */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
           <div className="flex items-center gap-2 mb-1">
             <TrendingUp size={14} className="text-green-400" />
             <p className="text-gray-400 text-xs">Total Tips</p>
           </div>
           <p className="text-white font-bold text-xl">{fmt(totalTips)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
           <div className="flex items-center gap-2 mb-1">
-            <Clock size={14} className="text-amber-400" />
+            <Clock size={14} className="text-brand-400" />
             <p className="text-gray-400 text-xs">Pending</p>
           </div>
-          <p className="text-amber-400 font-bold text-xl">{fmt(totalPending)}</p>
+          <p className="text-brand-400 font-bold text-xl">{fmt(totalPending)}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
           <div className="flex items-center gap-2 mb-1">
             <CheckCircle size={14} className="text-green-400" />
             <p className="text-gray-400 text-xs">Disbursed</p>
@@ -233,17 +233,17 @@ export default function TipsTab({ dateRange }: Props) {
 
       {/* Controls */}
       <div className="flex items-center justify-between">
-        <div className="flex bg-gray-800 rounded-xl p-0.5">
+        <div className="flex bg-plum-800 rounded-xl p-0.5">
           <button
             onClick={() => setView('summary')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${view === 'summary' ? 'bg-amber-500 text-black' : 'text-gray-400 hover:text-white'}`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${view === 'summary' ? 'bg-brand-500 text-black' : 'text-gray-400 hover:text-white'}`}
           >
             <Users size={12} className="inline mr-1" />
             By Waitron
           </button>
           <button
             onClick={() => setView('detail')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${view === 'detail' ? 'bg-amber-500 text-black' : 'text-gray-400 hover:text-white'}`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${view === 'detail' ? 'bg-brand-500 text-black' : 'text-gray-400 hover:text-white'}`}
           >
             Full Log
           </button>
@@ -251,14 +251,14 @@ export default function TipsTab({ dateRange }: Props) {
         <button
           onClick={handlePrint}
           disabled={tips.length === 0}
-          className="flex items-center gap-1.5 bg-gray-800 hover:bg-gray-700 disabled:opacity-40 text-white text-xs font-medium px-3 py-2 rounded-xl"
+          className="flex items-center gap-1.5 bg-plum-800 hover:bg-plum-700 disabled:opacity-40 text-white text-xs font-medium px-3 py-2 rounded-xl"
         >
           <Printer size={13} /> Print Report
         </button>
       </div>
 
       {loading ? (
-        <div className="text-amber-500 text-center py-8">Loading...</div>
+        <div className="text-brand-500 text-center py-8">Loading...</div>
       ) : tips.length === 0 ? (
         <div className="text-center py-12 text-gray-500">No tips recorded in this period</div>
       ) : view === 'summary' ? (
@@ -266,7 +266,7 @@ export default function TipsTab({ dateRange }: Props) {
           {summaries.map((w) => (
             <div
               key={w.waitron_id}
-              className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden"
+              className="bg-plum-900 border border-plum-800 rounded-2xl overflow-hidden"
             >
               <div className="flex items-center justify-between p-4">
                 <div>
@@ -280,10 +280,10 @@ export default function TipsTab({ dateRange }: Props) {
                   <p className="text-gray-500 text-xs">total earned</p>
                 </div>
               </div>
-              <div className="border-t border-gray-800 px-4 py-3 flex items-center justify-between">
+              <div className="border-t border-plum-800 px-4 py-3 flex items-center justify-between">
                 <div className="flex gap-4">
                   <div>
-                    <p className="text-amber-400 text-sm font-semibold">{fmt(w.pending)}</p>
+                    <p className="text-brand-400 text-sm font-semibold">{fmt(w.pending)}</p>
                     <p className="text-gray-500 text-xs">pending</p>
                   </div>
                   <div>
@@ -295,7 +295,7 @@ export default function TipsTab({ dateRange }: Props) {
                   <button
                     onClick={() => disburse(w.waitron_id)}
                     disabled={disbursing === w.waitron_id}
-                    className="bg-green-500 hover:bg-green-400 disabled:bg-gray-700 text-black text-xs font-bold px-3 py-2 rounded-xl transition-colors"
+                    className="bg-green-500 hover:bg-green-400 disabled:bg-plum-700 text-black text-xs font-bold px-3 py-2 rounded-xl transition-colors"
                   >
                     {disbursing === w.waitron_id ? 'Processing...' : `Disburse ${fmt(w.pending)}`}
                   </button>
@@ -312,7 +312,7 @@ export default function TipsTab({ dateRange }: Props) {
       ) : (
         <div className="space-y-2">
           {tips.map((tip) => (
-            <div key={tip.id} className="bg-gray-900 border border-gray-800 rounded-xl p-3">
+            <div key={tip.id} className="bg-plum-900 border border-plum-800 rounded-xl p-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -320,7 +320,7 @@ export default function TipsTab({ dateRange }: Props) {
                     <span className="text-gray-500 text-xs">·</span>
                     <p className="text-gray-400 text-xs">{tip.table_name || 'Unknown table'}</p>
                     <span
-                      className={`text-xs px-2 py-0.5 rounded-full ${tip.status === 'disbursed' ? 'bg-green-500/20 text-green-400' : 'bg-amber-500/20 text-amber-400'}`}
+                      className={`text-xs px-2 py-0.5 rounded-full ${tip.status === 'disbursed' ? 'bg-green-500/20 text-green-400' : 'bg-brand-500/20 text-brand-400'}`}
                     >
                       {tip.status}
                     </span>

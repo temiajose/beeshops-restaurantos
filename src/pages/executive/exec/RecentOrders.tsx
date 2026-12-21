@@ -17,14 +17,14 @@ interface Props {
 export default function RecentOrders({ orders: rawOrders }: Props) {
   const orders = rawOrders.slice(0, 10)
   return (
-    <div className="bg-gray-900 rounded-2xl border border-gray-800 p-4 md:p-5">
+    <div className="bg-plum-900 rounded-2xl border border-plum-800 p-4 md:p-5">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-white font-semibold text-sm md:text-base">Recent Orders</h3>
         <span className="text-gray-500 text-xs">Last {orders.length}</span>
       </div>
       {orders.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 text-center">
-          <div className="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mb-3">
+          <div className="w-16 h-16 bg-plum-800 rounded-full flex items-center justify-center mb-3">
             <ShoppingBag size={24} className="text-gray-600" />
           </div>
           <p className="text-gray-400">No activity yet today</p>
@@ -34,7 +34,7 @@ export default function RecentOrders({ orders: rawOrders }: Props) {
           {orders.map((order) => (
             <div
               key={order.id}
-              className="flex items-center justify-between py-2 border-b border-gray-800 last:border-0"
+              className="flex items-center justify-between py-2 border-b border-plum-800 last:border-0"
             >
               <div className="min-w-0 flex-1 mr-3">
                 <p className="text-white text-sm font-medium truncate">
@@ -57,10 +57,10 @@ export default function RecentOrders({ orders: rawOrders }: Props) {
                 <span
                   className={`text-xs px-2 py-0.5 rounded-full ${
                     order.status === 'open'
-                      ? 'bg-amber-500/20 text-amber-400'
+                      ? 'bg-brand-500/20 text-brand-400'
                       : order.status === 'paid'
                         ? 'bg-green-500/20 text-green-400'
-                        : 'bg-gray-700 text-gray-400'
+                        : 'bg-plum-700 text-gray-400'
                   }`}
                 >
                   {order.status}

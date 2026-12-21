@@ -57,7 +57,7 @@ export default function MainStoreTab() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2">
-          <Package size={16} className="text-amber-400" />
+          <Package size={16} className="text-brand-400" />
           <p className="text-white font-bold">Main Store (View Only)</p>
         </div>
         <button onClick={fetchData} className="text-gray-400 hover:text-white p-2">
@@ -76,7 +76,7 @@ export default function MainStoreTab() {
           {
             label: 'Low Stock',
             value: lowStock,
-            color: lowStock > 0 ? 'text-amber-400' : 'text-green-400',
+            color: lowStock > 0 ? 'text-brand-400' : 'text-green-400',
           },
           {
             label: 'Stock Value',
@@ -86,7 +86,7 @@ export default function MainStoreTab() {
         ].map((k) => (
           <div
             key={k.label}
-            className="bg-gray-900 border border-gray-800 rounded-xl p-3 text-center"
+            className="bg-plum-900 border border-plum-800 rounded-xl p-3 text-center"
           >
             <p className={`text-lg font-bold ${k.color}`}>{k.value}</p>
             <p className="text-gray-500 text-[10px] uppercase tracking-wider">{k.label}</p>
@@ -100,17 +100,17 @@ export default function MainStoreTab() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search items..."
-          className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+          className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
         />
       </div>
 
       {loading ? (
-        <div className="text-amber-500 text-center py-8">Loading...</div>
+        <div className="text-brand-500 text-center py-8">Loading...</div>
       ) : (
-        <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl overflow-hidden">
           <table className="w-full text-xs">
             <thead>
-              <tr className="bg-gray-800 text-gray-400 uppercase tracking-wider">
+              <tr className="bg-plum-800 text-gray-400 uppercase tracking-wider">
                 <th className="text-left px-3 py-2">Item</th>
                 <th className="text-left px-2 py-2">Category</th>
                 <th className="text-right px-2 py-2">Stock</th>
@@ -120,11 +120,11 @@ export default function MainStoreTab() {
             </thead>
             <tbody>
               {filtered.map((item) => (
-                <tr key={item.id} className="border-t border-gray-800 hover:bg-gray-800/50">
+                <tr key={item.id} className="border-t border-plum-800 hover:bg-plum-800/50">
                   <td className="text-white px-3 py-2 font-medium">{item.item_name}</td>
                   <td className="text-gray-400 px-2 py-2">{item.category || '—'}</td>
                   <td
-                    className={`text-right px-2 py-2 font-bold ${item.current_stock <= 0 ? 'text-red-400' : item.current_stock <= item.minimum_stock ? 'text-amber-400' : 'text-green-400'}`}
+                    className={`text-right px-2 py-2 font-bold ${item.current_stock <= 0 ? 'text-red-400' : item.current_stock <= item.minimum_stock ? 'text-brand-400' : 'text-green-400'}`}
                   >
                     {item.current_stock}
                   </td>

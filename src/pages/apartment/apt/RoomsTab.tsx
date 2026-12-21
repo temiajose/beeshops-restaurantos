@@ -48,7 +48,7 @@ export default function RoomsTab({
               return (
                 <div
                   key={stay.id}
-                  className={`bg-gray-900 border rounded-2xl overflow-hidden ${isOS ? 'border-purple-500/40' : 'border-gray-800'}`}
+                  className={`bg-plum-900 border rounded-2xl overflow-hidden ${isOS ? 'border-purple-500/40' : 'border-plum-800'}`}
                 >
                   {isOS && (
                     <div className="bg-purple-500/20 px-4 py-1.5 flex items-center gap-2">
@@ -67,7 +67,7 @@ export default function RoomsTab({
                       <div className="text-right">
                         <BalanceBadge total={stay.total_amount} paid={stay.amount_paid} />
                         <p
-                          className={`text-xs mt-0.5 ${isOS ? 'text-purple-400' : daysLeft === 0 ? 'text-amber-400' : 'text-gray-500'}`}
+                          className={`text-xs mt-0.5 ${isOS ? 'text-purple-400' : daysLeft === 0 ? 'text-brand-400' : 'text-gray-500'}`}
                         >
                           {isOS ? 'Overdue' : daysLeft === 0 ? 'Due today' : `${daysLeft}d left`}
                         </p>
@@ -91,10 +91,10 @@ export default function RoomsTab({
                         },
                         { label: 'Total', value: fmtShort(stay.total_amount), amber: true },
                       ].map((item) => (
-                        <div key={item.label} className="bg-gray-800 rounded-xl px-2 py-2">
+                        <div key={item.label} className="bg-plum-800 rounded-xl px-2 py-2">
                           <p className="text-gray-500">{item.label}</p>
                           <p
-                            className={`font-medium mt-0.5 ${item.amber ? 'text-amber-400 font-bold' : 'text-white'}`}
+                            className={`font-medium mt-0.5 ${item.amber ? 'text-brand-400 font-bold' : 'text-white'}`}
                           >
                             {item.value}
                           </p>
@@ -118,7 +118,7 @@ export default function RoomsTab({
                       )}
                       <button
                         onClick={() => onDetails(stay)}
-                        className="flex items-center gap-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl px-3 py-2 text-xs transition-colors"
+                        className="flex items-center gap-1.5 bg-plum-800 hover:bg-plum-700 text-gray-300 rounded-xl px-3 py-2 text-xs transition-colors"
                       >
                         <Eye size={13} /> Details
                       </button>
@@ -167,7 +167,7 @@ export default function RoomsTab({
                   <>
                     <button
                       onClick={() => onCheckIn(room)}
-                      className="w-full bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold rounded-xl py-2 transition-colors mb-1"
+                      className="w-full bg-brand-500 hover:bg-brand-400 text-black text-xs font-bold rounded-xl py-2 transition-colors mb-1"
                     >
                       Check In
                     </button>
@@ -186,7 +186,7 @@ export default function RoomsTab({
                     </p>
                     <button
                       onClick={() => onDetails(activeStay)}
-                      className="w-full bg-gray-800/50 hover:bg-gray-700 text-gray-300 text-xs rounded-xl py-2 flex items-center justify-center gap-1 transition-colors"
+                      className="w-full bg-plum-800/50 hover:bg-plum-700 text-gray-300 text-xs rounded-xl py-2 flex items-center justify-center gap-1 transition-colors"
                     >
                       <Eye size={11} /> View Stay
                     </button>

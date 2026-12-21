@@ -352,11 +352,11 @@ export default function Suppliers({ onBack }: Props) {
   ]
 
   if (loading)
-    return <div className="flex items-center justify-center p-12 text-amber-500">Loading...</div>
+    return <div className="flex items-center justify-center p-12 text-brand-500">Loading...</div>
 
   return (
-    <div className="min-h-full bg-gray-950 text-white">
-      <div className="bg-gray-900 border-b border-gray-800 px-4 py-3 flex items-center justify-between">
+    <div className="min-h-full bg-plum-950 text-white">
+      <div className="bg-plum-900 border-b border-plum-800 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           {onBack && (
             <button onClick={onBack} className="text-gray-400 hover:text-white">
@@ -384,7 +384,7 @@ export default function Suppliers({ onBack }: Props) {
                 notes: '',
               })
             }}
-            className="flex items-center gap-1.5 bg-gray-800 hover:bg-gray-700 text-white text-sm px-3 py-2 rounded-xl border border-gray-700"
+            className="flex items-center gap-1.5 bg-plum-800 hover:bg-plum-700 text-white text-sm px-3 py-2 rounded-xl border border-plum-700"
           >
             <Plus size={14} /> Supplier
           </button>
@@ -393,7 +393,7 @@ export default function Suppliers({ onBack }: Props) {
               setShowPOModal(true)
               setPOForm({ supplier_id: '', expected_date: '', notes: '', items: [] })
             }}
-            className="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm px-3 py-2 rounded-xl"
+            className="flex items-center gap-1.5 bg-brand-500 hover:bg-brand-400 text-black font-bold text-sm px-3 py-2 rounded-xl"
           >
             <Plus size={14} /> Purchase Order
           </button>
@@ -404,9 +404,9 @@ export default function Suppliers({ onBack }: Props) {
         {[
           { label: 'Total Spend', value: '₦' + poTotal.toLocaleString(), color: 'text-white' },
           { label: 'Unpaid Orders', value: '₦' + poUnpaid.toLocaleString(), color: 'text-red-400' },
-          { label: 'Pending Delivery', value: poPending, color: 'text-amber-400' },
+          { label: 'Pending Delivery', value: poPending, color: 'text-brand-400' },
         ].map((card) => (
-          <div key={card.label} className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+          <div key={card.label} className="bg-plum-900 border border-plum-800 rounded-xl p-4">
             <p className="text-gray-400 text-xs mb-1">{card.label}</p>
             <p className={`text-lg md:text-2xl font-bold ${card.color}`}>{card.value}</p>
           </div>
@@ -414,12 +414,12 @@ export default function Suppliers({ onBack }: Props) {
       </div>
 
       <div className="px-4">
-        <div className="flex bg-gray-900 rounded-xl p-1 gap-1 w-full md:w-fit border border-gray-800">
+        <div className="flex bg-plum-900 rounded-xl p-1 gap-1 w-full md:w-fit border border-plum-800">
           {(['suppliers', 'orders'] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize ${tab === t ? 'bg-amber-500 text-black' : 'text-gray-400 hover:text-white'}`}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize ${tab === t ? 'bg-brand-500 text-black' : 'text-gray-400 hover:text-white'}`}
             >
               {t === 'suppliers' ? 'Suppliers' : 'Purchase Orders'}
             </button>
@@ -440,7 +440,7 @@ export default function Suppliers({ onBack }: Props) {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search suppliers…"
-                className="w-full bg-gray-900 border border-gray-800 text-white text-sm rounded-xl px-4 py-2.5 mb-3 focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-900 border border-plum-800 text-white text-sm rounded-xl px-4 py-2.5 mb-3 focus:outline-none focus:border-brand-500"
               />
               {suppliers
                 .filter(
@@ -452,7 +452,7 @@ export default function Suppliers({ onBack }: Props) {
                 .map((s) => (
                   <div
                     key={s.id}
-                    className="bg-gray-900 border border-gray-800 rounded-xl p-4 flex items-start justify-between gap-4"
+                    className="bg-plum-900 border border-plum-800 rounded-xl p-4 flex items-start justify-between gap-4"
                   >
                     <div className="flex-1">
                       <p className="text-white font-bold">{s.name}</p>
@@ -481,7 +481,7 @@ export default function Suppliers({ onBack }: Props) {
                     <div className="flex gap-2">
                       <button
                         onClick={() => openEditSupplier(s)}
-                        className="text-xs px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300"
+                        className="text-xs px-3 py-1.5 rounded-lg bg-plum-800 hover:bg-plum-700 text-gray-300"
                       >
                         Edit
                       </button>
@@ -507,14 +507,14 @@ export default function Suppliers({ onBack }: Props) {
             pos.map((po) => (
               <div
                 key={po.id}
-                className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden"
+                className="bg-plum-900 border border-plum-800 rounded-xl overflow-hidden"
               >
                 <div className="p-4 flex items-start justify-between gap-3">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <p className="text-white font-bold">{po.supplier_name}</p>
                       <span
-                        className={`text-xs px-2 py-0.5 rounded-lg ${po.status === 'received' ? 'bg-green-500/20 text-green-400' : 'bg-amber-500/20 text-amber-400'}`}
+                        className={`text-xs px-2 py-0.5 rounded-lg ${po.status === 'received' ? 'bg-green-500/20 text-green-400' : 'bg-brand-500/20 text-brand-400'}`}
                       >
                         {po.status}
                       </span>
@@ -524,7 +524,7 @@ export default function Suppliers({ onBack }: Props) {
                         {po.payment_status}
                       </span>
                     </div>
-                    <p className="text-amber-400 font-bold">
+                    <p className="text-brand-400 font-bold">
                       ₦{(po.total_cost || 0).toLocaleString()}
                     </p>
                     <p className="text-gray-500 text-xs mt-0.5">
@@ -552,7 +552,7 @@ export default function Suppliers({ onBack }: Props) {
                     )}
                     <button
                       onClick={() => setExpandedPO(expandedPO === po.id ? null : po.id)}
-                      className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-gray-800 text-gray-400"
+                      className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-plum-800 text-gray-400"
                     >
                       Items{' '}
                       {expandedPO === po.id ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
@@ -560,7 +560,7 @@ export default function Suppliers({ onBack }: Props) {
                   </div>
                 </div>
                 {expandedPO === po.id && (
-                  <div className="border-t border-gray-800 p-4">
+                  <div className="border-t border-plum-800 p-4">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="text-gray-500 text-xs">
@@ -572,13 +572,13 @@ export default function Suppliers({ onBack }: Props) {
                       </thead>
                       <tbody>
                         {(po.items || []).map((item, i) => (
-                          <tr key={i} className="border-t border-gray-800/50">
+                          <tr key={i} className="border-t border-plum-800/50">
                             <td className="py-2 text-white">{item.name}</td>
                             <td className="py-2 text-right text-gray-400">{item.quantity}</td>
                             <td className="py-2 text-right text-gray-400">
                               ₦{(item.unit_cost || 0).toLocaleString()}
                             </td>
-                            <td className="py-2 text-right text-amber-400 font-medium">
+                            <td className="py-2 text-right text-brand-400 font-medium">
                               ₦{(item.total || 0).toLocaleString()}
                             </td>
                           </tr>
@@ -600,7 +600,7 @@ export default function Suppliers({ onBack }: Props) {
 
       {showSupplierModal && (
         <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+          <div className="bg-plum-900 border border-plum-800 rounded-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h3 className="text-white font-bold">
                 {editingSupplier ? 'Edit Supplier' : 'Add Supplier'}
@@ -621,7 +621,7 @@ export default function Suppliers({ onBack }: Props) {
                   value={supplierForm[f.key]}
                   onChange={(e) => setSupplierForm((p) => ({ ...p, [f.key]: e.target.value }))}
                   placeholder={f.placeholder}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500"
                 />
               </div>
             ))}
@@ -634,20 +634,20 @@ export default function Suppliers({ onBack }: Props) {
                 onChange={(e) => setSupplierForm((p) => ({ ...p, notes: e.target.value }))}
                 rows={2}
                 placeholder="Any additional notes"
-                className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500 resize-none"
+                className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 resize-none"
               />
             </div>
             <div className="grid grid-cols-2 gap-2 pt-2">
               <button
                 onClick={() => setShowSupplierModal(false)}
-                className="py-3 rounded-xl bg-gray-800 text-gray-300 font-medium"
+                className="py-3 rounded-xl bg-plum-800 text-gray-300 font-medium"
               >
                 Cancel
               </button>
               <button
                 onClick={saveSupplier}
                 disabled={saving}
-                className="py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-gray-700 disabled:text-gray-400 text-black font-bold"
+                className="py-3 rounded-xl bg-brand-500 hover:bg-brand-400 disabled:bg-plum-700 disabled:text-gray-400 text-black font-bold"
               >
                 {saving ? 'Saving…' : 'Save'}
               </button>
@@ -658,7 +658,7 @@ export default function Suppliers({ onBack }: Props) {
 
       {showPOModal && (
         <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+          <div className="bg-plum-900 border border-plum-800 rounded-2xl w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h3 className="text-white font-bold">New Purchase Order</h3>
               <button
@@ -675,7 +675,7 @@ export default function Suppliers({ onBack }: Props) {
               <select
                 value={poForm.supplier_id}
                 onChange={(e) => setPOForm((p) => ({ ...p, supplier_id: e.target.value }))}
-                className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500"
               >
                 <option value="">Select supplier...</option>
                 {suppliers.map((s) => (
@@ -693,10 +693,10 @@ export default function Suppliers({ onBack }: Props) {
                 type="date"
                 value={poForm.expected_date}
                 onChange={(e) => setPOForm((p) => ({ ...p, expected_date: e.target.value }))}
-                className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500"
               />
             </div>
-            <div className="bg-gray-800 rounded-xl p-4 space-y-3">
+            <div className="bg-plum-800 rounded-xl p-4 space-y-3">
               <p className="text-white text-sm font-medium">Add Items</p>
               <select
                 value={poItem.inventory_id}
@@ -708,7 +708,7 @@ export default function Suppliers({ onBack }: Props) {
                     name: inv?.item_name || '',
                   }))
                 }}
-                className="w-full bg-gray-900 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-900 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
               >
                 <option value="">Link to inventory item (optional)...</option>
                 {inventory.map((i) => (
@@ -721,7 +721,7 @@ export default function Suppliers({ onBack }: Props) {
                 value={poItem.name}
                 onChange={(e) => setPOItem((p) => ({ ...p, name: e.target.value }))}
                 placeholder="Item name *"
-                className="w-full bg-gray-900 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-900 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
               />
               <div className="grid grid-cols-2 gap-2">
                 <input
@@ -729,19 +729,19 @@ export default function Suppliers({ onBack }: Props) {
                   value={poItem.quantity}
                   onChange={(e) => setPOItem((p) => ({ ...p, quantity: e.target.value }))}
                   placeholder="Quantity *"
-                  className="bg-gray-900 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                  className="bg-plum-900 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
                 />
                 <input
                   type="number"
                   value={poItem.unit_cost}
                   onChange={(e) => setPOItem((p) => ({ ...p, unit_cost: e.target.value }))}
                   placeholder="Unit cost (₦) *"
-                  className="bg-gray-900 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                  className="bg-plum-900 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
                 />
               </div>
               <button
                 onClick={addPOItem}
-                className="w-full py-2 rounded-xl bg-gray-700 hover:bg-gray-600 text-white text-sm font-medium flex items-center justify-center gap-1"
+                className="w-full py-2 rounded-xl bg-plum-700 hover:bg-gray-600 text-white text-sm font-medium flex items-center justify-center gap-1"
               >
                 <Plus size={14} /> Add Item
               </button>
@@ -751,7 +751,7 @@ export default function Suppliers({ onBack }: Props) {
                 {poForm.items.map((item, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between bg-gray-800 rounded-xl px-4 py-3"
+                    className="flex items-center justify-between bg-plum-800 rounded-xl px-4 py-3"
                   >
                     <div>
                       <p className="text-white text-sm">{item.name}</p>
@@ -760,7 +760,7 @@ export default function Suppliers({ onBack }: Props) {
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <p className="text-amber-400 font-medium text-sm">
+                      <p className="text-brand-400 font-medium text-sm">
                         ₦{item.total.toLocaleString()}
                       </p>
                       <button
@@ -772,7 +772,7 @@ export default function Suppliers({ onBack }: Props) {
                     </div>
                   </div>
                 ))}
-                <div className="flex justify-between px-4 py-2 border-t border-gray-800">
+                <div className="flex justify-between px-4 py-2 border-t border-plum-800">
                   <span className="text-gray-400 text-sm">Total</span>
                   <span className="text-white font-bold">
                     ₦{poForm.items.reduce((s, i) => s + i.total, 0).toLocaleString()}
@@ -789,19 +789,19 @@ export default function Suppliers({ onBack }: Props) {
                 onChange={(e) => setPOForm((p) => ({ ...p, notes: e.target.value }))}
                 rows={2}
                 placeholder="Any notes for this order"
-                className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500 resize-none"
+                className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 resize-none"
               />
             </div>
             <div className="grid grid-cols-2 gap-2 pt-2">
               <button
                 onClick={() => setShowPOModal(false)}
-                className="py-3 rounded-xl bg-gray-800 text-gray-300 font-medium"
+                className="py-3 rounded-xl bg-plum-800 text-gray-300 font-medium"
               >
                 Cancel
               </button>
               <button
                 onClick={savePO}
-                className="py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold"
+                className="py-3 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-bold"
               >
                 Create PO
               </button>

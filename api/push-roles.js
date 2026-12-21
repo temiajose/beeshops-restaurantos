@@ -55,25 +55,21 @@ export default async function handler(req, res) {
 
   const payload = JSON.stringify({ title, body, data })
   let sent = 0
-  const staleIds = []
 
   for (const row of subs) {
     try {
       await webpush.sendNotification(row.subscription, payload)
       sent++
     } catch (err) {
+      // Remove only the dead endpoint, not every device the staffer owns
       if (err.statusCode === 410) {
-        staleIds.push(row.staff_id)
+        await supabase
+          .from('push_subscriptions')
+          .delete()
+          .eq('staff_id', row.staff_id)
+          .eq('subscription', row.subscription)
       }
     }
-  }
-
-  // Clean up expired subscriptions
-  if (staleIds.length) {
-    await supabase
-      .from('push_subscriptions')
-      .delete()
-      .in('staff_id', staleIds)
   }
 
   return res.status(200).json({ sent, total: subs.length })

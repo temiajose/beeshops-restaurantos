@@ -29,7 +29,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
     if (this.state.error) {
       const { title = 'Something went wrong', fullscreen = true } = this.props
       const container = fullscreen
-        ? 'min-h-full bg-gray-950 flex items-center justify-center p-6'
+        ? 'min-h-full bg-plum-950 flex items-center justify-center p-6'
         : 'w-full flex items-center justify-center p-6'
       return (
         <div className={container}>
@@ -49,7 +49,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
                 this.setState({ error: null, errorInfo: null })
                 this.props.onReset?.()
               }}
-              className="flex items-center gap-2 mx-auto bg-amber-500 hover:bg-amber-400 text-black font-bold px-5 py-2.5 rounded-xl text-sm transition-colors"
+              className="flex items-center gap-2 mx-auto bg-brand-500 hover:bg-brand-400 text-black font-bold px-5 py-2.5 rounded-xl text-sm transition-colors"
             >
               <RefreshCw size={14} /> Reload screen
             </button>

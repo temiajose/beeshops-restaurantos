@@ -12,8 +12,8 @@ const ACTION_COLORS: Record<string, string> = {
   ORDER_CREATED: 'text-green-400 bg-green-500/10 border-green-500/20',
   ORDER_PAID: 'text-blue-400 bg-blue-500/10 border-blue-500/20',
   ORDER_CANCELLED: 'text-red-400 bg-red-500/10 border-red-500/20',
-  STAFF_CREATED: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
-  STAFF_UPDATED: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
+  STAFF_CREATED: 'text-brand-400 bg-brand-500/10 border-brand-500/20',
+  STAFF_UPDATED: 'text-brand-400 bg-brand-500/10 border-brand-500/20',
   ITEM_VOIDED: 'text-red-400 bg-red-500/10 border-red-500/20',
 }
 
@@ -43,13 +43,13 @@ export default function AuditTab({ auditLog, dateRange }: Props) {
     <div className="space-y-3">
       <button
         onClick={exportPDF}
-        className="w-full flex items-center justify-center gap-2 text-xs bg-amber-500 hover:bg-amber-400 text-black font-bold px-3 py-2.5 rounded-xl transition-colors"
+        className="w-full flex items-center justify-center gap-2 text-xs bg-brand-500 hover:bg-brand-400 text-black font-bold px-3 py-2.5 rounded-xl transition-colors"
       >
         <Download size={12} /> Export Audit PDF
       </button>
 
       {auditLog.length === 0 ? (
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-8 text-center text-gray-500">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl p-8 text-center text-gray-500">
           No audit records for this period
         </div>
       ) : (
@@ -60,7 +60,7 @@ export default function AuditTab({ auditLog, dateRange }: Props) {
             <button
               key={entry.id}
               onClick={() => setSelected(entry)}
-              className="w-full bg-gray-900 border border-gray-800 rounded-xl p-4 flex items-start justify-between gap-4 hover:border-gray-600 transition-colors text-left"
+              className="w-full bg-plum-900 border border-plum-800 rounded-xl p-4 flex items-start justify-between gap-4 hover:border-gray-600 transition-colors text-left"
             >
               <div className="flex items-start gap-3 flex-1 min-w-0">
                 <span
@@ -105,8 +105,8 @@ export default function AuditTab({ auditLog, dateRange }: Props) {
 
       {selected && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-sm">
-            <div className="flex items-center justify-between p-4 border-b border-gray-800">
+          <div className="bg-plum-900 border border-plum-800 rounded-2xl w-full max-w-sm">
+            <div className="flex items-center justify-between p-4 border-b border-plum-800">
               <h3 className="text-white font-bold">Audit Entry</h3>
               <button onClick={() => setSelected(null)} className="text-gray-400 hover:text-white">
                 <X size={18} />

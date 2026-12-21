@@ -245,13 +245,13 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
       <div className="flex items-center gap-2 flex-wrap">
         <button
           onClick={() => setView('inventory')}
-          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${view === 'inventory' ? 'bg-amber-500 text-black' : 'bg-gray-900 text-gray-400 border border-gray-800 hover:text-white'}`}
+          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${view === 'inventory' ? 'bg-brand-500 text-black' : 'bg-plum-900 text-gray-400 border border-plum-800 hover:text-white'}`}
         >
           Inventory
         </button>
         <button
           onClick={() => setView('requests')}
-          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${view === 'requests' ? 'bg-amber-500 text-black' : 'bg-gray-900 text-gray-400 border border-gray-800 hover:text-white'}`}
+          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${view === 'requests' ? 'bg-brand-500 text-black' : 'bg-plum-900 text-gray-400 border border-plum-800 hover:text-white'}`}
         >
           Store Requests
           {pendingReqs.length > 0 && isManager && (
@@ -263,7 +263,7 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
         {filterLow && (
           <button
             onClick={() => onClearFilterLow?.()}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500/20"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-brand-500/10 border border-brand-500/30 text-brand-400 hover:bg-brand-500/20"
           >
             <Filter size={14} /> Low Stock Active
           </button>
@@ -274,7 +274,7 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
       </div>
 
       {loading ? (
-        <div className="text-amber-500 text-center py-8">Loading...</div>
+        <div className="text-brand-500 text-center py-8">Loading...</div>
       ) : view === 'inventory' ? (
         <>
           {/* KPI cards */}
@@ -293,7 +293,7 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
               {
                 label: 'Low Stock',
                 value: lowStock,
-                color: lowStock > 0 ? 'text-amber-400' : 'text-green-400',
+                color: lowStock > 0 ? 'text-brand-400' : 'text-green-400',
               },
               {
                 label: 'Stock Value',
@@ -303,7 +303,7 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
             ].map((k) => (
               <div
                 key={k.label}
-                className="bg-gray-900 border border-gray-800 rounded-xl p-3 text-center"
+                className="bg-plum-900 border border-plum-800 rounded-xl p-3 text-center"
               >
                 <p className={`text-lg font-bold ${k.color}`}>{k.value}</p>
                 <p className="text-gray-500 text-[10px] uppercase tracking-wider">{k.label}</p>
@@ -319,15 +319,15 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
               placeholder={filterLow ? 'Search low stock items...' : 'Search items...'}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+              className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
             />
           </div>
 
           {/* Inventory table */}
-          <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+          <div className="bg-plum-900 border border-plum-800 rounded-xl overflow-hidden">
             <table className="w-full text-xs">
               <thead>
-                <tr className="bg-gray-800 text-gray-400 uppercase tracking-wider">
+                <tr className="bg-plum-800 text-gray-400 uppercase tracking-wider">
                   <th className="text-left px-3 py-2">Item</th>
                   <th className="text-left px-2 py-2">Category</th>
                   <th className="text-right px-2 py-2">Stock</th>
@@ -337,11 +337,11 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
               </thead>
               <tbody>
                 {filtered.map((item) => (
-                  <tr key={item.id} className="border-t border-gray-800 hover:bg-gray-800/50">
+                  <tr key={item.id} className="border-t border-plum-800 hover:bg-plum-800/50">
                     <td className="text-white px-3 py-2 font-medium">{item.item_name}</td>
                     <td className="text-gray-400 px-2 py-2">{item.category || '—'}</td>
                     <td
-                      className={`text-right px-2 py-2 font-bold ${item.current_stock <= 0 ? 'text-red-400' : item.current_stock <= item.minimum_stock ? 'text-amber-400' : 'text-green-400'}`}
+                      className={`text-right px-2 py-2 font-bold ${item.current_stock <= 0 ? 'text-red-400' : item.current_stock <= item.minimum_stock ? 'text-brand-400' : 'text-green-400'}`}
                     >
                       {item.current_stock}
                     </td>
@@ -362,11 +362,11 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
               value={date}
               max={todayWAT()}
               onChange={(e) => setDate(e.target.value)}
-              className="bg-gray-900 border border-gray-800 text-white text-xs rounded-lg px-2 py-1.5"
+              className="bg-plum-900 border border-plum-800 text-white text-xs rounded-lg px-2 py-1.5"
             />
             <button
               onClick={() => setDate(todayWAT())}
-              className={`px-2 py-1.5 text-xs rounded-lg ${date === todayWAT() ? 'bg-amber-500 text-black font-bold' : 'bg-gray-900 text-gray-400 border border-gray-800'}`}
+              className={`px-2 py-1.5 text-xs rounded-lg ${date === todayWAT() ? 'bg-brand-500 text-black font-bold' : 'bg-plum-900 text-gray-400 border border-plum-800'}`}
             >
               Today
             </button>
@@ -376,14 +376,14 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
                 d.setDate(d.getDate() - 1)
                 setDate(d.toLocaleDateString('en-CA'))
               }}
-              className="px-2 py-1.5 text-xs bg-gray-900 text-gray-400 border border-gray-800 rounded-lg"
+              className="px-2 py-1.5 text-xs bg-plum-900 text-gray-400 border border-plum-800 rounded-lg"
             >
               Prev Day
             </button>
             {requests.length > 0 && (
               <button
                 onClick={exportCsv}
-                className="ml-auto p-1.5 text-gray-400 hover:text-white bg-gray-900 border border-gray-800 rounded-lg"
+                className="ml-auto p-1.5 text-gray-400 hover:text-white bg-plum-900 border border-plum-800 rounded-lg"
               >
                 <Download size={14} />
               </button>
@@ -408,7 +408,7 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
             ].map((k) => (
               <div
                 key={k.label}
-                className="bg-gray-900 border border-gray-800 rounded-xl p-3 text-center"
+                className="bg-plum-900 border border-plum-800 rounded-xl p-3 text-center"
               >
                 <p className={`text-lg font-bold ${k.color}`}>{k.value}</p>
                 <p className="text-gray-500 text-[10px] uppercase tracking-wider">{k.label}</p>
@@ -418,15 +418,15 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
 
           {/* Pending approvals (manager only) */}
           {isManager && pendingReqs.length > 0 && (
-            <div className="bg-gray-900 border border-amber-500/30 rounded-xl p-4">
-              <h4 className="text-amber-400 text-sm font-bold mb-3 flex items-center gap-2">
+            <div className="bg-plum-900 border border-brand-500/30 rounded-xl p-4">
+              <h4 className="text-brand-400 text-sm font-bold mb-3 flex items-center gap-2">
                 <Package size={14} /> Pending Approval ({pendingReqs.length})
               </h4>
               <div className="space-y-2">
                 {pendingReqs.map((req) => (
                   <div
                     key={req.id}
-                    className="bg-gray-800/50 border border-gray-700 rounded-xl p-3"
+                    className="bg-plum-800/50 border border-plum-700 rounded-xl p-3"
                   >
                     <div className="flex items-start justify-between mb-2">
                       <div>
@@ -448,7 +448,7 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
                           placeholder="Reason for rejection"
                           value={rejectReason}
                           onChange={(e) => setRejectReason(e.target.value)}
-                          className="flex-1 bg-gray-800 border border-gray-700 text-white rounded-lg px-2 py-1.5 text-xs"
+                          className="flex-1 bg-plum-800 border border-plum-700 text-white rounded-lg px-2 py-1.5 text-xs"
                           autoFocus
                         />
                         <button
@@ -463,7 +463,7 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
                             setRejectingId(null)
                             setRejectReason('')
                           }}
-                          className="px-2 py-1.5 bg-gray-800 text-gray-400 rounded-lg text-xs"
+                          className="px-2 py-1.5 bg-plum-800 text-gray-400 rounded-lg text-xs"
                         >
                           Cancel
                         </button>
@@ -494,7 +494,7 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
 
           {/* Who took what */}
           {Object.keys(byRequester).length > 0 && (
-            <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+            <div className="bg-plum-900 border border-plum-800 rounded-xl p-4">
               <h4 className="text-white text-sm font-bold mb-2">Who took what (approved)</h4>
               <div className="space-y-1.5">
                 {Object.entries(byRequester)
@@ -502,10 +502,10 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
                   .map(([name, v]) => (
                     <div
                       key={name}
-                      className="flex items-center justify-between py-1 border-b border-gray-800 last:border-0"
+                      className="flex items-center justify-between py-1 border-b border-plum-800 last:border-0"
                     >
                       <span className="text-gray-300 text-sm">{name}</span>
-                      <span className="text-amber-400 text-sm font-bold">
+                      <span className="text-brand-400 text-sm font-bold">
                         {v.qty} items ({v.count} request{v.count > 1 ? 's' : ''})
                       </span>
                     </div>
@@ -517,14 +517,14 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
           {/* Requests list */}
           {requests.length === 0 ? (
             <div className="text-center py-8">
-              <Package size={32} className="text-gray-700 mx-auto mb-3" />
+              <Package size={32} className="text-plum-700 mx-auto mb-3" />
               <p className="text-gray-500 text-sm">No store requests for this date</p>
             </div>
           ) : (
-            <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+            <div className="bg-plum-900 border border-plum-800 rounded-xl overflow-hidden">
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="bg-gray-800 text-gray-400 uppercase tracking-wider">
+                  <tr className="bg-plum-800 text-gray-400 uppercase tracking-wider">
                     <th className="text-left px-3 py-2">Time</th>
                     <th className="text-left px-2 py-2">Item</th>
                     <th className="text-right px-2 py-2">Qty</th>
@@ -535,7 +535,7 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
                 </thead>
                 <tbody>
                   {requests.map((r) => (
-                    <tr key={r.id} className="border-t border-gray-800 hover:bg-gray-800/50">
+                    <tr key={r.id} className="border-t border-plum-800 hover:bg-plum-800/50">
                       <td className="text-gray-400 px-3 py-2">
                         {new Date(r.created_at).toLocaleTimeString('en-NG', {
                           hour: '2-digit',
@@ -548,7 +548,7 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
                       <td className="text-gray-300 px-2 py-2">{r.requested_by_name || '—'}</td>
                       <td className="px-2 py-2">
                         <span
-                          className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${r.status === 'approved' ? 'bg-green-500/20 text-green-400' : r.status === 'rejected' ? 'bg-red-500/20 text-red-400' : 'bg-amber-500/20 text-amber-400'}`}
+                          className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${r.status === 'approved' ? 'bg-green-500/20 text-green-400' : r.status === 'rejected' ? 'bg-red-500/20 text-red-400' : 'bg-brand-500/20 text-brand-400'}`}
                         >
                           {r.status}
                         </span>

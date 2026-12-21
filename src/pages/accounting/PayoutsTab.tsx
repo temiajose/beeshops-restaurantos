@@ -64,7 +64,7 @@ export default function PayoutsTab({ payouts, totalPayouts, onRefresh }: Props) 
         </div>
         <button
           onClick={() => setShowModal(true)}
-          className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-black font-bold px-4 py-2 rounded-xl text-sm transition-colors"
+          className="flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-bold px-4 py-2 rounded-xl text-sm transition-colors"
         >
           <Plus size={16} /> Record Expense
         </button>
@@ -72,7 +72,7 @@ export default function PayoutsTab({ payouts, totalPayouts, onRefresh }: Props) 
 
       <div className="space-y-3">
         {payouts.length === 0 ? (
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-8 text-center text-gray-500">
+          <div className="bg-plum-900 border border-plum-800 rounded-xl p-8 text-center text-gray-500">
             No expenses recorded for this period
           </div>
         ) : (
@@ -81,7 +81,7 @@ export default function PayoutsTab({ payouts, totalPayouts, onRefresh }: Props) 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search payouts…"
-              className="w-full bg-gray-900 border border-gray-800 text-white text-sm rounded-xl px-4 py-2.5 mb-3 focus:outline-none focus:border-amber-500"
+              className="w-full bg-plum-900 border border-plum-800 text-white text-sm rounded-xl px-4 py-2.5 mb-3 focus:outline-none focus:border-brand-500"
             />
             {payouts
               .filter(
@@ -94,13 +94,13 @@ export default function PayoutsTab({ payouts, totalPayouts, onRefresh }: Props) 
               .map((payout) => (
                 <div
                   key={payout.id}
-                  className="bg-gray-900 border border-gray-800 rounded-xl p-4 flex items-center justify-between"
+                  className="bg-plum-900 border border-plum-800 rounded-xl p-4 flex items-center justify-between"
                 >
                   <div>
                     <p className="text-white font-medium">{payout.reason}</p>
                     <div className="flex items-center gap-2 mt-1">
                       <span
-                        className={`text-xs px-2 py-0.5 rounded-lg capitalize ${categoryColor[payout.category] ?? 'bg-gray-700 text-gray-400'}`}
+                        className={`text-xs px-2 py-0.5 rounded-lg capitalize ${categoryColor[payout.category] ?? 'bg-plum-700 text-gray-400'}`}
                       >
                         {payout.category}
                       </span>
@@ -123,8 +123,8 @@ export default function PayoutsTab({ payouts, totalPayouts, onRefresh }: Props) 
 
       {showModal && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-900 rounded-2xl w-full max-w-sm border border-gray-800">
-            <div className="flex items-center justify-between p-5 border-b border-gray-800">
+          <div className="bg-plum-900 rounded-2xl w-full max-w-sm border border-plum-800">
+            <div className="flex items-center justify-between p-5 border-b border-plum-800">
               <h3 className="text-white font-bold">Record Expense / Payout</h3>
               <button
                 onClick={() => setShowModal(false)}
@@ -145,8 +145,8 @@ export default function PayoutsTab({ payouts, totalPayouts, onRefresh }: Props) 
                       onClick={() => setForm({ ...form, category: cat })}
                       className={`py-2 rounded-xl text-xs font-medium border-2 capitalize transition-all ${
                         form.category === cat
-                          ? 'border-amber-500 bg-amber-500/10 text-amber-400'
-                          : 'border-gray-700 bg-gray-800 text-gray-400'
+                          ? 'border-brand-500 bg-brand-500/10 text-brand-400'
+                          : 'border-plum-700 bg-plum-800 text-gray-400'
                       }`}
                     >
                       {cat}
@@ -162,7 +162,7 @@ export default function PayoutsTab({ payouts, totalPayouts, onRefresh }: Props) 
                   type="number"
                   value={form.amount}
                   onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-lg font-bold"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-lg font-bold"
                   placeholder="0"
                 />
               </div>
@@ -173,7 +173,7 @@ export default function PayoutsTab({ payouts, totalPayouts, onRefresh }: Props) 
                 <input
                   value={form.reason}
                   onChange={(e) => setForm({ ...form, reason: e.target.value })}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                   placeholder="e.g. Generator fuel, Ice supply"
                 />
               </div>
@@ -184,14 +184,14 @@ export default function PayoutsTab({ payouts, totalPayouts, onRefresh }: Props) 
                 <input
                   value={form.paid_to}
                   onChange={(e) => setForm({ ...form, paid_to: e.target.value })}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                   placeholder="Person or vendor name"
                 />
               </div>
               <button
                 onClick={save}
                 disabled={saving}
-                className="w-full bg-amber-500 hover:bg-amber-400 disabled:bg-gray-700 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2 transition-colors"
+                className="w-full bg-brand-500 hover:bg-brand-400 disabled:bg-plum-700 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2 transition-colors"
               >
                 <Save size={16} /> {saving ? 'Saving...' : 'Record Expense'}
               </button>

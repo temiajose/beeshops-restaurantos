@@ -373,11 +373,11 @@ export default function DailySummaryTab({
           value={date}
           max={todayWAT()}
           onChange={(e) => handleDateChange(e.target.value)}
-          className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+          className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
         />
         <button
           onClick={() => handleDateChange(todayWAT())}
-          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === todayWAT() ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === todayWAT() ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
         >
           Today
         </button>
@@ -387,13 +387,13 @@ export default function DailySummaryTab({
             d.setDate(d.getDate() - 1)
             handleDateChange(d.toISOString().slice(0, 10))
           }}
-          className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white transition-colors"
+          className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white transition-colors"
         >
           Prev Day
         </button>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 mb-4 flex items-center justify-between">
+      <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4 mb-4 flex items-center justify-between">
         <div>
           <p className="text-gray-400 text-xs capitalize">
             Total {label}{' '}
@@ -419,7 +419,7 @@ export default function DailySummaryTab({
           )}
           <button
             onClick={() => fetchSummary()}
-            className="text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-gray-800"
+            className="text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-plum-800"
             title="Refresh"
           >
             <RefreshCw size={14} />
@@ -427,7 +427,7 @@ export default function DailySummaryTab({
           <button
             onClick={handlePrint}
             disabled={summary.length === 0 && pendingSummary.length === 0}
-            className="flex items-center gap-1.5 bg-gray-800 hover:bg-gray-700 disabled:opacity-40 text-white text-xs font-medium px-3 py-1.5 rounded-xl transition-colors"
+            className="flex items-center gap-1.5 bg-plum-800 hover:bg-plum-700 disabled:opacity-40 text-white text-xs font-medium px-3 py-1.5 rounded-xl transition-colors"
             title="Print summary"
           >
             <Printer size={13} /> Print
@@ -453,12 +453,12 @@ export default function DailySummaryTab({
           {summary.map((item, i) => (
             <div
               key={item.name}
-              className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden"
+              className="bg-plum-900 border border-plum-800 rounded-xl overflow-hidden"
             >
               {/* Item header */}
               <div className="flex items-center gap-3 p-3">
                 <div
-                  className={`w-8 h-8 rounded-lg bg-gray-800 flex items-center justify-center font-bold text-sm ${color}`}
+                  className={`w-8 h-8 rounded-lg bg-plum-800 flex items-center justify-center font-bold text-sm ${color}`}
                 >
                   {i + 1}
                 </div>
@@ -474,7 +474,7 @@ export default function DailySummaryTab({
                 </div>
               </div>
               {/* Waitron breakdown */}
-              <div className="border-t border-gray-800 px-3 py-2 space-y-1.5">
+              <div className="border-t border-plum-800 px-3 py-2 space-y-1.5">
                 {item.waitrons.map((w) => (
                   <div key={w.name} className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -482,7 +482,7 @@ export default function DailySummaryTab({
                       <p className="text-gray-300 text-xs">{w.name}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="h-1.5 rounded-full bg-gray-700 w-16">
+                      <div className="h-1.5 rounded-full bg-plum-700 w-16">
                         <div
                           className={`h-full rounded-full ${color.replace('text-', 'bg-')}`}
                           style={{ width: `${(w.quantity / item.quantity) * 100}%` }}
@@ -500,7 +500,7 @@ export default function DailySummaryTab({
           {destination === 'mixologist' && includePending && pendingSummary.length > 0 && (
             <>
               <div className="flex items-center justify-between px-1 pt-2">
-                <p className="text-amber-400 text-xs font-bold uppercase tracking-wider">
+                <p className="text-brand-400 text-xs font-bold uppercase tracking-wider">
                   Pending (Not Yet Accepted)
                 </p>
                 <p className="text-gray-500 text-xs">total {pendingTotal}</p>
@@ -508,10 +508,10 @@ export default function DailySummaryTab({
               {pendingSummary.map((item, i) => (
                 <div
                   key={'p_' + item.name}
-                  className="bg-gray-900 border border-amber-500/20 rounded-xl overflow-hidden"
+                  className="bg-plum-900 border border-brand-500/20 rounded-xl overflow-hidden"
                 >
                   <div className="flex items-center gap-3 p-3">
-                    <div className="w-8 h-8 rounded-lg bg-gray-800 flex items-center justify-center font-bold text-sm text-amber-400">
+                    <div className="w-8 h-8 rounded-lg bg-plum-800 flex items-center justify-center font-bold text-sm text-brand-400">
                       {i + 1}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -521,11 +521,11 @@ export default function DailySummaryTab({
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-bold text-lg text-amber-400">{item.quantity}</p>
+                      <p className="font-bold text-lg text-brand-400">{item.quantity}</p>
                       <p className="text-gray-500 text-xs">total</p>
                     </div>
                   </div>
-                  <div className="border-t border-gray-800 px-3 py-2 space-y-1.5">
+                  <div className="border-t border-plum-800 px-3 py-2 space-y-1.5">
                     {item.waitrons.map((w) => (
                       <div key={w.name} className="flex items-center justify-between">
                         <div className="flex items-center gap-2">

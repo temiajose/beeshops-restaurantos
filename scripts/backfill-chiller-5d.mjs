@@ -26,8 +26,8 @@
 import { createClient } from '@supabase/supabase-js'
 
 const SUPABASE_URL = 'https://qdibeyhdrcrddckouqmc.supabase.co'
-const SUPABASE_SERVICE_KEY =
-  'REDACTED-SUPABASE-SERVICE-KEY'
+const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY
+if (!SUPABASE_SERVICE_KEY) throw new Error('Set SUPABASE_SERVICE_ROLE_KEY (see .env.local)')
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY)
 

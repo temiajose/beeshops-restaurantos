@@ -376,9 +376,9 @@ export default function Executive() {
   }
 
   return (
-    <div className="min-h-full bg-gray-950">
+    <div className="min-h-full bg-plum-950">
       {/* Header */}
-      <div className="sticky top-0 z-20 bg-gray-950/95 backdrop-blur border-b border-gray-800 px-4 md:px-6 py-3 flex items-center justify-between">
+      <div className="sticky top-0 z-20 bg-plum-950/95 backdrop-blur border-b border-plum-800 px-4 md:px-6 py-3 flex items-center justify-between">
         <div>
           <h1 className="text-white font-bold text-sm md:text-base">Executive Dashboard</h1>
           <p className="text-gray-400 text-xs">
@@ -389,7 +389,7 @@ export default function Executive() {
           <HelpTooltip storageKey="executive" tips={HELP_TIPS} />
           <button
             onClick={() => setCvTab((v) => !v)}
-            className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-xl border transition-colors ${cvTab ? 'bg-purple-500/20 border-purple-500/40 text-purple-400' : 'bg-gray-800 border-gray-700 text-gray-400 hover:text-white'}`}
+            className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-xl border transition-colors ${cvTab ? 'bg-purple-500/20 border-purple-500/40 text-purple-400' : 'bg-plum-800 border-plum-700 text-gray-400 hover:text-white'}`}
           >
             <Camera size={13} /> CCTV
           </button>

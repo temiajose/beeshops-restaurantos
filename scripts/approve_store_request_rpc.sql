@@ -18,7 +18,18 @@ as $$
 declare
   rec store_requests;
   inv inventory;
+  caller_role text;
 begin
+  -- Authorization: only privileged roles may approve.
+  -- auth.uid() is null for the service role / SQL editor, which stays allowed.
+  if auth.uid() is not null then
+    select role into caller_role from profiles where id = auth.uid() limit 1;
+    if caller_role is null
+       or caller_role not in ('owner', 'general_manager', 'manager', 'admin') then
+      return json_build_object('status', 'forbidden');
+    end if;
+  end if;
+
   -- Lock & read the request row
   select * into rec
     from store_requests
@@ -52,8 +63,9 @@ begin
 end;
 $$;
 
--- Revoke from public, grant to authenticated users only
+-- Revoke from public and anon, grant to authenticated users only
 revoke all on function approve_store_request(uuid, text) from public;
-grant execute on function approve_store_request(uuid, text) to anon, authenticated;
+revoke all on function approve_store_request(uuid, text) from anon;
+grant execute on function approve_store_request(uuid, text) to authenticated;
 
 select 'approve_store_request rpc created' as status, now() at time zone 'Africa/Lagos' as wat;

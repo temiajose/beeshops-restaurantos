@@ -139,13 +139,13 @@ export default function OrdersByWaitronTab({
         <h3 className="text-white font-bold text-lg">{title}</h3>
         <button
           onClick={load}
-          className="p-2 text-gray-400 hover:text-white bg-gray-900 rounded-xl border border-gray-800"
+          className="p-2 text-gray-400 hover:text-white bg-plum-900 rounded-xl border border-plum-800"
         >
           <RefreshCw size={15} />
         </button>
         <button
           onClick={exportCsv}
-          className="p-2 text-gray-400 hover:text-white bg-gray-900 rounded-xl border border-gray-800"
+          className="p-2 text-gray-400 hover:text-white bg-plum-900 rounded-xl border border-plum-800"
         >
           <Download size={15} />
         </button>
@@ -155,7 +155,7 @@ export default function OrdersByWaitronTab({
             value={startDate}
             max={endDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="bg-gray-900 border border-gray-800 text-white text-xs rounded-lg px-2 py-1"
+            className="bg-plum-900 border border-plum-800 text-white text-xs rounded-lg px-2 py-1"
           />
           <span className="text-gray-500 text-xs">to</span>
           <input
@@ -163,7 +163,7 @@ export default function OrdersByWaitronTab({
             value={endDate}
             min={startDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="bg-gray-900 border border-gray-800 text-white text-xs rounded-lg px-2 py-1"
+            className="bg-plum-900 border border-plum-800 text-white text-xs rounded-lg px-2 py-1"
           />
           <button
             onClick={() => {
@@ -173,7 +173,7 @@ export default function OrdersByWaitronTab({
               setStartDate(prev)
               setEndDate(prev)
             }}
-            className="px-2 py-1 text-xs bg-gray-900 border border-gray-800 text-gray-300 rounded-lg hover:text-white"
+            className="px-2 py-1 text-xs bg-plum-900 border border-plum-800 text-gray-300 rounded-lg hover:text-white"
           >
             Prev Day
           </button>
@@ -183,14 +183,14 @@ export default function OrdersByWaitronTab({
               setStartDate(today)
               setEndDate(today)
             }}
-            className="px-2 py-1 text-xs bg-amber-500 text-black rounded-lg"
+            className="px-2 py-1 text-xs bg-brand-500 text-black rounded-lg"
           >
             Today
           </button>
         </div>
       </div>
       {loading ? (
-        <div className="text-amber-500">Loading…</div>
+        <div className="text-brand-500">Loading…</div>
       ) : errorMsg ? (
         <div className="text-red-400 text-sm bg-red-500/10 border border-red-500/30 px-3 py-2 rounded-lg">
           {errorMsg}
@@ -198,9 +198,9 @@ export default function OrdersByWaitronTab({
       ) : rows.length === 0 ? (
         <div className="text-gray-500">No orders in this session.</div>
       ) : (
-        <div className="overflow-x-auto bg-gray-900 border border-gray-800 rounded-xl">
+        <div className="overflow-x-auto bg-plum-900 border border-plum-800 rounded-xl">
           <table className="min-w-full text-sm text-white">
-            <thead className="bg-gray-800 text-gray-300">
+            <thead className="bg-plum-800 text-gray-300">
               <tr>
                 <th className="px-3 py-2 text-left">Waitron</th>
                 <th className="px-3 py-2 text-right">Items</th>
@@ -211,7 +211,7 @@ export default function OrdersByWaitronTab({
               {rows.map((r) => (
                 <React.Fragment key={r.waitron}>
                   <tr
-                    className="border-t border-gray-800 hover:bg-gray-800/60 cursor-pointer"
+                    className="border-t border-plum-800 hover:bg-plum-800/60 cursor-pointer"
                     onClick={() => {
                       setExpanded(expanded === r.waitron ? null : r.waitron)
                       setModalWaitron(r.waitron)
@@ -229,8 +229,8 @@ export default function OrdersByWaitronTab({
       )}
       {modalWaitron && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60">
-          <div className="bg-gray-950 border border-gray-800 rounded-2xl w-full max-w-3xl max-h-[80vh] overflow-hidden flex flex-col">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-800">
+          <div className="bg-plum-950 border border-plum-800 rounded-2xl w-full max-w-3xl max-h-[80vh] overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-plum-800">
               <div>
                 <p className="text-white font-bold">{modalWaitron}</p>
                 <p className="text-xs text-gray-500">
@@ -270,13 +270,13 @@ export default function OrdersByWaitronTab({
                       w.print()
                     }
                   }}
-                  className="px-3 py-1.5 text-xs bg-amber-500 text-black font-semibold rounded-lg"
+                  className="px-3 py-1.5 text-xs bg-brand-500 text-black font-semibold rounded-lg"
                 >
                   Print
                 </button>
                 <button
                   onClick={() => setModalWaitron(null)}
-                  className="px-3 py-1.5 text-xs bg-gray-800 text-gray-200 rounded-lg"
+                  className="px-3 py-1.5 text-xs bg-plum-800 text-gray-200 rounded-lg"
                 >
                   Close
                 </button>
@@ -287,7 +287,7 @@ export default function OrdersByWaitronTab({
                 <div className="p-4 text-gray-500 text-sm">No items</div>
               ) : (
                 <table className="w-full text-sm text-white">
-                  <thead className="bg-gray-900 text-gray-300 sticky top-0">
+                  <thead className="bg-plum-900 text-gray-300 sticky top-0">
                     <tr>
                       <th className="px-3 py-2 text-left">Time</th>
                       <th className="px-3 py-2 text-left">Item</th>
@@ -311,7 +311,7 @@ export default function OrdersByWaitronTab({
                       return Object.entries(aggregated)
                         .sort((a, b) => (a[0] > b[0] ? 1 : -1))
                         .map(([name, v], idx) => (
-                          <tr key={idx} className="border-t border-gray-800">
+                          <tr key={idx} className="border-t border-plum-800">
                             <td className="px-3 py-2 text-gray-300">
                               {new Date(v.at).toLocaleTimeString('en-NG', {
                                 timeZone: 'Africa/Lagos',

@@ -93,9 +93,9 @@ export default function ChangePassword({ onBack }: Props) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 pb-24">
-      <div className="sticky top-0 z-10 bg-gray-900 border-b border-gray-800 px-4 py-3 flex items-center gap-3">
-        <button onClick={onBack} className="p-2 rounded-xl hover:bg-gray-800 transition-colors">
+    <div className="min-h-screen bg-plum-950 pb-24">
+      <div className="sticky top-0 z-10 bg-plum-900 border-b border-plum-800 px-4 py-3 flex items-center gap-3">
+        <button onClick={onBack} className="p-2 rounded-xl hover:bg-plum-800 transition-colors">
           <ArrowLeft size={20} className="text-gray-400" />
         </button>
         <div>
@@ -112,7 +112,7 @@ export default function ChangePassword({ onBack }: Props) {
             <p className="text-gray-400 text-sm mt-1">Your new password is active immediately.</p>
             <button
               onClick={onBack}
-              className="mt-5 w-full bg-gray-800 text-white rounded-2xl py-3 text-sm font-medium"
+              className="mt-5 w-full bg-plum-800 text-white rounded-2xl py-3 text-sm font-medium"
             >
               Back to Back Office
             </button>
@@ -127,7 +127,7 @@ export default function ChangePassword({ onBack }: Props) {
             )}
 
             {/* Current password */}
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+            <div className="bg-plum-900 border border-plum-800 rounded-2xl p-5">
               <label className="text-gray-400 text-xs font-medium block mb-2">
                 Current Password
               </label>
@@ -137,7 +137,7 @@ export default function ChangePassword({ onBack }: Props) {
                   value={current}
                   onChange={(e) => setCurrent(e.target.value)}
                   placeholder="Enter current password"
-                  className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white text-sm pr-10 focus:outline-none focus:border-amber-500"
+                  className="w-full bg-plum-800 border border-plum-700 rounded-xl px-4 py-3 text-white text-sm pr-10 focus:outline-none focus:border-brand-500"
                 />
                 <button
                   onClick={() => setShowCurrent((v) => !v)}
@@ -149,7 +149,7 @@ export default function ChangePassword({ onBack }: Props) {
             </div>
 
             {/* New password */}
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5 space-y-4">
+            <div className="bg-plum-900 border border-plum-800 rounded-2xl p-5 space-y-4">
               <div>
                 <label className="text-gray-400 text-xs font-medium block mb-2">New Password</label>
                 <div className="relative">
@@ -158,7 +158,7 @@ export default function ChangePassword({ onBack }: Props) {
                     value={newPw}
                     onChange={(e) => setNewPw(e.target.value)}
                     placeholder="Enter new password"
-                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white text-sm pr-10 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-plum-800 border border-plum-700 rounded-xl px-4 py-3 text-white text-sm pr-10 focus:outline-none focus:border-brand-500"
                   />
                   <button
                     onClick={() => setShowNew((v) => !v)}
@@ -173,7 +173,7 @@ export default function ChangePassword({ onBack }: Props) {
                       {[1, 2, 3, 4, 5].map((i) => (
                         <div
                           key={i}
-                          className={`h-1 flex-1 rounded-full transition-colors ${i <= s ? STRENGTH_COLOR[s] : 'bg-gray-700'}`}
+                          className={`h-1 flex-1 rounded-full transition-colors ${i <= s ? STRENGTH_COLOR[s] : 'bg-plum-700'}`}
                         />
                       ))}
                     </div>
@@ -198,12 +198,12 @@ export default function ChangePassword({ onBack }: Props) {
                     value={confirm}
                     onChange={(e) => setConfirm(e.target.value)}
                     placeholder="Re-enter new password"
-                    className={`w-full bg-gray-800 border rounded-xl px-4 py-3 text-white text-sm pr-10 focus:outline-none focus:border-amber-500 ${
+                    className={`w-full bg-plum-800 border rounded-xl px-4 py-3 text-white text-sm pr-10 focus:outline-none focus:border-brand-500 ${
                       confirm.length > 0
                         ? confirm === newPw
                           ? 'border-green-500/50'
                           : 'border-red-500/50'
-                        : 'border-gray-700'
+                        : 'border-plum-700'
                     }`}
                   />
                   <button
@@ -220,7 +220,7 @@ export default function ChangePassword({ onBack }: Props) {
             </div>
 
             {/* Requirements */}
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl px-5 py-4">
+            <div className="bg-plum-900 border border-plum-800 rounded-2xl px-5 py-4">
               <p className="text-gray-500 text-xs font-medium mb-2">Requirements</p>
               {(
                 [
@@ -231,7 +231,7 @@ export default function ChangePassword({ onBack }: Props) {
               ).map(([label, met]) => (
                 <div key={label} className="flex items-center gap-2 py-1">
                   <div
-                    className={`w-4 h-4 rounded-full flex items-center justify-center ${met ? 'bg-green-500/20' : 'bg-gray-800'}`}
+                    className={`w-4 h-4 rounded-full flex items-center justify-center ${met ? 'bg-green-500/20' : 'bg-plum-800'}`}
                   >
                     {met ? (
                       <CheckCircle size={10} className="text-green-400" />
@@ -247,7 +247,7 @@ export default function ChangePassword({ onBack }: Props) {
             <button
               onClick={handleSubmit}
               disabled={loading || !current || !newPw || !confirm || newPw !== confirm}
-              className="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold rounded-2xl py-4 text-sm transition-colors flex items-center justify-center gap-2"
+              className="w-full bg-brand-500 hover:bg-brand-400 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold rounded-2xl py-4 text-sm transition-colors flex items-center justify-center gap-2"
             >
               <Lock size={16} />
               {loading ? 'Updating Password…' : 'Update Password'}

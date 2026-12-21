@@ -20,7 +20,7 @@ export default function RoomHistory() {
       })
   }, [])
 
-  if (loading) return <div className="text-amber-500 text-center py-12">Loading...</div>
+  if (loading) return <div className="text-brand-500 text-center py-12">Loading...</div>
 
   const total = history.reduce((s, h) => s + (h.total_amount || 0), 0)
 
@@ -36,7 +36,7 @@ export default function RoomHistory() {
         history.map((stay) => (
           <div
             key={stay.id}
-            className="bg-gray-900 border border-gray-800 rounded-xl p-4 flex items-center justify-between"
+            className="bg-plum-900 border border-plum-800 rounded-xl p-4 flex items-center justify-between"
           >
             <div>
               <p className="text-white font-semibold">{stay.guest_name}</p>
@@ -50,7 +50,7 @@ export default function RoomHistory() {
               </p>
             </div>
             <div className="text-right">
-              <p className="text-amber-400 font-bold">₦{stay.total_amount?.toLocaleString()}</p>
+              <p className="text-brand-400 font-bold">₦{stay.total_amount?.toLocaleString()}</p>
               <span
                 className={`text-xs px-2 py-0.5 rounded-lg ${stay.status === 'overstay' ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'}`}
               >

@@ -26,7 +26,7 @@ const watToday = (): string => {
 }
 
 const statusStyle = (s: string) => {
-  if (s === 'bar_accepted') return { text: 'Bar Accepted', color: 'bg-amber-500/20 text-amber-400' }
+  if (s === 'bar_accepted') return { text: 'Bar Accepted', color: 'bg-brand-500/20 text-brand-400' }
   if (s === 'kitchen_accepted')
     return { text: 'Kitchen Accepted', color: 'bg-blue-500/20 text-blue-300' }
   if (s === 'griller_accepted')
@@ -36,18 +36,18 @@ const statusStyle = (s: string) => {
   if (s === 'manager_rejected')
     return { text: 'Manager Rejected', color: 'bg-red-500/20 text-red-400' }
   if (s === 'expired') return { text: 'Expired', color: 'bg-gray-500/20 text-gray-400' }
-  if (s === 'pending') return { text: 'Pending', color: 'bg-amber-500/20 text-amber-400' }
+  if (s === 'pending') return { text: 'Pending', color: 'bg-brand-500/20 text-brand-400' }
   return { text: s, color: 'bg-gray-500/20 text-gray-400' }
 }
 
 const cardBorder = (s: string) =>
   s === 'bar_accepted'
-    ? 'border-amber-500/40'
+    ? 'border-brand-500/40'
     : s === 'accepted'
       ? 'border-green-500/20'
       : s === 'rejected' || s === 'manager_rejected'
         ? 'border-red-500/20'
-        : 'border-gray-800'
+        : 'border-plum-800'
 
 export default function SupervisorReturnsTab() {
   const [date, setDate] = useState(watToday())
@@ -93,11 +93,11 @@ export default function SupervisorReturnsTab() {
           value={date}
           max={watToday()}
           onChange={(e) => setDate(e.target.value)}
-          className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+          className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
         />
         <button
           onClick={() => setDate(watToday())}
-          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === watToday() ? 'bg-amber-500 text-black' : 'bg-gray-900 text-gray-400 border border-gray-800 hover:text-white'}`}
+          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === watToday() ? 'bg-brand-500 text-black' : 'bg-plum-900 text-gray-400 border border-plum-800 hover:text-white'}`}
         >
           Today
         </button>
@@ -107,7 +107,7 @@ export default function SupervisorReturnsTab() {
             d.setDate(d.getDate() - 1)
             setDate(d.toLocaleDateString('en-CA'))
           }}
-          className="px-3 py-2 rounded-xl text-xs bg-gray-900 text-gray-400 hover:text-white transition-colors"
+          className="px-3 py-2 rounded-xl text-xs bg-plum-900 text-gray-400 hover:text-white transition-colors"
         >
           Prev Day
         </button>
@@ -119,13 +119,13 @@ export default function SupervisorReturnsTab() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
         {[
           { label: 'Total', value: String(returns.length), color: 'text-white' },
-          { label: 'Bar Accepted', value: String(barAccepted.length), color: 'text-amber-400' },
+          { label: 'Bar Accepted', value: String(barAccepted.length), color: 'text-brand-400' },
           { label: 'Approved', value: String(accepted.length), color: 'text-green-400' },
           { label: 'Rejected', value: String(rejected.length), color: 'text-red-400' },
         ].map(({ label, value, color }) => (
           <div
             key={label}
-            className="bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-center"
+            className="bg-plum-900 border border-plum-800 rounded-xl p-2.5 text-center"
           >
             <p className={`text-lg font-bold ${color}`}>{value}</p>
             <p className="text-gray-500 text-[9px] uppercase tracking-wider">{label}</p>
@@ -133,16 +133,16 @@ export default function SupervisorReturnsTab() {
         ))}
       </div>
 
-      <div className="bg-gray-900 border border-amber-500/20 rounded-xl px-4 py-2.5 mb-4 flex items-center justify-between">
+      <div className="bg-plum-900 border border-brand-500/20 rounded-xl px-4 py-2.5 mb-4 flex items-center justify-between">
         <span className="text-gray-400 text-xs font-semibold">Accepted value</span>
-        <span className="text-amber-400 font-bold">N{acceptedTotal.toLocaleString()}</span>
+        <span className="text-brand-400 font-bold">N{acceptedTotal.toLocaleString()}</span>
       </div>
 
       {loading ? (
-        <div className="text-center py-10 text-amber-500">Loading...</div>
+        <div className="text-center py-10 text-brand-500">Loading...</div>
       ) : returns.length === 0 ? (
         <div className="text-center py-12">
-          <RotateCcw size={32} className="text-gray-700 mx-auto mb-3" />
+          <RotateCcw size={32} className="text-plum-700 mx-auto mb-3" />
           <p className="text-gray-500 text-sm">
             No returned items for {date === watToday() ? 'today' : date}
           </p>
@@ -154,7 +154,7 @@ export default function SupervisorReturnsTab() {
             return (
               <div
                 key={r.id}
-                className={`bg-gray-900 border rounded-xl p-3 ${cardBorder(r.status)}`}
+                className={`bg-plum-900 border rounded-xl p-3 ${cardBorder(r.status)}`}
               >
                 <div className="flex items-start justify-between gap-3 mb-1.5">
                   <div>

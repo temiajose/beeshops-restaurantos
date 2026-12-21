@@ -152,12 +152,12 @@ export default function POSReconciliationTab({ timesheet, orders, dateLabel }: P
   return (
     <div className="space-y-4">
       {/* Header summary */}
-      <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+      <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
         <p className="text-gray-400 text-xs uppercase tracking-wide mb-3">Period: {dateLabel}</p>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
           <div>
             <p className="text-gray-500 text-xs">Total Revenue</p>
-            <p className="text-amber-400 font-bold text-lg">{fmt(grandTotal)}</p>
+            <p className="text-brand-400 font-bold text-lg">{fmt(grandTotal)}</p>
           </div>
           <div>
             <p className="text-gray-500 text-xs">POS Terminals</p>
@@ -174,12 +174,12 @@ export default function POSReconciliationTab({ timesheet, orders, dateLabel }: P
       {machines.map((m) => (
         <div
           key={m.machine}
-          className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden"
+          className="bg-plum-900 border border-plum-800 rounded-2xl overflow-hidden"
         >
           {/* Machine header */}
           <button
             onClick={() => toggle(m.machine)}
-            className="w-full flex items-center justify-between p-4 hover:bg-gray-800/50 transition-colors"
+            className="w-full flex items-center justify-between p-4 hover:bg-plum-800/50 transition-colors"
           >
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
@@ -195,7 +195,7 @@ export default function POSReconciliationTab({ timesheet, orders, dateLabel }: P
             </div>
             <div className="flex items-center gap-3">
               <div className="text-right">
-                <p className="text-amber-400 font-bold">{fmt(m.totalSales)}</p>
+                <p className="text-brand-400 font-bold">{fmt(m.totalSales)}</p>
                 <p className="text-gray-500 text-xs">total sales</p>
               </div>
               {expanded[m.machine] ? (
@@ -207,16 +207,16 @@ export default function POSReconciliationTab({ timesheet, orders, dateLabel }: P
           </button>
 
           {expanded[m.machine] && (
-            <div className="border-t border-gray-800">
+            <div className="border-t border-plum-800">
               {/* Payment breakdown */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-0 border-b border-gray-800">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-0 border-b border-plum-800">
                 {[
                   { label: 'Cash', value: m.cashSales, color: 'text-green-400' },
                   { label: 'Card/POS', value: m.cardSales, color: 'text-blue-400' },
                   { label: 'Transfer', value: m.transferSales, color: 'text-purple-400' },
                   { label: 'Credit', value: m.creditSales, color: 'text-orange-400' },
                 ].map(({ label, value, color }) => (
-                  <div key={label} className="p-3 border-r border-gray-800 last:border-0">
+                  <div key={label} className="p-3 border-r border-plum-800 last:border-0">
                     <p className="text-gray-500 text-xs">{label}</p>
                     <p className={`font-semibold text-sm ${color}`}>{fmt(value)}</p>
                   </div>
@@ -224,7 +224,7 @@ export default function POSReconciliationTab({ timesheet, orders, dateLabel }: P
               </div>
 
               {/* Per-waitron rows */}
-              <div className="divide-y divide-gray-800">
+              <div className="divide-y divide-plum-800">
                 {m.waitrons.map((w) => (
                   <div key={w.staffId} className="p-4">
                     <div className="flex items-start justify-between mb-2">
@@ -235,7 +235,7 @@ export default function POSReconciliationTab({ timesheet, orders, dateLabel }: P
                           {w.clockOut ? (
                             fmtTime(w.clockOut)
                           ) : (
-                            <span className="text-amber-400">Still on shift</span>
+                            <span className="text-brand-400">Still on shift</span>
                           )}{' '}
                           · {fmtDur(w.durationMinutes)}
                         </p>
@@ -282,17 +282,17 @@ export default function POSReconciliationTab({ timesheet, orders, dateLabel }: P
 
       {/* Unassigned (no POS machine) */}
       {unassigned.length > 0 && (
-        <div className="bg-gray-900 border border-amber-500/20 rounded-2xl overflow-hidden">
+        <div className="bg-plum-900 border border-brand-500/20 rounded-2xl overflow-hidden">
           <button
             onClick={() => toggle('__unassigned')}
-            className="w-full flex items-center justify-between p-4 hover:bg-gray-800/50 transition-colors"
+            className="w-full flex items-center justify-between p-4 hover:bg-plum-800/50 transition-colors"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
-                <AlertTriangle size={16} className="text-amber-400" />
+              <div className="w-9 h-9 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center">
+                <AlertTriangle size={16} className="text-brand-400" />
               </div>
               <div className="text-left">
-                <p className="text-amber-400 font-bold">No POS Machine Assigned</p>
+                <p className="text-brand-400 font-bold">No POS Machine Assigned</p>
                 <p className="text-gray-500 text-xs">
                   {unassigned.length} staff · sales cannot be traced to a terminal
                 </p>
@@ -306,7 +306,7 @@ export default function POSReconciliationTab({ timesheet, orders, dateLabel }: P
           </button>
 
           {expanded['__unassigned'] && (
-            <div className="border-t border-gray-800 divide-y divide-gray-800">
+            <div className="border-t border-plum-800 divide-y divide-plum-800">
               {unassigned.map((w) => (
                 <div key={w.staffId} className="p-4 flex items-center justify-between">
                   <div>
@@ -316,7 +316,7 @@ export default function POSReconciliationTab({ timesheet, orders, dateLabel }: P
                       {w.clockOut ? (
                         fmtTime(w.clockOut)
                       ) : (
-                        <span className="text-amber-400">Still on shift</span>
+                        <span className="text-brand-400">Still on shift</span>
                       )}
                     </p>
                   </div>

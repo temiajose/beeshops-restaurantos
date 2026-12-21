@@ -238,12 +238,12 @@ export default function TillManagement({ onClose }: Props) {
   if (loading)
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="text-amber-500">Loading...</div>
+        <div className="text-brand-500">Loading...</div>
       </div>
     )
 
   return (
-    <div className="bg-gray-900 rounded-2xl border border-gray-800 p-5">
+    <div className="bg-plum-900 rounded-2xl border border-plum-800 p-5">
       <div className="flex items-center justify-between mb-5">
         <div>
           <h3 className="text-white font-bold text-lg">Till Management</h3>
@@ -256,7 +256,7 @@ export default function TillManagement({ onClose }: Props) {
         )}
       </div>
 
-      <div className="flex gap-1 mb-5 bg-gray-800 rounded-xl p-1">
+      <div className="flex gap-1 mb-5 bg-plum-800 rounded-xl p-1">
         {(
           [
             ['overview', 'Overview'],
@@ -267,7 +267,7 @@ export default function TillManagement({ onClose }: Props) {
           <button
             key={id}
             onClick={() => setActiveTab(id)}
-            className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors ${activeTab === id ? 'bg-amber-500 text-black' : 'text-gray-400 hover:text-white'}`}
+            className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors ${activeTab === id ? 'bg-brand-500 text-black' : 'text-gray-400 hover:text-white'}`}
           >
             {label}
           </button>
@@ -296,8 +296,8 @@ export default function TillManagement({ onClose }: Props) {
                 label: 'Cash Revenue',
                 value: `₦${todayStats.cashRevenue.toLocaleString()}`,
                 icon: DollarSign,
-                color: 'text-amber-400',
-                bg: 'bg-amber-400/10',
+                color: 'text-brand-400',
+                bg: 'bg-brand-400/10',
               },
               {
                 label: 'Open Orders',
@@ -307,7 +307,7 @@ export default function TillManagement({ onClose }: Props) {
                 bg: 'bg-blue-400/10',
               },
             ].map((stat, i) => (
-              <div key={i} className="bg-gray-800 rounded-xl p-4">
+              <div key={i} className="bg-plum-800 rounded-xl p-4">
                 <div className={`inline-flex p-2 rounded-lg ${stat.bg} mb-2`}>
                   <stat.icon size={16} className={stat.color} />
                 </div>
@@ -316,8 +316,8 @@ export default function TillManagement({ onClose }: Props) {
               </div>
             ))}
           </div>
-          <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4">
-            <p className="text-amber-400 text-sm font-medium">Net Cash Position</p>
+          <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl p-4">
+            <p className="text-brand-400 text-sm font-medium">Net Cash Position</p>
             <p className="text-white text-2xl font-bold mt-1">
               ₦{(todayStats.cashRevenue - todayStats.totalPayouts).toLocaleString()}
             </p>
@@ -328,14 +328,14 @@ export default function TillManagement({ onClose }: Props) {
               Active Shifts ({activeSessions.length})
             </p>
             {activeSessions.length === 0 ? (
-              <div className="bg-gray-800 rounded-xl p-4 text-center text-gray-500 text-sm">
+              <div className="bg-plum-800 rounded-xl p-4 text-center text-gray-500 text-sm">
                 No active shifts right now
               </div>
             ) : (
               activeSessions.map((session) => (
                 <div
                   key={session.id}
-                  className="flex items-center justify-between bg-gray-800 rounded-xl p-3 mb-2"
+                  className="flex items-center justify-between bg-plum-800 rounded-xl p-3 mb-2"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
@@ -374,7 +374,7 @@ export default function TillManagement({ onClose }: Props) {
             {!showOpenTill ? (
               <button
                 onClick={() => setShowOpenTill(true)}
-                className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-black text-sm font-bold px-4 py-2 rounded-xl transition-colors"
+                className="flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-black text-sm font-bold px-4 py-2 rounded-xl transition-colors"
               >
                 <DollarSign size={14} /> Open Till
               </button>
@@ -386,11 +386,11 @@ export default function TillManagement({ onClose }: Props) {
                   placeholder="Opening float (₦)"
                   value={openingFloat}
                   onChange={(e) => setOpeningFloat(e.target.value)}
-                  className="flex-1 bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                  className="flex-1 bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
                 />
                 <button
                   onClick={openSession}
-                  className="bg-amber-500 hover:bg-amber-400 text-black font-bold px-4 py-2 rounded-xl text-sm"
+                  className="bg-brand-500 hover:bg-brand-400 text-black font-bold px-4 py-2 rounded-xl text-sm"
                 >
                   Confirm
                 </button>
@@ -407,7 +407,7 @@ export default function TillManagement({ onClose }: Props) {
             <div className="text-center py-6 text-gray-500 text-sm">No shifts recorded today</div>
           ) : (
             sessions.map((session) => (
-              <div key={session.id} className="bg-gray-800 rounded-xl p-4">
+              <div key={session.id} className="bg-plum-800 rounded-xl p-4">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-white font-medium">{session.profiles?.full_name}</p>
@@ -418,7 +418,7 @@ export default function TillManagement({ onClose }: Props) {
                       <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" /> Active
                     </span>
                   ) : (
-                    <span className="flex items-center gap-1 text-gray-400 text-xs bg-gray-700 px-2 py-1 rounded-lg">
+                    <span className="flex items-center gap-1 text-gray-400 text-xs bg-plum-700 px-2 py-1 rounded-lg">
                       <CheckCircle size={10} /> Closed
                     </span>
                   )}
@@ -464,18 +464,18 @@ export default function TillManagement({ onClose }: Props) {
           })).filter((c) => c.total > 0)
           return (
             <div className="space-y-4">
-              <div className="bg-gray-800 rounded-xl p-4">
+              <div className="bg-plum-800 rounded-xl p-4">
                 <div className="flex justify-between items-center mb-2">
                   <p className="text-white text-sm font-medium">Daily Petty Cash</p>
                   <p
-                    className={`text-sm font-bold ${remaining < 10000 ? 'text-red-400' : 'text-amber-400'}`}
+                    className={`text-sm font-bold ${remaining < 10000 ? 'text-red-400' : 'text-brand-400'}`}
                   >
                     ₦{dailyTotal.toLocaleString()} / ₦{PETTY_CASH_LIMIT.toLocaleString()}
                   </p>
                 </div>
-                <div className="w-full bg-gray-700 rounded-full h-2 mb-1">
+                <div className="w-full bg-plum-700 rounded-full h-2 mb-1">
                   <div
-                    className={`h-2 rounded-full transition-all ${pct > 80 ? 'bg-red-500' : pct > 50 ? 'bg-amber-500' : 'bg-green-500'}`}
+                    className={`h-2 rounded-full transition-all ${pct > 80 ? 'bg-red-500' : pct > 50 ? 'bg-brand-500' : 'bg-green-500'}`}
                     style={{ width: pct + '%' }}
                   />
                 </div>
@@ -484,7 +484,7 @@ export default function TillManagement({ onClose }: Props) {
                 </p>
               </div>
               {byCategory.length > 0 && (
-                <div className="bg-gray-800 rounded-xl p-4">
+                <div className="bg-plum-800 rounded-xl p-4">
                   <p className="text-gray-400 text-xs uppercase tracking-wide mb-3">By Category</p>
                   <div className="space-y-2">
                     {byCategory.map((cat) => (
@@ -498,7 +498,7 @@ export default function TillManagement({ onClose }: Props) {
                   </div>
                 </div>
               )}
-              <div className="bg-gray-800 rounded-xl p-4">
+              <div className="bg-plum-800 rounded-xl p-4">
                 <p className="text-white font-medium mb-3">Record Expense</p>
                 <div className="space-y-3">
                   <div>
@@ -506,7 +506,7 @@ export default function TillManagement({ onClose }: Props) {
                     <select
                       value={payoutForm.category}
                       onChange={(e) => setPayoutForm((p) => ({ ...p, category: e.target.value }))}
-                      className="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                      className="w-full bg-plum-700 border border-gray-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
                     >
                       {PETTY_CATEGORIES.map((cat) => (
                         <option key={cat.value} value={cat.value}>
@@ -522,7 +522,7 @@ export default function TillManagement({ onClose }: Props) {
                       placeholder="0.00"
                       value={payoutForm.amount}
                       onChange={(e) => setPayoutForm((p) => ({ ...p, amount: e.target.value }))}
-                      className="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                      className="w-full bg-plum-700 border border-gray-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
                     />
                   </div>
                   <div>
@@ -532,7 +532,7 @@ export default function TillManagement({ onClose }: Props) {
                       placeholder="e.g. Bought cleaning supplies"
                       value={payoutForm.reason}
                       onChange={(e) => setPayoutForm((p) => ({ ...p, reason: e.target.value }))}
-                      className="w-full bg-gray-700 border border-gray-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                      className="w-full bg-plum-700 border border-gray-600 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
                     />
                   </div>
                   {remaining < parseFloat(payoutForm.amount || '0') && (
@@ -542,7 +542,7 @@ export default function TillManagement({ onClose }: Props) {
                   )}
                   <button
                     onClick={recordPayout}
-                    className="w-full bg-amber-500 hover:bg-amber-400 text-black font-semibold rounded-lg py-2 text-sm transition-colors"
+                    className="w-full bg-brand-500 hover:bg-brand-400 text-black font-semibold rounded-lg py-2 text-sm transition-colors"
                   >
                     Record Expense
                   </button>
@@ -556,12 +556,12 @@ export default function TillManagement({ onClose }: Props) {
                   </div>
                 ) : (
                   payouts.map((payout) => (
-                    <div key={payout.id} className="bg-gray-800 rounded-xl p-3 mb-2">
+                    <div key={payout.id} className="bg-plum-800 rounded-xl p-3 mb-2">
                       <div className="flex items-center justify-between">
                         <div>
                           <div className="flex items-center gap-2">
                             <p className="text-white text-sm font-medium">{payout.reason}</p>
-                            <span className="text-xs px-2 py-0.5 rounded-lg bg-gray-700 text-gray-400 capitalize">
+                            <span className="text-xs px-2 py-0.5 rounded-lg bg-plum-700 text-gray-400 capitalize">
                               {payout.category || 'general'}
                             </span>
                           </div>

@@ -96,7 +96,7 @@ export default function GeofenceControls({
   }
 
   const inp =
-    'w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-amber-500'
+    'w-full bg-plum-800 border border-plum-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-brand-500'
 
   return (
     <>
@@ -116,7 +116,7 @@ export default function GeofenceControls({
 
         <button
           onClick={() => setShowRadiusEdit((v) => !v)}
-          className="flex items-center gap-2 text-xs px-3 py-2 rounded-xl border bg-gray-800 border-gray-700 text-gray-400 hover:text-white transition-colors"
+          className="flex items-center gap-2 text-xs px-3 py-2 rounded-xl border bg-plum-800 border-plum-700 text-gray-400 hover:text-white transition-colors"
         >
           <MapPin size={13} /> Radius
         </button>
@@ -131,15 +131,15 @@ export default function GeofenceControls({
         )}
 
         {peakHour && (
-          <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl px-4 py-2">
-            <p className="text-amber-400 text-xs">Peak Hour</p>
+          <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl px-4 py-2">
+            <p className="text-brand-400 text-xs">Peak Hour</p>
             <p className="text-white font-bold text-sm">{peakHour}</p>
           </div>
         )}
 
         {/* Radius popover */}
         {showRadiusEdit && (
-          <div className="absolute top-12 left-0 z-50 bg-gray-900 border border-gray-700 rounded-2xl p-4 shadow-xl w-72">
+          <div className="absolute top-12 left-0 z-50 bg-plum-900 border border-plum-700 rounded-2xl p-4 shadow-xl w-72">
             <p className="text-white font-semibold text-sm mb-3">Geofence Radius Settings</p>
             <div className="space-y-3">
               <p className="text-gray-600 text-xs mb-1">Main Venue</p>
@@ -210,13 +210,13 @@ export default function GeofenceControls({
                 <button
                   onClick={saveRadius}
                   disabled={radiusSaving}
-                  className="flex-1 bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold py-2 rounded-xl transition-colors"
+                  className="flex-1 bg-brand-500 hover:bg-brand-400 text-black text-xs font-bold py-2 rounded-xl transition-colors"
                 >
                   {radiusSaving ? 'Saving...' : 'Save'}
                 </button>
                 <button
                   onClick={() => setShowRadiusEdit(false)}
-                  className="flex-1 bg-gray-800 hover:bg-gray-700 text-white text-xs py-2 rounded-xl transition-colors"
+                  className="flex-1 bg-plum-800 hover:bg-plum-700 text-white text-xs py-2 rounded-xl transition-colors"
                 >
                   Cancel
                 </button>
@@ -283,13 +283,13 @@ function BankAccountsManager({ inp }: { inp: string }) {
   }
 
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-2xl mb-4 overflow-hidden">
+    <div className="bg-plum-900 border border-plum-800 rounded-2xl mb-4 overflow-hidden">
       <button
         onClick={() => setExpanded((v) => !v)}
-        className="w-full flex items-center justify-between px-4 py-3 hover:bg-gray-800/50 transition-colors text-left"
+        className="w-full flex items-center justify-between px-4 py-3 hover:bg-plum-800/50 transition-colors text-left"
       >
         <div className="flex items-center gap-2">
-          <Smartphone size={15} className="text-amber-400" />
+          <Smartphone size={15} className="text-brand-400" />
           <span className="text-white font-semibold text-sm">Bank Transfer Accounts</span>
           <span className="text-gray-500 text-xs">
             · {banks.length} account{banks.length !== 1 ? 's' : ''}
@@ -302,14 +302,14 @@ function BankAccountsManager({ inp }: { inp: string }) {
         </span>
       </button>
       {expanded && (
-        <div className="px-4 py-3 space-y-2 border-t border-gray-800">
+        <div className="px-4 py-3 space-y-2 border-t border-plum-800">
           <div className="flex items-center justify-between mb-1">
             <p className="text-gray-500 text-xs">
               Waitrons choose which bank to display during transfer payment.
             </p>
             <button
               onClick={() => setShowAdd((v) => !v)}
-              className="flex items-center gap-1 text-amber-400 hover:text-amber-300 text-xs font-medium shrink-0 ml-2"
+              className="flex items-center gap-1 text-brand-400 hover:text-brand-300 text-xs font-medium shrink-0 ml-2"
             >
               <Plus size={13} /> Add
             </button>
@@ -320,11 +320,11 @@ function BankAccountsManager({ inp }: { inp: string }) {
           {banks.map((bank) => (
             <div
               key={bank.id}
-              className="bg-gray-800 rounded-xl p-3 flex items-start justify-between gap-2"
+              className="bg-plum-800 rounded-xl p-3 flex items-start justify-between gap-2"
             >
               <div>
                 <p className="text-white text-sm font-semibold">{bank.bank_name}</p>
-                <p className="text-amber-400 font-mono text-sm">{bank.account_number}</p>
+                <p className="text-brand-400 font-mono text-sm">{bank.account_number}</p>
                 <p className="text-gray-400 text-xs">{bank.account_name}</p>
               </div>
               <button
@@ -336,8 +336,8 @@ function BankAccountsManager({ inp }: { inp: string }) {
             </div>
           ))}
           {showAdd && (
-            <div className="bg-gray-800 rounded-xl p-3 space-y-2 border border-amber-500/30">
-              <p className="text-amber-400 text-xs font-medium">New Bank Account</p>
+            <div className="bg-plum-800 rounded-xl p-3 space-y-2 border border-brand-500/30">
+              <p className="text-brand-400 text-xs font-medium">New Bank Account</p>
               <input
                 value={newBank.bank_name}
                 onChange={(e) => setNewBank((p) => ({ ...p, bank_name: e.target.value }))}
@@ -360,13 +360,13 @@ function BankAccountsManager({ inp }: { inp: string }) {
                 <button
                   onClick={addBank}
                   disabled={saving}
-                  className="flex-1 bg-amber-500 hover:bg-amber-400 disabled:bg-gray-700 text-black text-sm font-bold py-2 rounded-xl"
+                  className="flex-1 bg-brand-500 hover:bg-brand-400 disabled:bg-plum-700 text-black text-sm font-bold py-2 rounded-xl"
                 >
                   {saving ? 'Saving...' : 'Save'}
                 </button>
                 <button
                   onClick={() => setShowAdd(false)}
-                  className="flex-1 bg-gray-700 text-white text-sm py-2 rounded-xl"
+                  className="flex-1 bg-plum-700 text-white text-sm py-2 rounded-xl"
                 >
                   Cancel
                 </button>

@@ -1,6 +1,5 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
-import { offlineInsert } from '../../lib/offlineWrite'
 import { useAuth } from '../../context/AuthContext'
 import { audit } from '../../lib/audit'
 import {
@@ -49,8 +48,13 @@ interface Props {
   onClose: () => void
 }
 
-const normalizeDestination = (dest?: string | null, name?: string): ItemDestination => {
+const normalizeDestination = (
+  dest?: string | null,
+  name?: string,
+  catName?: string
+): ItemDestination => {
   const lowerName = (name || '').toLowerCase()
+  const lowerCat = (catName || '').toLowerCase()
   if (
     lowerName.includes('cocktail') ||
     lowerName.includes('mocktail') ||
@@ -62,7 +66,16 @@ const normalizeDestination = (dest?: string | null, name?: string): ItemDestinat
     lowerName.includes('shake') ||
     lowerName.includes('smoothie') ||
     lowerName.includes('fruit punch') ||
-    lowerName.includes('punch')
+    lowerName.includes('punch') ||
+    lowerCat.includes('chapman') ||
+    lowerCat.includes('sunrise') ||
+    lowerCat.includes('colada') ||
+    lowerCat.includes('mojito') ||
+    lowerCat.includes('cocktail') ||
+    lowerCat.includes('mocktail') ||
+    lowerCat.includes('milkshake') ||
+    lowerCat.includes('smoothie') ||
+    lowerCat.includes('punch')
   )
     return 'mixologist'
 
@@ -205,82 +218,94 @@ export default function CashSaleModal({ type, menuItems, staffId, onSuccess, onC
   const total = itemsTotal + packFee
   const change = paymentMethod === 'cash' && cashTendered ? parseFloat(cashTendered) - total : 0
 
-  // Finalize order after barman approves (or immediately if no bar items)
+  // Finalize order after barman approves (or immediately if no bar items).
+  // Poll + realtime + initial check can all fire: run each order exactly once.
+  const finalizingRef = useRef<Set<string>>(new Set())
+  const finalizedRef = useRef<Set<string>>(new Set())
   const finalizeOrder = useCallback(
     async (orderId: string) => {
-      const isCredit = paymentMethod === 'credit'
-      await supabase
-        .from('orders')
-        .update({
-          status: 'paid',
-          payment_method: paymentMethod,
-          closed_at: new Date().toISOString(),
-        })
-        .eq('id', orderId)
-      // Do not auto-deliver station items on payment. Stations manage acceptance/ready.
-
-      if (isCredit) {
-        const { data: existingDebtors } = await (customerPhone
-          ? supabase
-              .from('debtors')
-              .select('id, current_balance')
-              .eq('phone', customerPhone)
-              .eq('is_active', true)
-              .limit(1)
-          : supabase
-              .from('debtors')
-              .select('id, current_balance')
-              .ilike('name', customerName)
-              .eq('is_active', true)
-              .limit(1))
-        const existing = existingDebtors?.[0] as { id: string; current_balance: number } | undefined
-        if (existing) {
-          await supabase
-            .from('debtors')
-            .update({
-              current_balance: existing.current_balance + total,
-              status: 'outstanding',
-              updated_at: new Date().toISOString(),
-            })
-            .eq('id', existing.id)
-        } else {
-          await supabase.from('debtors').insert({
-            id: crypto.randomUUID(),
-            created_at: new Date().toISOString(),
-            name: customerName,
-            phone: customerPhone || null,
-            debt_type: isTakeaway ? 'takeaway' : 'cash_sale',
-            order_id: orderId,
-            credit_limit: total,
-            current_balance: total,
-            amount_paid: 0,
-            status: 'outstanding',
-            is_active: true,
-            notes: `Auto-created from POS — ${isTakeaway ? 'Takeaway' : 'Cash Sale'}`,
-            recorded_by: profile?.id,
-            recorded_by_name: profile?.full_name,
+      if (finalizingRef.current.has(orderId) || finalizedRef.current.has(orderId)) return
+      finalizingRef.current.add(orderId)
+      try {
+        const isCredit = paymentMethod === 'credit'
+        await supabase
+          .from('orders')
+          .update({
+            status: 'paid',
+            payment_method: paymentMethod,
+            closed_at: new Date().toISOString(),
           })
+          .eq('id', orderId)
+        // Do not auto-deliver station items on payment. Stations manage acceptance/ready.
+
+        if (isCredit) {
+          const { data: existingDebtors } = await (customerPhone
+            ? supabase
+                .from('debtors')
+                .select('id, current_balance')
+                .eq('phone', customerPhone)
+                .eq('is_active', true)
+                .limit(1)
+            : supabase
+                .from('debtors')
+                .select('id, current_balance')
+                .ilike('name', customerName)
+                .eq('is_active', true)
+                .limit(1))
+          const existing = existingDebtors?.[0] as
+            | { id: string; current_balance: number }
+            | undefined
+          if (existing) {
+            await supabase
+              .from('debtors')
+              .update({
+                current_balance: existing.current_balance + total,
+                status: 'outstanding',
+                updated_at: new Date().toISOString(),
+              })
+              .eq('id', existing.id)
+          } else {
+            await supabase.from('debtors').insert({
+              id: crypto.randomUUID(),
+              created_at: new Date().toISOString(),
+              name: customerName,
+              phone: customerPhone || null,
+              debt_type: isTakeaway ? 'takeaway' : 'cash_sale',
+              order_id: orderId,
+              credit_limit: total,
+              current_balance: total,
+              amount_paid: 0,
+              status: 'outstanding',
+              is_active: true,
+              notes: `Auto-created from POS — ${isTakeaway ? 'Takeaway' : 'Cash Sale'}`,
+              recorded_by: profile?.id,
+              recorded_by_name: profile?.full_name,
+            })
+          }
         }
+        await audit({
+          action: 'ORDER_CREATED',
+          entity: 'order',
+          entityId: orderId,
+          entityName: type === 'takeaway' ? `Takeaway — ${customerName}` : 'Cash Sale',
+          newValue: { total, items: orderItems.length, type, paymentMethod },
+          performer: profile,
+        })
+        setCompletedOrder({
+          order: { id: orderId },
+          items: orderItems,
+          total,
+          change,
+          customerName,
+          paymentMethod,
+        })
+        setWaitingForBar(false)
+        setPendingOrderId(null)
+        setSuccess(true)
+        finalizedRef.current.add(orderId)
+      } finally {
+        finalizingRef.current.delete(orderId)
       }
-      await audit({
-        action: 'ORDER_CREATED',
-        entity: 'order',
-        entityId: orderId,
-        entityName: type === 'takeaway' ? `Takeaway — ${customerName}` : 'Cash Sale',
-        newValue: { total, items: orderItems.length, type, paymentMethod },
-        performer: profile,
-      })
-      setCompletedOrder({
-        order: { id: orderId },
-        items: orderItems,
-        total,
-        change,
-        customerName,
-        paymentMethod,
-      })
-      setWaitingForBar(false)
-      setPendingOrderId(null)
-      setSuccess(true)
     },
     [
       paymentMethod,
@@ -342,14 +367,15 @@ export default function CashSaleModal({ type, menuItems, staffId, onSuccess, onC
       const hasBarItems = orderItems.some((i) => {
         const dest = normalizeDestination(
           i.menu_categories?.destination || 'bar',
-          (i as any).menu_items?.name
+          (i as any).menu_items?.name,
+          i.menu_categories?.name
         )
         if (dest === 'shisha') return false
         return dest === 'bar'
       })
       const orderId = crypto.randomUUID()
       // If order has bar items, create as 'open' so barman must approve first
-      const { data: order, error: orderError } = await offlineInsert('orders', {
+      const orderRecord = {
         id: orderId,
         staff_id: staffId,
         order_type: type,
@@ -361,8 +387,10 @@ export default function CashSaleModal({ type, menuItems, staffId, onSuccess, onC
         notes,
         closed_at: hasBarItems ? null : new Date().toISOString(),
         created_at: new Date().toISOString(),
-      })
+      }
+      const { error: orderError } = await supabase.from('orders').insert(orderRecord)
       if (orderError) throw orderError
+      const order = orderRecord
       const itemRows = orderItems.map((item) => ({
         id: crypto.randomUUID(),
         order_id: (order as { id: string }).id,
@@ -394,7 +422,7 @@ export default function CashSaleModal({ type, menuItems, staffId, onSuccess, onC
         } as (typeof itemRows)[0])
       }
       for (const item of itemRows) {
-        const { error } = await offlineInsert('order_items', item)
+        const { error } = await supabase.from('order_items').insert(item)
         if (error) throw error
       }
       // Auto-print station tickets — kitchen/griller
@@ -588,20 +616,20 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
   if (waitingForBar)
     return (
       <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-        <div className="bg-gray-900 rounded-2xl p-6 text-center max-w-sm w-full border border-amber-500/30 space-y-4">
-          <div className="w-16 h-16 bg-amber-500/20 rounded-full flex items-center justify-center mx-auto animate-pulse">
-            <Clock size={32} className="text-amber-400" />
+        <div className="bg-plum-900 rounded-2xl p-6 text-center max-w-sm w-full border border-brand-500/30 space-y-4">
+          <div className="w-16 h-16 bg-brand-500/20 rounded-full flex items-center justify-center mx-auto animate-pulse">
+            <Clock size={32} className="text-brand-400" />
           </div>
           <div>
             <h3 className="text-white text-xl font-bold mb-1">Waiting for Barman</h3>
             <p className="text-gray-400 text-sm">
               {isTakeaway ? `Takeaway for ${customerName}` : 'Cash sale'} — drinks sent to bar
             </p>
-            <p className="text-amber-400 text-xs mt-2">
+            <p className="text-brand-400 text-xs mt-2">
               The barman must mark all drinks as ready before payment can be completed.
             </p>
           </div>
-          <div className="bg-gray-800 rounded-xl p-3">
+          <div className="bg-plum-800 rounded-xl p-3">
             <p className="text-gray-500 text-xs uppercase tracking-wider mb-2">Bar Items</p>
             {orderItems
               .filter((i) => (i.menu_categories?.destination || 'bar') === 'bar')
@@ -610,7 +638,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                   <span>
                     {item.quantity}x {item.name}
                   </span>
-                  <span className="text-amber-400">Pending...</span>
+                  <span className="text-brand-400">Pending...</span>
                 </div>
               ))}
           </div>
@@ -622,7 +650,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
   if (success)
     return (
       <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-        <div className="bg-gray-900 rounded-2xl p-6 text-center max-w-sm w-full border border-gray-800 space-y-4">
+        <div className="bg-plum-900 rounded-2xl p-6 text-center max-w-sm w-full border border-plum-800 space-y-4">
           <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto">
             <CheckCircle size={32} className="text-green-400" />
           </div>
@@ -633,21 +661,21 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
             </p>
           </div>
           {paymentMethod === 'cash' && change > 0 && (
-            <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4">
-              <p className="text-amber-400 text-xs mb-1">Change to return</p>
+            <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl p-4">
+              <p className="text-brand-400 text-xs mb-1">Change to return</p>
               <p className="text-white text-2xl font-bold break-all">₦{change.toLocaleString()}</p>
             </div>
           )}
           <div className="flex gap-2">
             <button
               onClick={printCashReceipt}
-              className="flex-1 flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-black font-bold px-4 py-2.5 rounded-xl text-sm"
+              className="flex-1 flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-bold px-4 py-2.5 rounded-xl text-sm"
             >
               <Printer size={15} /> Print Receipt
             </button>
             <button
               onClick={onSuccess}
-              className="flex-1 bg-gray-800 hover:bg-gray-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium"
+              className="flex-1 bg-plum-800 hover:bg-plum-700 text-white px-4 py-2.5 rounded-xl text-sm font-medium"
             >
               Done
             </button>
@@ -658,8 +686,8 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-      <div className="bg-gray-900 rounded-2xl w-full max-w-2xl border border-gray-800 flex flex-col max-h-[92vh]">
-        <div className="flex items-center justify-between p-5 border-b border-gray-800 shrink-0">
+      <div className="bg-plum-900 rounded-2xl w-full max-w-2xl border border-plum-800 flex flex-col max-h-[92vh]">
+        <div className="flex items-center justify-between p-5 border-b border-plum-800 shrink-0">
           <div className="flex items-center gap-3">
             <div
               className={`w-9 h-9 rounded-xl flex items-center justify-center ${isTakeaway ? 'bg-blue-600' : 'bg-green-600'}`}
@@ -684,16 +712,16 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
           </button>
         </div>
 
-        <div className="flex md:hidden border-b border-gray-800 bg-gray-900 shrink-0">
+        <div className="flex md:hidden border-b border-plum-800 bg-plum-900 shrink-0">
           <button
             onClick={() => setActiveTab('menu')}
-            className={`flex-1 py-2.5 text-xs font-semibold transition-colors ${activeTab === 'menu' ? 'text-white border-b-2 border-amber-500' : 'text-gray-500'}`}
+            className={`flex-1 py-2.5 text-xs font-semibold transition-colors ${activeTab === 'menu' ? 'text-white border-b-2 border-brand-500' : 'text-gray-500'}`}
           >
             Menu
           </button>
           <button
             onClick={() => setActiveTab('order')}
-            className={`flex-1 py-2.5 text-xs font-semibold transition-colors ${activeTab === 'order' ? 'text-white border-b-2 border-amber-500' : 'text-gray-500'}`}
+            className={`flex-1 py-2.5 text-xs font-semibold transition-colors ${activeTab === 'order' ? 'text-white border-b-2 border-brand-500' : 'text-gray-500'}`}
           >
             Order {orderItems.length > 0 && `(${orderItems.length})`}
           </button>
@@ -701,9 +729,9 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
 
         <div className="flex flex-1 overflow-hidden">
           <div
-            className={`${activeTab === 'menu' ? 'flex' : 'hidden'} md:flex flex-1 flex-col overflow-hidden border-r border-gray-800`}
+            className={`${activeTab === 'menu' ? 'flex' : 'hidden'} md:flex flex-1 flex-col overflow-hidden border-r border-plum-800`}
           >
-            <div className="p-3 border-b border-gray-800 shrink-0">
+            <div className="p-3 border-b border-plum-800 shrink-0">
               <div className="relative">
                 <Search
                   size={14}
@@ -713,26 +741,26 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search items..."
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl pl-8 pr-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl pl-8 pr-3 py-2 text-sm focus:outline-none focus:border-brand-500"
                 />
               </div>
             </div>
-            <div className="flex gap-2 px-3 py-2 overflow-x-auto border-b border-gray-800 shrink-0">
+            <div className="flex gap-2 px-3 py-2 overflow-x-auto border-b border-plum-800 shrink-0">
               {categories.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${activeCategory === cat ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${activeCategory === cat ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
                 >
                   {cat}
                 </button>
               ))}
             </div>
             {orderItems.length > 0 && (
-              <div className="md:hidden shrink-0 p-2 border-t border-gray-800 bg-gray-900">
+              <div className="md:hidden shrink-0 p-2 border-t border-plum-800 bg-plum-900">
                 <button
                   onClick={() => setActiveTab('order')}
-                  className="w-full bg-amber-500 text-black font-bold rounded-xl py-2.5 text-sm"
+                  className="w-full bg-brand-500 text-black font-bold rounded-xl py-2.5 text-sm"
                 >
                   View Order ({orderItems.length} items) — ₦{total.toLocaleString()} →
                 </button>
@@ -744,10 +772,10 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                   <button
                     key={item.id}
                     onClick={() => addItem(item)}
-                    className="bg-gray-800 hover:bg-gray-700 rounded-xl p-3 text-left border border-gray-700 hover:border-amber-500/50 transition-colors"
+                    className="bg-plum-800 hover:bg-plum-700 rounded-xl p-3 text-left border border-plum-700 hover:border-brand-500/50 transition-colors"
                   >
                     <p className="text-white text-sm font-medium leading-tight">{item.name}</p>
-                    <p className="text-amber-400 text-sm font-bold mt-1">
+                    <p className="text-brand-400 text-sm font-bold mt-1">
                       ₦{item.price.toLocaleString()}
                     </p>
                     <p className="text-gray-500 text-xs mt-0.5">
@@ -768,18 +796,18 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
             {/* Scrollable order content — everything scrolls except the payment footer */}
             <div className="flex-1 overflow-y-auto">
               {isTakeaway && (
-                <div className="p-3 border-b border-gray-800 space-y-2">
+                <div className="p-3 border-b border-plum-800 space-y-2">
                   <input
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Customer name *"
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
                   />
                   <input
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="Phone number"
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
                   />
                 </div>
               )}
@@ -790,7 +818,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                   <div className="text-center py-8 text-gray-600 text-sm">Tap items to add</div>
                 ) : (
                   orderItems.map((item) => (
-                    <div key={item.id} className="bg-gray-800 rounded-xl px-3 py-2.5">
+                    <div key={item.id} className="bg-plum-800 rounded-xl px-3 py-2.5">
                       <div className="flex items-center justify-between mb-1.5">
                         <span className="text-white text-sm font-medium flex-1 mr-2">
                           {item.name}
@@ -808,7 +836,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => removeItem(item.id)}
-                            className="w-8 h-8 rounded-lg bg-gray-700 hover:bg-gray-600 flex items-center justify-center text-white active:scale-95 transition-transform"
+                            className="w-8 h-8 rounded-lg bg-plum-700 hover:bg-gray-600 flex items-center justify-center text-white active:scale-95 transition-transform"
                           >
                             <Minus size={14} />
                           </button>
@@ -817,12 +845,12 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                           </span>
                           <button
                             onClick={() => addItem(item as unknown as MenuItem)}
-                            className="w-8 h-8 rounded-lg bg-gray-700 hover:bg-gray-600 flex items-center justify-center text-white active:scale-95 transition-transform"
+                            className="w-8 h-8 rounded-lg bg-plum-700 hover:bg-gray-600 flex items-center justify-center text-white active:scale-95 transition-transform"
                           >
                             <Plus size={14} />
                           </button>
                         </div>
-                        <span className="text-amber-400 text-sm font-bold">
+                        <span className="text-brand-400 text-sm font-bold">
                           ₦{item.total.toLocaleString()}
                         </span>
                       </div>
@@ -837,12 +865,12 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Notes..."
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-amber-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500"
                 />
               </div>
               {/* Pack size selector for takeaway — multiple packs with quantities */}
               {isTakeaway && packSizes.length > 0 && orderItems.length > 0 && (
-                <div className="px-3 py-2 border-t border-gray-800 shrink-0">
+                <div className="px-3 py-2 border-t border-plum-800 shrink-0">
                   <p className="text-gray-500 text-[10px] uppercase tracking-wider mb-1.5">
                     Takeaway Packs
                   </p>
@@ -860,7 +888,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                                 }))
                               }
                               disabled={qty === 0}
-                              className="w-6 h-6 rounded-full bg-gray-700 hover:bg-gray-600 disabled:opacity-30 flex items-center justify-center text-white text-xs"
+                              className="w-6 h-6 rounded-full bg-plum-700 hover:bg-gray-600 disabled:opacity-30 flex items-center justify-center text-white text-xs"
                             >
                               -
                             </button>
@@ -876,7 +904,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                                   [pack.id]: (prev[pack.id] || 0) + 1,
                                 }))
                               }
-                              className="w-6 h-6 rounded-full bg-gray-700 hover:bg-gray-600 flex items-center justify-center text-white text-xs"
+                              className="w-6 h-6 rounded-full bg-plum-700 hover:bg-gray-600 flex items-center justify-center text-white text-xs"
                             >
                               +
                             </button>
@@ -887,7 +915,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                             {pack.name}
                           </span>
                           <span
-                            className={`text-xs shrink-0 ${qty > 0 ? 'text-amber-400 font-bold' : 'text-gray-600'}`}
+                            className={`text-xs shrink-0 ${qty > 0 ? 'text-brand-400 font-bold' : 'text-gray-600'}`}
                           >
                             ₦{pack.price.toLocaleString()}
                             {qty > 1 ? ` × ${qty} = ₦${(pack.price * qty).toLocaleString()}` : ''}
@@ -902,7 +930,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
             {/* end scrollable content */}
 
             {orderItems.length > 0 && (
-              <div className="p-3 border-t border-gray-800 space-y-3 shrink-0">
+              <div className="p-3 border-t border-plum-800 space-y-3 shrink-0">
                 {packFee > 0 && (
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-gray-500">Items subtotal</span>
@@ -919,7 +947,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                 ))}
                 <div className="flex justify-between items-center">
                   <span className="text-gray-400 text-sm">Total</span>
-                  <span className="text-amber-400 font-bold text-xl">
+                  <span className="text-brand-400 font-bold text-xl">
                     ₦{total.toLocaleString()}
                   </span>
                 </div>
@@ -935,7 +963,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                     <button
                       key={id}
                       onClick={() => setPaymentMethod(id)}
-                      className={`flex flex-col items-center gap-1 py-2 rounded-xl border-2 transition-all text-xs font-medium ${paymentMethod === id ? 'border-amber-500 bg-amber-500/10 text-amber-400' : 'border-gray-700 bg-gray-800 text-gray-500'}`}
+                      className={`flex flex-col items-center gap-1 py-2 rounded-xl border-2 transition-all text-xs font-medium ${paymentMethod === id ? 'border-brand-500 bg-brand-500/10 text-brand-400' : 'border-plum-700 bg-plum-800 text-gray-500'}`}
                     >
                       <Icon size={14} />
                       {label}
@@ -949,14 +977,14 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                       value={cashTendered}
                       onChange={(e) => setCashTendered(e.target.value)}
                       placeholder="Amount tendered"
-                      className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-amber-500"
+                      className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-brand-500"
                     />
                     <div className="grid grid-cols-4 gap-1">
                       {[2000, 5000, 10000, 20000].map((a) => (
                         <button
                           key={a}
                           onClick={() => setCashTendered(a.toString())}
-                          className="bg-gray-800 border border-gray-700 text-gray-400 text-xs rounded-lg py-1.5 hover:text-white transition-colors"
+                          className="bg-plum-800 border border-plum-700 text-gray-400 text-xs rounded-lg py-1.5 hover:text-white transition-colors"
                         >
                           ₦{(a / 1000).toFixed(0)}k
                         </button>
@@ -976,24 +1004,24 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder="Customer name *"
-                      className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                      className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
                     />
                     <input
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
                       placeholder="Phone number"
-                      className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                      className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
                     />
-                    <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-2">
-                      <p className="text-amber-400 text-xs text-center">
+                    <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl p-2">
+                      <p className="text-brand-400 text-xs text-center">
                         This order will be added to the customer's tab
                       </p>
                     </div>
                   </div>
                 )}
                 {paymentMethod === 'credit' && isTakeaway && (
-                  <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-2">
-                    <p className="text-amber-400 text-xs text-center">
+                  <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl p-2">
+                    <p className="text-brand-400 text-xs text-center">
                       ₦{total.toLocaleString()} will be added to {customerName || 'customer'}'s tab
                     </p>
                   </div>
@@ -1077,14 +1105,14 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                           }
                         }, 200)
                     }}
-                    className="flex items-center justify-center gap-1 bg-gray-800 border border-gray-700 hover:bg-gray-700 text-gray-300 font-medium rounded-xl py-3 px-3 text-sm transition-colors shrink-0"
+                    className="flex items-center justify-center gap-1 bg-plum-800 border border-plum-700 hover:bg-plum-700 text-gray-300 font-medium rounded-xl py-3 px-3 text-sm transition-colors shrink-0"
                   >
                     <Printer size={14} />
                   </button>
                   <button
                     onClick={processOrder}
                     disabled={!canPay()}
-                    className="flex-1 bg-amber-500 hover:bg-amber-400 disabled:bg-gray-700 disabled:text-gray-500 text-black font-bold rounded-xl py-3 text-sm transition-colors"
+                    className="flex-1 bg-brand-500 hover:bg-brand-400 disabled:bg-plum-700 disabled:text-gray-500 text-black font-bold rounded-xl py-3 text-sm transition-colors"
                   >
                     {processing ? 'Processing...' : `Confirm ₦${total.toLocaleString()}`}
                   </button>

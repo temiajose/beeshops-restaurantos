@@ -38,8 +38,8 @@ export default function CheckInModal({ room, form, saving, onChange, onConfirm, 
 
   return (
     <div className="fixed inset-0 bg-black/80 z-50 overflow-y-auto flex items-start justify-center px-4 py-8">
-      <div className="bg-gray-900 border border-gray-700 rounded-3xl w-full max-w-md">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-800">
+      <div className="bg-plum-900 border border-plum-700 rounded-3xl w-full max-w-md">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-plum-800">
           <div>
             <h2 className="text-white font-bold">Check In — Room #{room.room_number}</h2>
             <p className="text-gray-500 text-xs mt-0.5">
@@ -59,7 +59,7 @@ export default function CheckInModal({ room, form, saving, onChange, onConfirm, 
                 value={form[f.key]}
                 placeholder={f.ph}
                 onChange={(e) => onChange({ ...form, [f.key]: e.target.value })}
-                className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-500"
               />
             </div>
           ))}
@@ -73,7 +73,7 @@ export default function CheckInModal({ room, form, saving, onChange, onConfirm, 
                   type="date"
                   value={form[k]}
                   onChange={(e) => onChange({ ...form, [k]: e.target.value })}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
                 />
               </div>
             ))}
@@ -92,20 +92,20 @@ export default function CheckInModal({ room, form, saving, onChange, onConfirm, 
                   min={min}
                   value={form[k]}
                   onChange={(e) => onChange({ ...form, [k]: parseInt(e.target.value) || min })}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
                 />
               </div>
             ))}
           </div>
           {nights > 0 && (
-            <div className="bg-gray-800 rounded-2xl p-3 grid grid-cols-2 gap-2 text-sm">
+            <div className="bg-plum-800 rounded-2xl p-3 grid grid-cols-2 gap-2 text-sm">
               <div>
                 <p className="text-gray-500 text-xs">Nights</p>
                 <p className="text-white font-bold">{nights}</p>
               </div>
               <div>
                 <p className="text-gray-500 text-xs">Total Due</p>
-                <p className="text-amber-400 font-black">{fmtShort(totalDue)}</p>
+                <p className="text-brand-400 font-black">{fmtShort(totalDue)}</p>
               </div>
             </div>
           )}
@@ -114,7 +114,7 @@ export default function CheckInModal({ room, form, saving, onChange, onConfirm, 
             <select
               value={form.payment_method}
               onChange={(e) => onChange({ ...form, payment_method: e.target.value })}
-              className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+              className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
             >
               {PAYMENT_METHODS.map((m) => (
                 <option key={m.value} value={m.value}>
@@ -130,10 +130,10 @@ export default function CheckInModal({ room, form, saving, onChange, onConfirm, 
               value={form.amount_paid}
               onChange={(e) => onChange({ ...form, amount_paid: e.target.value })}
               placeholder={`Leave blank to default to ${fmtShort(totalDue)}`}
-              className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+              className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
             />
             {form.amount_paid && parseFloat(form.amount_paid) < totalDue && (
-              <p className="text-amber-400 text-xs mt-1">
+              <p className="text-brand-400 text-xs mt-1">
                 {fmtShort(totalDue - parseFloat(form.amount_paid))} balance will be outstanding
               </p>
             )}
@@ -143,12 +143,12 @@ export default function CheckInModal({ room, form, saving, onChange, onConfirm, 
             onChange={(e) => onChange({ ...form, notes: e.target.value })}
             placeholder="Special requests…"
             rows={2}
-            className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500 resize-none"
+            className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500 resize-none"
           />
           <button
             onClick={onConfirm}
             disabled={saving || !form.guest_name || !form.check_out_date}
-            className="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-black font-black rounded-2xl py-3 flex items-center justify-center gap-2 transition-colors"
+            className="w-full bg-brand-500 hover:bg-brand-400 disabled:opacity-40 text-black font-black rounded-2xl py-3 flex items-center justify-center gap-2 transition-colors"
           >
             {saving ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle size={16} />}
             {saving ? 'Checking in…' : 'Confirm Check In'}

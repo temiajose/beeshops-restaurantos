@@ -13,15 +13,15 @@ export default function CheckOutModal({ stay, saving, onConfirm, onClose }: Prop
   const balance = Math.max(0, (stay.total_amount || 0) - (stay.amount_paid || 0))
   return (
     <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center px-4">
-      <div className="bg-gray-900 border border-gray-700 rounded-3xl w-full max-w-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-800 flex items-center justify-between">
+      <div className="bg-plum-900 border border-plum-700 rounded-3xl w-full max-w-sm overflow-hidden">
+        <div className="px-5 py-4 border-b border-plum-800 flex items-center justify-between">
           <h2 className="text-white font-bold">Confirm Check Out</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-white">
             <X size={18} />
           </button>
         </div>
         <div className="p-5 space-y-3">
-          <div className="bg-gray-800 rounded-2xl p-4 space-y-2 text-sm">
+          <div className="bg-plum-800 rounded-2xl p-4 space-y-2 text-sm">
             {(
               [
                 ['Guest', stay.guest_name],
@@ -38,21 +38,21 @@ export default function CheckOutModal({ stay, saving, onConfirm, onClose }: Prop
               </div>
             ))}
             {balance > 0 && (
-              <div className="flex justify-between border-t border-gray-700 pt-2">
+              <div className="flex justify-between border-t border-plum-700 pt-2">
                 <p className="text-red-400 font-bold">Balance Due</p>
                 <p className="text-red-400 font-black">{fmt(balance)}</p>
               </div>
             )}
           </div>
           {balance > 0 && (
-            <p className="text-amber-400 text-xs bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
+            <p className="text-brand-400 text-xs bg-brand-500/10 border border-brand-500/20 rounded-xl px-3 py-2">
               ⚠ Outstanding balance detected. Collect payment before proceeding.
             </p>
           )}
           <div className="flex gap-2 pt-1">
             <button
               onClick={onClose}
-              className="flex-1 bg-gray-800 text-gray-300 rounded-2xl py-3 text-sm font-medium"
+              className="flex-1 bg-plum-800 text-gray-300 rounded-2xl py-3 text-sm font-medium"
             >
               Cancel
             </button>

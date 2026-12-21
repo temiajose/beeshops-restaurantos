@@ -282,14 +282,14 @@ export default function StoreRequestPanel() {
     <div className="max-w-lg mx-auto space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-white font-bold text-lg flex items-center gap-2">
-          <Package size={18} className="text-amber-400" /> Store Requests
+          <Package size={18} className="text-brand-400" /> Store Requests
         </h2>
         <div className="flex items-center gap-2 flex-wrap">
           <input
             type="date"
             value={reqDate}
             onChange={(e) => setReqDate(e.target.value)}
-            className="bg-gray-800 border border-gray-700 text-white rounded-lg px-2 py-1 text-xs"
+            className="bg-plum-800 border border-plum-700 text-white rounded-lg px-2 py-1 text-xs"
           />
           <button
             onClick={() => {
@@ -297,7 +297,7 @@ export default function StoreRequestPanel() {
               if (wat.getHours() < 8) wat.setDate(wat.getDate() - 1)
               setReqDate(wat.toLocaleDateString('en-CA'))
             }}
-            className="px-2 py-1 rounded-lg text-xs bg-amber-500 text-black font-medium"
+            className="px-2 py-1 rounded-lg text-xs bg-brand-500 text-black font-medium"
           >
             Today
           </button>
@@ -307,7 +307,7 @@ export default function StoreRequestPanel() {
               d.setDate(d.getDate() - 1)
               setReqDate(d.toLocaleDateString('en-CA'))
             }}
-            className="px-2 py-1 rounded-lg text-xs bg-gray-800 text-gray-400"
+            className="px-2 py-1 rounded-lg text-xs bg-plum-800 text-gray-400"
           >
             Prev
           </button>
@@ -324,7 +324,7 @@ export default function StoreRequestPanel() {
           )}
           <button
             onClick={() => setShowForm(!showForm)}
-            className="flex items-center gap-1.5 bg-amber-500 text-black font-bold text-xs px-3 py-2 rounded-xl hover:bg-amber-400"
+            className="flex items-center gap-1.5 bg-brand-500 text-black font-bold text-xs px-3 py-2 rounded-xl hover:bg-brand-400"
           >
             <Plus size={13} /> Request from Store
           </button>
@@ -333,7 +333,7 @@ export default function StoreRequestPanel() {
 
       {/* Request form */}
       {showForm && (
-        <div className="bg-gray-900 border border-amber-500/30 rounded-2xl p-4 space-y-3">
+        <div className="bg-plum-900 border border-brand-500/30 rounded-2xl p-4 space-y-3">
           <div className="relative">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
             <input
@@ -344,14 +344,14 @@ export default function StoreRequestPanel() {
                 setSearch(e.target.value)
                 setSelectedItem(null)
               }}
-              className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+              className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
               autoFocus
             />
           </div>
 
           {selectedItem ? (
             <div className="space-y-3">
-              <div className="bg-gray-800 rounded-xl px-4 py-3 flex items-center justify-between">
+              <div className="bg-plum-800 rounded-xl px-4 py-3 flex items-center justify-between">
                 <div>
                   <p className="text-white text-sm font-bold">{selectedItem.item_name}</p>
                   <p className="text-gray-500 text-xs">
@@ -370,7 +370,7 @@ export default function StoreRequestPanel() {
                 placeholder={`Quantity (${selectedItem.unit})`}
                 value={qty}
                 onChange={(e) => setQty(e.target.value)}
-                className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
                 autoFocus
               />
               <input
@@ -378,7 +378,7 @@ export default function StoreRequestPanel() {
                 placeholder="Reason (optional)"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
               />
               <div className="flex gap-2">
                 <button
@@ -388,14 +388,14 @@ export default function StoreRequestPanel() {
                     setQty('')
                     setReason('')
                   }}
-                  className="flex-1 py-2 bg-gray-800 text-gray-300 rounded-xl text-sm"
+                  className="flex-1 py-2 bg-plum-800 text-gray-300 rounded-xl text-sm"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={submitRequest}
                   disabled={sending}
-                  className="flex-1 py-2 bg-amber-500 text-black font-bold rounded-xl text-sm hover:bg-amber-400 disabled:opacity-50"
+                  className="flex-1 py-2 bg-brand-500 text-black font-bold rounded-xl text-sm hover:bg-brand-400 disabled:opacity-50"
                 >
                   {sending ? 'Sending...' : 'Send Request'}
                 </button>
@@ -413,7 +413,7 @@ export default function StoreRequestPanel() {
                       setSelectedItem(item)
                       setSearch('')
                     }}
-                    className="w-full text-left bg-gray-800 hover:bg-gray-700 rounded-xl px-3 py-2.5 flex items-center justify-between transition-colors"
+                    className="w-full text-left bg-plum-800 hover:bg-plum-700 rounded-xl px-3 py-2.5 flex items-center justify-between transition-colors"
                   >
                     <div>
                       <p className="text-white text-sm">{item.item_name}</p>
@@ -432,7 +432,7 @@ export default function StoreRequestPanel() {
 
       {/* My requests */}
       {loading ? (
-        <div className="text-amber-500 text-center py-6">Loading...</div>
+        <div className="text-brand-500 text-center py-6">Loading...</div>
       ) : myRequests.length === 0 ? (
         <div className="text-center py-8">
           <p className="text-gray-500 text-sm">
@@ -442,7 +442,7 @@ export default function StoreRequestPanel() {
       ) : (
         <div className="space-y-1.5">
           {pendingCount > 0 && (
-            <p className="text-amber-400 text-xs font-bold mb-2">
+            <p className="text-brand-400 text-xs font-bold mb-2">
               {pendingCount} pending request{pendingCount > 1 ? 's' : ''}
             </p>
           )}
@@ -456,7 +456,7 @@ export default function StoreRequestPanel() {
                   <button
                     onClick={markCollected}
                     disabled={sending}
-                    className="flex items-center gap-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs px-3 py-1.5 rounded-lg disabled:opacity-50"
+                    className="flex items-center gap-1.5 bg-plum-800 hover:bg-plum-700 text-gray-300 text-xs px-3 py-1.5 rounded-lg disabled:opacity-50"
                   >
                     <Check size={13} /> Mark Collected
                   </button>
@@ -484,7 +484,7 @@ export default function StoreRequestPanel() {
           {myRequests.map((req) => (
             <div
               key={req.id}
-              className={`bg-gray-900 border rounded-xl px-4 py-3 ${req.status === 'pending' ? 'border-amber-500/30' : req.status === 'approved' ? 'border-green-500/20' : 'border-red-500/20'}`}
+              className={`bg-plum-900 border rounded-xl px-4 py-3 ${req.status === 'pending' ? 'border-brand-500/30' : req.status === 'approved' ? 'border-green-500/20' : 'border-red-500/20'}`}
             >
               <div className="flex items-center justify-between">
                 <div>
@@ -496,7 +496,7 @@ export default function StoreRequestPanel() {
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                     req.status === 'pending'
-                      ? 'bg-amber-500/20 text-amber-400'
+                      ? 'bg-brand-500/20 text-brand-400'
                       : req.status === 'approved' && req.collected_at
                         ? 'bg-blue-500/20 text-blue-400'
                         : req.status === 'approved'

@@ -299,7 +299,7 @@ export default function SupervisorReconTab() {
   if (loading) {
     return (
       <div className="flex justify-center items-center py-16 text-gray-500">
-        <RefreshCw size={18} className="animate-spin text-amber-500" />
+        <RefreshCw size={18} className="animate-spin text-brand-500" />
         <span className="ml-2 text-sm">Loading submissions…</span>
       </div>
     )
@@ -307,11 +307,11 @@ export default function SupervisorReconTab() {
 
   return (
     <div className="space-y-3">
-      <div className="bg-gray-900 border border-gray-800 rounded-2xl px-4 py-3">
+      <div className="bg-plum-900 border border-plum-800 rounded-2xl px-4 py-3">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
             <p className="text-white font-bold text-sm flex items-center gap-1.5">
-              <Calendar size={14} className="text-amber-400" /> Waitron Daily Submission
+              <Calendar size={14} className="text-brand-400" /> Waitron Daily Submission
             </p>
             <p className="text-gray-500 text-xs mt-0.5">
               Enter cash collected and POS/transfer receipt submitted by each waitron
@@ -323,18 +323,18 @@ export default function SupervisorReconTab() {
               value={reconDate}
               max={sessionTodayKey}
               onChange={(e) => e.target.value && setReconDate(e.target.value)}
-              className="bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-amber-500"
+              className="bg-plum-800 border border-plum-700 text-white rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-brand-500"
             />
             <button
               onClick={loadData}
-              className="flex items-center gap-1 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs px-3 py-1.5 rounded-lg transition-colors"
+              className="flex items-center gap-1 bg-plum-800 hover:bg-plum-700 text-gray-300 text-xs px-3 py-1.5 rounded-lg transition-colors"
             >
               <RefreshCw size={12} /> Reload
             </button>
             <button
               onClick={saveRecon}
               disabled={saving || !canSaveThisDay}
-              className="flex items-center gap-1 bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs px-3 py-1.5 rounded-lg transition-colors disabled:opacity-60"
+              className="flex items-center gap-1 bg-brand-500 hover:bg-brand-400 text-black font-bold text-xs px-3 py-1.5 rounded-lg transition-colors disabled:opacity-60"
             >
               <Save size={12} /> {saving ? 'Saving...' : 'Save'}
             </button>
@@ -355,7 +355,7 @@ export default function SupervisorReconTab() {
         </div>
       ) : (
         <>
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+          <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
             <h4 className="text-gray-300 text-sm font-semibold mb-3 flex items-center gap-1.5">
               <Banknote size={13} className="text-emerald-400" /> Remittance per Waitron
             </h4>
@@ -387,7 +387,7 @@ export default function SupervisorReconTab() {
                             },
                           }))
                         }
-                        className="w-full bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500 disabled:opacity-50"
+                        className="w-full bg-plum-800 border border-plum-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500 disabled:opacity-50"
                       />
                     </div>
                     <div className="flex-1">
@@ -408,7 +408,7 @@ export default function SupervisorReconTab() {
                             },
                           }))
                         }
-                        className="w-full bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-500 disabled:opacity-50"
+                        className="w-full bg-plum-800 border border-plum-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-purple-500 disabled:opacity-50"
                       />
                     </div>
                   </div>
@@ -435,7 +435,7 @@ export default function SupervisorReconTab() {
                   </div>
                 </div>
               ))}
-              <div className="flex flex-wrap justify-between pt-2 border-t border-gray-700 gap-2">
+              <div className="flex flex-wrap justify-between pt-2 border-t border-plum-700 gap-2">
                 <span className="text-gray-400 text-sm font-medium">Total Cash Collected</span>
                 <span className="text-emerald-400 font-bold">
                   ₦{totalCashCollected.toLocaleString()}
@@ -450,7 +450,7 @@ export default function SupervisorReconTab() {
             </div>
           </div>
 
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+          <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
             <h4 className="text-gray-300 text-sm font-semibold mb-3 flex items-center gap-1.5">
               <AlertTriangle size={13} className="text-red-400" /> Outstanding / Shortage per
               Waitron
@@ -488,7 +488,7 @@ export default function SupervisorReconTab() {
                 </p>
               )}
             </div>
-            <div className="flex justify-between mt-3 pt-2 border-t border-gray-700">
+            <div className="flex justify-between mt-3 pt-2 border-t border-plum-700">
               <span className="text-gray-400 text-sm font-medium">Total Outstanding</span>
               <span className="text-red-400 font-semibold">
                 ₦{totalOutstanding.toLocaleString()}
@@ -496,12 +496,12 @@ export default function SupervisorReconTab() {
             </div>
           </div>
 
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+          <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
             <div className="flex items-center justify-between mb-3">
               <h4 className="text-white font-bold text-sm">End of Day Summary</h4>
               <button
                 onClick={printRecon}
-                className="flex items-center gap-1 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs px-3 py-1.5 rounded-lg transition-colors"
+                className="flex items-center gap-1 bg-plum-800 hover:bg-plum-700 text-gray-300 text-xs px-3 py-1.5 rounded-lg transition-colors"
               >
                 <Printer size={12} /> Print
               </button>
@@ -523,7 +523,7 @@ export default function SupervisorReconTab() {
                 <span className="text-gray-400">Outstanding / Shortage (Waitrons)</span>
                 <span className="text-red-400">₦{totalOutstanding.toLocaleString()}</span>
               </div>
-              <div className="border-t-2 border-gray-700 pt-2 mt-2">
+              <div className="border-t-2 border-plum-700 pt-2 mt-2">
                 <div className="flex justify-between">
                   <span className="text-gray-400">Total Accounted For</span>
                   <span className="text-white font-bold">₦{totalReceived.toLocaleString()}</span>

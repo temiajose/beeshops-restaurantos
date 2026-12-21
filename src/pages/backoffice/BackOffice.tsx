@@ -96,7 +96,7 @@ export default function BackOffice() {
       label: 'Table Configuration',
       desc: 'Edit table names and capacity',
       icon: LayoutGrid,
-      color: 'bg-amber-500',
+      color: 'bg-brand-500',
       roles: ['owner', 'general_manager', 'manager'],
     },
     {
@@ -211,8 +211,8 @@ export default function BackOffice() {
 
   if (!profile)
     return (
-      <div className="min-h-full bg-gray-950 flex items-center justify-center">
-        <div className="text-amber-500">Loading...</div>
+      <div className="min-h-full bg-plum-950 flex items-center justify-center">
+        <div className="text-brand-500">Loading...</div>
       </div>
     )
 
@@ -246,7 +246,7 @@ export default function BackOffice() {
     return <TakeawayPacks onBack={() => setActiveSection(null)} />
 
   return (
-    <div className="min-h-full bg-gray-950">
+    <div className="min-h-full bg-plum-950">
       <div className="p-6">
         <div className="mb-8 flex items-start justify-between gap-4">
           <div>
@@ -330,7 +330,7 @@ export default function BackOffice() {
               <button
                 key={section.id}
                 onClick={() => setActiveSection(section.id)}
-                className="bg-gray-900 border border-gray-800 hover:border-amber-500/50 rounded-2xl p-6 text-left flex items-start gap-4 transition-all group"
+                className="bg-plum-900 border border-plum-800 hover:border-brand-500/50 rounded-2xl p-6 text-left flex items-start gap-4 transition-all group"
               >
                 <div
                   className={`w-12 h-12 ${section.color} rounded-xl flex items-center justify-center shrink-0`}
@@ -338,7 +338,7 @@ export default function BackOffice() {
                   <section.icon size={22} className="text-white" />
                 </div>
                 <div>
-                  <h3 className="text-white font-semibold group-hover:text-amber-400 transition-colors">
+                  <h3 className="text-white font-semibold group-hover:text-brand-400 transition-colors">
                     {section.label}
                   </h3>
                   <p className="text-gray-500 text-sm mt-1">{section.desc}</p>

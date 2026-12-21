@@ -1,8 +1,41 @@
 @import 'tailwindcss';
 
+/* ── Beeshops Place brand palette ──────────────────────────────────────────
+   Taken from the logo: deep aubergine wordmark, warm orange highlight,
+   brick-red seal and cream paper. "brand" = the orange accent,
+   "plum" = the aubergine surfaces, "rust" = the red seal. */
+@theme {
+  --color-brand-50: #fdf7f1;
+  --color-brand-100: #fbeddc;
+  --color-brand-200: #f6d8b8;
+  --color-brand-300: #f3be8d;
+  --color-brand-400: #f2a35e;
+  --color-brand-500: #ec8f45;
+  --color-brand-600: #d47332;
+  --color-brand-700: #b05a28;
+  --color-brand-800: #8c4522;
+  --color-brand-900: #6e3620;
+  --color-brand-950: #3c1a10;
+
+  --color-plum-50: #fbf6fc;
+  --color-plum-100: #f5eaf7;
+  --color-plum-200: #ead6ee;
+  --color-plum-300: #d8b3df;
+  --color-plum-400: #bd84c8;
+  --color-plum-500: #9f5cad;
+  --color-plum-600: #834590;
+  --color-plum-700: #4a2b52;
+  --color-plum-800: #2a1830;
+  --color-plum-900: #1b0f1e;
+  --color-plum-950: #120a14;
+
+  --color-rust-500: #c03a30;
+  --color-rust-600: #a82f27;
+}
+
 html,
 body {
-  background-color: #030712;
+  background-color: var(--color-plum-950);
   overscroll-behavior: none;
   height: 100%;
   margin: 0;
@@ -11,7 +44,7 @@ body {
 
 #root {
   height: 100%;
-  background-color: #030712;
+  background-color: var(--color-plum-950);
   overflow-y: auto;
   overscroll-behavior: none;
   -webkit-overflow-scrolling: touch;

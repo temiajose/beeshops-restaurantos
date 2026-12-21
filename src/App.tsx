@@ -66,8 +66,8 @@ function PrivateRoute({ children }: { children: React.ReactNode }) {
   // (the brief window after signInWithPassword resolves but before fetchProfile completes)
   if (loading || (user && !profile))
     return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-        <div className="text-amber-500">Loading...</div>
+      <div className="min-h-screen bg-plum-950 flex items-center justify-center">
+        <div className="text-brand-500">Loading...</div>
       </div>
     )
 
@@ -80,8 +80,8 @@ function RoleGuard({ children, allowed }: { children: React.ReactNode; allowed: 
   const { user, profile, loading } = useAuth()
   if (loading || (user && !profile))
     return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-        <div className="text-amber-500">Loading...</div>
+      <div className="min-h-screen bg-plum-950 flex items-center justify-center">
+        <div className="text-brand-500">Loading...</div>
       </div>
     )
   if (!profile) return <Navigate to="/login" />
@@ -93,8 +93,8 @@ function RoleRoute() {
   const { user, profile, loading } = useAuth()
   if (loading || (user && !profile))
     return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-        <div className="text-amber-500">Loading...</div>
+      <div className="min-h-screen bg-plum-950 flex items-center justify-center">
+        <div className="text-brand-500">Loading...</div>
       </div>
     )
   if (!profile) return <Navigate to="/login" />
@@ -126,9 +126,9 @@ function AppRoutes() {
       <ScrollToTop />
       <Suspense
         fallback={
-          <div className="min-h-screen bg-gray-950 flex items-center justify-center">
+          <div className="min-h-screen bg-plum-950 flex items-center justify-center">
             <div className="flex flex-col items-center gap-3">
-              <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
+              <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
               <p className="text-gray-500 text-sm">Loading...</p>
             </div>
           </div>

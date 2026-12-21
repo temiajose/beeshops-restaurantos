@@ -9,12 +9,12 @@ export default function RevenueChart({ trendData }: Props) {
   const navigate = useNavigate()
   const maxRevenue = Math.max(...trendData.map((d) => d.revenue), 1)
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 md:p-5 mb-8">
+    <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4 md:p-5 mb-8">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-white font-semibold text-sm md:text-base">Revenue — Last 7 Days</h3>
         <button
           onClick={() => navigate('/reports')}
-          className="text-amber-400 hover:text-amber-300 text-xs transition-colors"
+          className="text-brand-400 hover:text-brand-300 text-xs transition-colors"
         >
           Full report →
         </button>
@@ -30,7 +30,7 @@ export default function RevenueChart({ trendData }: Props) {
                 <p className="text-gray-500 text-[10px]">₦{(d.revenue / 1000).toFixed(0)}k</p>
                 <div className="w-full flex flex-col justify-end" style={{ height: '80px' }}>
                   <div
-                    className="w-full bg-amber-500 rounded-t-md transition-all"
+                    className="w-full bg-brand-500 rounded-t-md transition-all"
                     style={{ height: `${height}%` }}
                   />
                 </div>

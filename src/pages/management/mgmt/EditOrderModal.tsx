@@ -187,9 +187,9 @@ export default function EditOrderModal({ order, onClose, onSaved }: Props) {
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-      <div className="bg-gray-900 rounded-2xl w-full max-w-lg border border-gray-800 flex flex-col max-h-[90vh]">
+      <div className="bg-plum-900 rounded-2xl w-full max-w-lg border border-plum-800 flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-800 shrink-0">
+        <div className="flex items-center justify-between p-4 border-b border-plum-800 shrink-0">
           <div>
             <h3 className="text-white font-bold">Edit Order</h3>
             <p className="text-gray-400 text-xs">
@@ -225,7 +225,7 @@ export default function EditOrderModal({ order, onClose, onSaved }: Props) {
                 {items.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between bg-gray-800 rounded-xl px-3 py-2.5"
+                    className="flex items-center justify-between bg-plum-800 rounded-xl px-3 py-2.5"
                   >
                     <div className="flex-1 min-w-0 mr-3">
                       <p className="text-white text-sm font-medium truncate">
@@ -246,8 +246,8 @@ export default function EditOrderModal({ order, onClose, onSaved }: Props) {
                             : item.status === 'ready'
                               ? 'bg-blue-500/20 text-blue-400'
                               : item.status === 'preparing'
-                                ? 'bg-amber-500/20 text-amber-400'
-                                : 'bg-gray-700 text-gray-400'
+                                ? 'bg-brand-500/20 text-brand-400'
+                                : 'bg-plum-700 text-gray-400'
                         }`}
                       >
                         {item.status}
@@ -268,25 +268,25 @@ export default function EditOrderModal({ order, onClose, onSaved }: Props) {
           {/* Added items */}
           {addedItems.length > 0 && (
             <div className="px-4 pb-3">
-              <p className="text-amber-500/60 text-[10px] uppercase tracking-wider mb-2">Adding</p>
+              <p className="text-brand-500/60 text-[10px] uppercase tracking-wider mb-2">Adding</p>
               <div className="space-y-2">
                 {addedItems.map((added) => (
                   <div
                     key={added.tempId}
-                    className="flex items-center justify-between bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2.5"
+                    className="flex items-center justify-between bg-brand-500/10 border border-brand-500/20 rounded-xl px-3 py-2.5"
                   >
                     <div className="flex-1 min-w-0 mr-3">
-                      <p className="text-amber-100 text-sm font-medium truncate">
+                      <p className="text-brand-100 text-sm font-medium truncate">
                         {added.menuItem.name}
                       </p>
-                      <p className="text-amber-400/60 text-xs">
+                      <p className="text-brand-400/60 text-xs">
                         ₦{added.menuItem.price.toLocaleString()} each
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         onClick={() => removeAddedItem(added.tempId)}
-                        className="w-7 h-7 rounded-lg bg-gray-700 hover:bg-gray-600 flex items-center justify-center text-white"
+                        className="w-7 h-7 rounded-lg bg-plum-700 hover:bg-gray-600 flex items-center justify-center text-white"
                       >
                         <Minus size={12} />
                       </button>
@@ -295,11 +295,11 @@ export default function EditOrderModal({ order, onClose, onSaved }: Props) {
                       </span>
                       <button
                         onClick={() => addMenuItem(added.menuItem)}
-                        className="w-7 h-7 rounded-lg bg-gray-700 hover:bg-gray-600 flex items-center justify-center text-white"
+                        className="w-7 h-7 rounded-lg bg-plum-700 hover:bg-gray-600 flex items-center justify-center text-white"
                       >
                         <Plus size={12} />
                       </button>
-                      <span className="text-amber-400 text-sm font-bold ml-1">
+                      <span className="text-brand-400 text-sm font-bold ml-1">
                         ₦{(added.menuItem.price * added.quantity).toLocaleString()}
                       </span>
                       <button
@@ -319,14 +319,14 @@ export default function EditOrderModal({ order, onClose, onSaved }: Props) {
           <div className="px-4 pb-4">
             <button
               onClick={() => setShowMenu(!showMenu)}
-              className="flex items-center gap-2 text-amber-400 hover:text-amber-300 text-sm font-medium mb-2 transition-colors"
+              className="flex items-center gap-2 text-brand-400 hover:text-brand-300 text-sm font-medium mb-2 transition-colors"
             >
               <Plus size={14} /> {showMenu ? 'Hide Menu' : 'Add Items from Menu'}
             </button>
             {showMenu && (
-              <div className="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden">
-                <div className="p-2 border-b border-gray-700">
-                  <div className="flex items-center gap-2 bg-gray-900 rounded-lg px-3 py-1.5">
+              <div className="bg-plum-800 rounded-xl border border-plum-700 overflow-hidden">
+                <div className="p-2 border-b border-plum-700">
+                  <div className="flex items-center gap-2 bg-plum-900 rounded-lg px-3 py-1.5">
                     <Search size={12} className="text-gray-500" />
                     <input
                       value={menuSearch}
@@ -341,10 +341,10 @@ export default function EditOrderModal({ order, onClose, onSaved }: Props) {
                     <button
                       key={mi.id}
                       onClick={() => addMenuItem(mi)}
-                      className="w-full flex items-center justify-between px-3 py-2 hover:bg-gray-700 transition-colors text-left"
+                      className="w-full flex items-center justify-between px-3 py-2 hover:bg-plum-700 transition-colors text-left"
                     >
                       <span className="text-gray-300 text-xs">{mi.name}</span>
-                      <span className="text-amber-400 text-xs font-bold shrink-0 ml-2">
+                      <span className="text-brand-400 text-xs font-bold shrink-0 ml-2">
                         ₦{mi.price.toLocaleString()}
                       </span>
                     </button>
@@ -359,7 +359,7 @@ export default function EditOrderModal({ order, onClose, onSaved }: Props) {
         </div>
 
         {/* Footer — total + save */}
-        <div className="p-4 border-t border-gray-800 shrink-0 space-y-3">
+        <div className="p-4 border-t border-plum-800 shrink-0 space-y-3">
           <div className="flex justify-between items-center">
             <div>
               <p className="text-gray-500 text-xs">Original Total</p>
@@ -368,7 +368,7 @@ export default function EditOrderModal({ order, onClose, onSaved }: Props) {
             <div className="text-right">
               <p className="text-gray-500 text-xs">New Total</p>
               <p
-                className={`text-lg font-bold ${newTotal !== order.total_amount ? 'text-amber-400' : 'text-white'}`}
+                className={`text-lg font-bold ${newTotal !== order.total_amount ? 'text-brand-400' : 'text-white'}`}
               >
                 ₦{newTotal.toLocaleString()}
               </p>
@@ -378,7 +378,7 @@ export default function EditOrderModal({ order, onClose, onSaved }: Props) {
             <button
               onClick={handleSave}
               disabled={saving}
-              className="w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-black font-bold rounded-xl py-3 text-sm transition-colors"
+              className="w-full flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-400 disabled:opacity-50 text-black font-bold rounded-xl py-3 text-sm transition-colors"
             >
               {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
               {saving ? 'Saving...' : 'Save Changes'}

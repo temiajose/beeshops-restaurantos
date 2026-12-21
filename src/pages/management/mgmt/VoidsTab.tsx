@@ -193,11 +193,11 @@ export default function VoidsTab() {
           value={date}
           max={todayStr()}
           onChange={(e) => setDate(e.target.value)}
-          className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+          className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
         />
         <button
           onClick={() => setDate(todayStr())}
-          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === todayStr() ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === todayStr() ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
         >
           Today
         </button>
@@ -207,7 +207,7 @@ export default function VoidsTab() {
             d.setDate(d.getDate() - 1)
             setDate(d.toISOString().slice(0, 10))
           }}
-          className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white transition-colors"
+          className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white transition-colors"
         >
           Prev Day
         </button>
@@ -217,7 +217,7 @@ export default function VoidsTab() {
         {voids.length > 0 && (
           <button
             onClick={printReport}
-            className="flex items-center gap-1 px-3 py-2 bg-gray-800 text-gray-400 hover:text-white rounded-xl text-xs transition-colors ml-auto"
+            className="flex items-center gap-1 px-3 py-2 bg-plum-800 text-gray-400 hover:text-white rounded-xl text-xs transition-colors ml-auto"
           >
             <Printer size={12} /> Print
           </button>
@@ -225,14 +225,14 @@ export default function VoidsTab() {
       </div>
 
       {pending.length > 0 && (
-        <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 mb-4">
+        <div className="bg-brand-500/10 border border-brand-500/30 rounded-xl p-3 mb-4">
           <div className="flex items-center gap-2 mb-1">
-            <AlertTriangle size={14} className="text-amber-400" />
-            <span className="text-amber-400 text-sm font-bold">
+            <AlertTriangle size={14} className="text-brand-400" />
+            <span className="text-brand-400 text-sm font-bold">
               {pending.length} void{pending.length > 1 ? 's' : ''} awaiting approval
             </span>
           </div>
-          <p className="text-amber-400/70 text-xs">
+          <p className="text-brand-400/70 text-xs">
             Bar/kitchen staff reported these items as broken, expired, or damaged. Approve to
             confirm the loss or reject to restore the stock.
           </p>
@@ -241,13 +241,13 @@ export default function VoidsTab() {
 
       <div className="grid grid-cols-3 gap-2 mb-4">
         {[
-          { label: 'Pending', value: pending.length, color: 'text-amber-400' },
+          { label: 'Pending', value: pending.length, color: 'text-brand-400' },
           { label: 'Approved', value: approved.length, color: 'text-green-400' },
           { label: 'Rejected', value: rejected.length, color: 'text-red-400' },
         ].map(({ label, value, color }) => (
           <div
             key={label}
-            className="bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-center"
+            className="bg-plum-900 border border-plum-800 rounded-xl p-2.5 text-center"
           >
             <p className={`text-lg font-bold ${color}`}>{value}</p>
             <p className="text-gray-500 text-[9px] uppercase tracking-wider">{label}</p>
@@ -256,10 +256,10 @@ export default function VoidsTab() {
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-amber-500">Loading...</div>
+        <div className="text-center py-12 text-brand-500">Loading...</div>
       ) : voids.length === 0 ? (
         <div className="text-center py-12">
-          <Trash2 size={32} className="text-gray-700 mx-auto mb-3" />
+          <Trash2 size={32} className="text-plum-700 mx-auto mb-3" />
           <p className="text-gray-500">
             No void requests for {date === todayStr() ? 'today' : date}
           </p>
@@ -269,7 +269,7 @@ export default function VoidsTab() {
           {voids.map((v) => (
             <div
               key={v.id}
-              className={`bg-gray-900 border rounded-xl p-3 ${v.status === 'pending' ? 'border-amber-500/40' : v.status === 'approved' ? 'border-green-500/20' : 'border-red-500/20'}`}
+              className={`bg-plum-900 border rounded-xl p-3 ${v.status === 'pending' ? 'border-brand-500/40' : v.status === 'approved' ? 'border-green-500/20' : 'border-red-500/20'}`}
             >
               <div className="flex items-start justify-between gap-3 mb-1.5">
                 <div>
@@ -283,7 +283,7 @@ export default function VoidsTab() {
                 </div>
                 <div className="text-right shrink-0">
                   <span
-                    className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${v.status === 'pending' ? 'bg-amber-500/20 text-amber-400' : v.status === 'approved' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}
+                    className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${v.status === 'pending' ? 'bg-brand-500/20 text-brand-400' : v.status === 'approved' ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}
                   >
                     {v.status}
                   </span>

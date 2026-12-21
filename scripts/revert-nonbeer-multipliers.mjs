@@ -1,5 +1,6 @@
 const SUPABASE_URL = 'https://qdibeyhdrcrddckouqmc.supabase.co'
-const SERVICE_KEY = 'REDACTED-SUPABASE-SERVICE-KEY'
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY
+if (!SERVICE_KEY) throw new Error('Set SUPABASE_SERVICE_ROLE_KEY (see .env.local)')
 const supabase = (await import('@supabase/supabase-js')).createClient(SUPABASE_URL, SERVICE_KEY)
 
 const BEER = '2932e856-dc5d-4fcc-9810-7f079da41342'

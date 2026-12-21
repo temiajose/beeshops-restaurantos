@@ -256,11 +256,11 @@ export default function KitchenFridgeTab() {
           value={date}
           max={todayWAT()}
           onChange={(e) => setDate(e.target.value)}
-          className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm"
+          className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm"
         />
         <button
           onClick={() => setDate(todayWAT())}
-          className={`px-3 py-2 rounded-xl text-xs font-medium ${date === todayWAT() ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400'}`}
+          className={`px-3 py-2 rounded-xl text-xs font-medium ${date === todayWAT() ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400'}`}
         >
           Today
         </button>
@@ -270,7 +270,7 @@ export default function KitchenFridgeTab() {
             d.setDate(d.getDate() - 1)
             setDate(d.toLocaleDateString('en-CA'))
           }}
-          className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white"
+          className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white"
         >
           Prev Day
         </button>
@@ -286,7 +286,7 @@ export default function KitchenFridgeTab() {
         {entries.length > 0 && (
           <button
             onClick={printReport}
-            className="flex items-center gap-1 px-3 py-2 bg-gray-800 text-gray-400 hover:text-white rounded-xl text-xs ml-auto"
+            className="flex items-center gap-1 px-3 py-2 bg-plum-800 text-gray-400 hover:text-white rounded-xl text-xs ml-auto"
           >
             <Printer size={12} /> Print
           </button>
@@ -295,15 +295,15 @@ export default function KitchenFridgeTab() {
 
       {/* KPIs */}
       <div className="grid grid-cols-3 gap-2">
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-3 text-center">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl p-3 text-center">
           <p className="text-white text-xl font-bold">{entries.length}</p>
           <p className="text-gray-500 text-[9px] uppercase tracking-wider">Entries</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-3 text-center">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl p-3 text-center">
           <p className="text-cyan-400 text-xl font-bold">{totalItems}</p>
           <p className="text-gray-500 text-[9px] uppercase tracking-wider">Items</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-3 text-center">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl p-3 text-center">
           <p className="text-red-400 text-xl font-bold">₦{totalCost.toLocaleString()}</p>
           <p className="text-gray-500 text-[9px] uppercase tracking-wider">Total Cost</p>
         </div>
@@ -311,14 +311,14 @@ export default function KitchenFridgeTab() {
 
       {/* By Waitron summary */}
       {Object.keys(byWaitron).length > 0 && (
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl p-4">
           <p className="text-white text-sm font-bold mb-2">Charged by Waitron</p>
           {Object.entries(byWaitron)
             .sort((a, b) => b[1].cost - a[1].cost)
             .map(([name, v]) => (
               <div
                 key={name}
-                className="flex items-center justify-between py-1.5 border-b border-gray-800 last:border-0"
+                className="flex items-center justify-between py-1.5 border-b border-plum-800 last:border-0"
               >
                 <span className="text-gray-300 text-sm">{name}</span>
                 <span className="text-red-400 text-sm font-bold">
@@ -334,7 +334,7 @@ export default function KitchenFridgeTab() {
         <div className="text-cyan-400 text-center py-8">Loading...</div>
       ) : entries.length === 0 ? (
         <div className="text-center py-12">
-          <Refrigerator size={32} className="text-gray-700 mx-auto mb-3" />
+          <Refrigerator size={32} className="text-plum-700 mx-auto mb-3" />
           <p className="text-gray-500">
             No fridge entries for {date === todayWAT() ? 'today' : date}
           </p>
@@ -344,7 +344,7 @@ export default function KitchenFridgeTab() {
           {entries.map((e) => (
             <div
               key={e.id}
-              className="bg-gray-900 border border-gray-800 rounded-xl p-4 flex items-center justify-between"
+              className="bg-plum-900 border border-plum-800 rounded-xl p-4 flex items-center justify-between"
             >
               <div>
                 <p className="text-white font-semibold text-sm">
@@ -374,7 +374,7 @@ export default function KitchenFridgeTab() {
       {/* Add Modal */}
       {showAdd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="bg-gray-950 border border-gray-800 rounded-2xl w-full max-w-sm p-5">
+          <div className="bg-plum-950 border border-plum-800 rounded-2xl w-full max-w-sm p-5">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-white font-bold">Record Unsold Food</h3>
               <button onClick={() => setShowAdd(false)} className="text-gray-400 hover:text-white">
@@ -388,7 +388,7 @@ export default function KitchenFridgeTab() {
               <select
                 value={form.item}
                 onChange={(e) => setForm((f) => ({ ...f, item: e.target.value }))}
-                className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl px-3 py-2.5 text-sm"
+                className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl px-3 py-2.5 text-sm"
               >
                 <option value="">Select food item...</option>
                 {foodItems.map((f) => (
@@ -400,7 +400,7 @@ export default function KitchenFridgeTab() {
               <select
                 value={form.waitron}
                 onChange={(e) => setForm((f) => ({ ...f, waitron: e.target.value }))}
-                className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl px-3 py-2.5 text-sm"
+                className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl px-3 py-2.5 text-sm"
               >
                 <option value="">Select waitron...</option>
                 {waitrons.map((w) => (
@@ -415,7 +415,7 @@ export default function KitchenFridgeTab() {
                 value={form.qty}
                 min="1"
                 onChange={(e) => setForm((f) => ({ ...f, qty: e.target.value }))}
-                className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl px-3 py-2.5 text-sm"
+                className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl px-3 py-2.5 text-sm"
               />
               {form.item && (
                 <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-3 text-center">
@@ -433,7 +433,7 @@ export default function KitchenFridgeTab() {
             <div className="flex gap-2 mt-4">
               <button
                 onClick={() => setShowAdd(false)}
-                className="flex-1 px-3 py-2 bg-gray-800 text-gray-300 rounded-xl text-sm"
+                className="flex-1 px-3 py-2 bg-plum-800 text-gray-300 rounded-xl text-sm"
               >
                 Cancel
               </button>

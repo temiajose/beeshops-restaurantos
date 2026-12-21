@@ -156,7 +156,7 @@ export default function ServiceRatingsTab() {
           value={date}
           max={todayWAT()}
           onChange={(e) => setDate(e.target.value)}
-          className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+          className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
         />
         <button
           onClick={() => {
@@ -165,8 +165,8 @@ export default function ServiceRatingsTab() {
           }}
           className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
             period === 'day' && date === todayWAT()
-              ? 'bg-amber-500 text-black'
-              : 'bg-gray-800 text-gray-400 hover:text-white'
+              ? 'bg-brand-500 text-black'
+              : 'bg-plum-800 text-gray-400 hover:text-white'
           }`}
         >
           Today
@@ -178,7 +178,7 @@ export default function ServiceRatingsTab() {
             d.setDate(d.getDate() - 1)
             setDate(d.toISOString().slice(0, 10))
           }}
-          className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white transition-colors"
+          className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white transition-colors"
         >
           Previous Day
         </button>
@@ -186,8 +186,8 @@ export default function ServiceRatingsTab() {
           onClick={() => setPeriod('week')}
           className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
             period === 'week'
-              ? 'bg-amber-500 text-black'
-              : 'bg-gray-800 text-gray-400 hover:text-white'
+              ? 'bg-brand-500 text-black'
+              : 'bg-plum-800 text-gray-400 hover:text-white'
           }`}
         >
           Weekly
@@ -196,8 +196,8 @@ export default function ServiceRatingsTab() {
           onClick={() => setPeriod('month')}
           className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
             period === 'month'
-              ? 'bg-amber-500 text-black'
-              : 'bg-gray-800 text-gray-400 hover:text-white'
+              ? 'bg-brand-500 text-black'
+              : 'bg-plum-800 text-gray-400 hover:text-white'
           }`}
         >
           Monthly
@@ -206,8 +206,8 @@ export default function ServiceRatingsTab() {
           onClick={() => setPeriod('quarter')}
           className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
             period === 'quarter'
-              ? 'bg-amber-500 text-black'
-              : 'bg-gray-800 text-gray-400 hover:text-white'
+              ? 'bg-brand-500 text-black'
+              : 'bg-plum-800 text-gray-400 hover:text-white'
           }`}
         >
           Quarterly
@@ -216,15 +216,15 @@ export default function ServiceRatingsTab() {
           onClick={() => setPeriod('year')}
           className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
             period === 'year'
-              ? 'bg-amber-500 text-black'
-              : 'bg-gray-800 text-gray-400 hover:text-white'
+              ? 'bg-brand-500 text-black'
+              : 'bg-plum-800 text-gray-400 hover:text-white'
           }`}
         >
           Annual
         </button>
         <button
           onClick={() => fetchData(period, date)}
-          className="p-2 text-gray-400 hover:text-white bg-gray-800 rounded-xl border border-gray-700"
+          className="p-2 text-gray-400 hover:text-white bg-plum-800 rounded-xl border border-plum-700"
           title="Refresh"
         >
           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
@@ -238,19 +238,19 @@ export default function ServiceRatingsTab() {
       ) : null}
 
       <div className="grid grid-cols-3 gap-3">
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
           <p className="text-gray-500 text-xs">Total</p>
           <p className="text-white text-2xl font-bold">{summary.total}</p>
           <p className="text-gray-600 text-xs mt-1">{fmtRangeLabel(period, date)}</p>
         </div>
-        <div className="bg-gray-900 border border-green-500/20 rounded-2xl p-4">
+        <div className="bg-plum-900 border border-green-500/20 rounded-2xl p-4">
           <p className="text-green-400 text-xs flex items-center gap-1">
             <ThumbsUp size={12} /> Good
           </p>
           <p className="text-green-300 text-2xl font-bold">{summary.up}</p>
           <p className="text-gray-600 text-xs mt-1">{summary.pct}% positive</p>
         </div>
-        <div className="bg-gray-900 border border-red-500/20 rounded-2xl p-4">
+        <div className="bg-plum-900 border border-red-500/20 rounded-2xl p-4">
           <p className="text-red-400 text-xs flex items-center gap-1">
             <ThumbsDown size={12} /> Bad
           </p>
@@ -261,10 +261,10 @@ export default function ServiceRatingsTab() {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+      <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
         <p className="text-white font-semibold text-sm mb-3">By Zone</p>
         {loading ? (
-          <div className="text-amber-500 text-sm">Loading…</div>
+          <div className="text-brand-500 text-sm">Loading…</div>
         ) : byZone.length === 0 ? (
           <div className="text-gray-500 text-sm">No ratings for this date.</div>
         ) : (
@@ -272,7 +272,7 @@ export default function ServiceRatingsTab() {
             {byZone.map((z) => (
               <div
                 key={z.zone}
-                className="flex items-center justify-between bg-gray-800/40 border border-gray-800 rounded-xl px-3 py-2"
+                className="flex items-center justify-between bg-plum-800/40 border border-plum-800 rounded-xl px-3 py-2"
               >
                 <div className="min-w-0">
                   <p className="text-white text-sm font-medium truncate">{z.zone}</p>

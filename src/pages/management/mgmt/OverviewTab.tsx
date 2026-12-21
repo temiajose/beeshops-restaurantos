@@ -10,7 +10,6 @@ import {
   Settings,
   BookOpen,
   ChevronRight,
-  RefreshCw,
   UtensilsCrossed,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -27,11 +26,10 @@ interface Stats {
 
 interface Props {
   stats: Stats
-  pendingCount: number
   onTabChange: (tab: string) => void
 }
 
-export default function OverviewTab({ stats, pendingCount, onTabChange }: Props) {
+export default function OverviewTab({ stats, onTabChange }: Props) {
   const navigate = useNavigate()
   const [totalTables, setTotalTables] = useState(0)
   const [totalRooms, setTotalRooms] = useState(0)
@@ -51,8 +49,8 @@ export default function OverviewTab({ stats, pendingCount, onTabChange }: Props)
       label: 'Open Orders',
       value: stats.openOrders,
       icon: ShoppingBag,
-      color: 'text-amber-400',
-      bg: 'bg-amber-400/10',
+      color: 'text-brand-400',
+      bg: 'bg-brand-400/10',
       onClick: () => onTabChange('orders'),
     },
     {
@@ -143,26 +141,12 @@ export default function OverviewTab({ stats, pendingCount, onTabChange }: Props)
   return (
     <div className="space-y-4">
       <UnassignedCustomerOrders />
-      {pendingCount > 0 && (
-        <button
-          onClick={() => onTabChange('sync')}
-          className="w-full flex items-center justify-between bg-amber-500/10 border border-amber-500/30 rounded-2xl px-4 py-3"
-        >
-          <div className="flex items-center gap-3">
-            <RefreshCw size={15} className="text-amber-400 animate-spin" />
-            <p className="text-amber-400 text-sm font-medium">
-              {pendingCount} offline change{pendingCount > 1 ? 's' : ''} pending sync
-            </p>
-          </div>
-          <span className="text-amber-400/60 text-xs">View →</span>
-        </button>
-      )}
       <div className="grid grid-cols-2 gap-4">
         {kpis.map((k) => (
           <button
             key={k.label}
             onClick={k.onClick}
-            className="bg-gray-900 rounded-2xl p-4 border border-gray-800 text-left hover:bg-gray-800 transition-colors cursor-pointer"
+            className="bg-plum-900 rounded-2xl p-4 border border-plum-800 text-left hover:bg-plum-800 transition-colors cursor-pointer"
           >
             <div className={`inline-flex p-2 rounded-lg ${k.bg} mb-2`}>
               <k.icon size={18} className={k.color} />
@@ -172,18 +156,18 @@ export default function OverviewTab({ stats, pendingCount, onTabChange }: Props)
           </button>
         ))}
       </div>
-      <div className="bg-gray-900 rounded-2xl border border-gray-800 p-4">
+      <div className="bg-plum-900 rounded-2xl border border-plum-800 p-4">
         <h3 className="text-white font-semibold mb-3">Quick Actions</h3>
         <div className="space-y-2">
           {actions.map((a) => (
             <button
               key={a.label}
               onClick={a.action}
-              className="w-full flex items-center justify-between bg-gray-800 hover:bg-gray-700 rounded-xl p-3 transition-colors"
+              className="w-full flex items-center justify-between bg-plum-800 hover:bg-plum-700 rounded-xl p-3 transition-colors"
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 bg-amber-500/10 rounded-lg flex items-center justify-center">
-                  <a.icon size={16} className="text-amber-400" />
+                <div className="w-8 h-8 bg-brand-500/10 rounded-lg flex items-center justify-center">
+                  <a.icon size={16} className="text-brand-400" />
                 </div>
                 <div className="text-left">
                   <p className="text-white text-sm font-medium">{a.label}</p>

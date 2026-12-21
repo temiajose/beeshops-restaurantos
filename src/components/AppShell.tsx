@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import SyncIndicator from './SyncIndicator'
 import { requestPushPermission } from '../hooks/usePushNotifications'
-import OfflineBanner from './OfflineBanner'
 import { supabase } from '../lib/supabase'
+import BrandLogo from './BrandLogo'
 import {
   LayoutDashboard,
   ShoppingBag,
@@ -97,7 +96,7 @@ function NavButton({
     <button
       onClick={onClick}
       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left
-        ${active ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' : 'text-gray-400 hover:text-white hover:bg-gray-800'}`}
+        ${active ? 'bg-brand-500/10 text-brand-400 border border-brand-500/20' : 'text-gray-400 hover:text-white hover:bg-plum-800'}`}
     >
       <Icon size={16} className="flex-shrink-0" />
       <span>{item.label}</span>
@@ -111,7 +110,7 @@ function TableWidget({ tables }: { tables: TableRow[] }) {
   const freeCount = tables.filter((t) => t.status === 'available').length
 
   return (
-    <div className="px-3 py-2 border-b border-gray-800">
+    <div className="px-3 py-2 border-b border-plum-800">
       <button
         type="button"
         onClick={() => setCollapsed((v) => !v)}
@@ -121,11 +120,11 @@ function TableWidget({ tables }: { tables: TableRow[] }) {
         <p className="text-gray-500 text-xs font-medium uppercase tracking-wider">Tables</p>
         <div className="flex items-center gap-2 text-[10px] text-gray-500">
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-sm bg-amber-500 inline-block" />
+            <span className="w-2 h-2 rounded-sm bg-brand-500 inline-block" />
             {occupiedCount}
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-sm bg-gray-700 inline-block" />
+            <span className="w-2 h-2 rounded-sm bg-plum-700 inline-block" />
             {freeCount}
           </span>
           <ChevronDown
@@ -152,7 +151,7 @@ function TableWidget({ tables }: { tables: TableRow[] }) {
                         key={t.id}
                         title={`${t.name} — ${t.status}`}
                         className={`w-4 h-4 rounded-sm flex items-center justify-center text-[8px] font-bold cursor-default
-                    ${t.status === 'occupied' ? 'bg-amber-500 text-black' : t.status === 'reserved' ? 'bg-red-500 text-white' : 'bg-gray-700 text-gray-400'}`}
+                    ${t.status === 'occupied' ? 'bg-brand-500 text-black' : t.status === 'reserved' ? 'bg-red-500 text-white' : 'bg-plum-700 text-gray-400'}`}
                       >
                         {t.name?.replace(/[^0-9]/g, '') || '·'}
                       </div>
@@ -164,11 +163,11 @@ function TableWidget({ tables }: { tables: TableRow[] }) {
           </div>
           <div className="flex items-center gap-3 mt-2 px-1">
             <span className="flex items-center gap-1 text-[10px] text-gray-500">
-              <span className="w-2 h-2 rounded-sm bg-amber-500 inline-block" /> {occupiedCount}{' '}
+              <span className="w-2 h-2 rounded-sm bg-brand-500 inline-block" /> {occupiedCount}{' '}
               occupied
             </span>
             <span className="flex items-center gap-1 text-[10px] text-gray-500">
-              <span className="w-2 h-2 rounded-sm bg-gray-700 inline-block" /> {freeCount} free
+              <span className="w-2 h-2 rounded-sm bg-plum-700 inline-block" /> {freeCount} free
             </span>
           </div>
         </>
@@ -223,24 +222,21 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   if (BARE_ROLES.includes(role))
     return (
-      <div className="flex flex-col min-h-screen bg-gray-950">
+      <div className="flex flex-col min-h-screen bg-plum-950">
         <div className="flex-1">{children}</div>
       </div>
     )
 
   return (
-    <div className="app-shell-root flex flex-col h-screen bg-gray-950 overflow-hidden">
-      <OfflineBanner />
+    <div className="app-shell-root flex flex-col h-screen bg-plum-950 overflow-hidden">
       <div className="app-shell-body flex flex-1 overflow-hidden">
         {/* Desktop sidebar */}
-        <aside className="app-shell-sidebar hidden lg:flex flex-col w-56 xl:w-64 bg-gray-900 border-r border-gray-800 flex-shrink-0">
-          <div className="px-4 py-4 border-b border-gray-800 flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center flex-shrink-0">
-              <Beer size={16} className="text-black" />
-            </div>
+        <aside className="app-shell-sidebar hidden lg:flex flex-col w-56 xl:w-64 bg-plum-900 border-r border-plum-800 flex-shrink-0">
+          <div className="px-4 py-4 border-b border-plum-800 flex items-center gap-3">
+            <BrandLogo size={36} className="flex-shrink-0" />
             <div className="min-w-0">
               <p className="text-white font-bold text-sm truncate">Beeshop's Place</p>
-              <p className="text-gray-400 text-xs">RestaurantOS</p>
+              <p className="text-brand-300/70 text-xs">The Hive of the Nobles</p>
             </div>
           </div>
           <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
@@ -256,24 +252,23 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           {['owner', 'general_manager', 'manager'].includes(role) && tables.length > 0 && (
             <TableWidget tables={tables} />
           )}
-          <div className="px-3 py-3 border-t border-gray-800 space-y-2">
-            <SyncIndicator />
+          <div className="px-3 py-3 border-t border-plum-800 space-y-2">
             {notifPermission !== 'granted' && (
               <button
                 onClick={handleEnableNotifications}
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 hover:bg-amber-500/20 transition-colors text-xs"
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-brand-500/10 border border-brand-500/20 text-brand-400 hover:bg-brand-500/20 transition-colors text-xs"
               >
                 <BellOff size={13} />
                 <span>Enable notifications</span>
               </button>
             )}
             <div className="flex items-center gap-2 px-3 py-2">
-              <div className="w-7 h-7 rounded-full bg-gray-700 flex items-center justify-center flex-shrink-0">
+              <div className="w-7 h-7 rounded-full bg-plum-700 flex items-center justify-center flex-shrink-0">
                 <Users size={14} className="text-gray-300" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-white text-xs font-medium truncate">{profile.full_name}</p>
-                <p className="text-amber-500 text-xs capitalize">{profile.role}</p>
+                <p className="text-brand-500 text-xs capitalize">{profile.role}</p>
               </div>
               <div className="flex items-center gap-1">
                 {notifPermission === 'granted' && (
@@ -288,9 +283,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         {/* Tablet icon sidebar */}
-        <aside className="app-shell-sidebar hidden md:flex lg:hidden flex-col w-16 bg-gray-900 border-r border-gray-800 flex-shrink-0 items-center py-4 gap-2">
-          <div className="w-9 h-9 rounded-lg bg-amber-500 flex items-center justify-center mb-2">
-            <Beer size={16} className="text-black" />
+        <aside className="app-shell-sidebar hidden md:flex lg:hidden flex-col w-16 bg-plum-900 border-r border-plum-800 flex-shrink-0 items-center py-4 gap-2">
+          <div className="mb-2">
+            <BrandLogo size={36} />
           </div>
           {navItems.map((item) => {
             const Icon = item.icon
@@ -300,18 +295,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.path}
                 onClick={() => navigate(item.path)}
                 title={item.label}
-                className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${active ? 'bg-amber-500/10 text-amber-400' : 'text-gray-500 hover:text-white hover:bg-gray-800'}`}
+                className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${active ? 'bg-brand-500/10 text-brand-400' : 'text-gray-500 hover:text-white hover:bg-plum-800'}`}
               >
                 <Icon size={18} />
               </button>
             )
           })}
           <div className="flex-1" />
-          <SyncIndicator compact />
           <button
             onClick={signOut}
             title="Sign out"
-            className="w-10 h-10 rounded-lg flex items-center justify-center text-gray-500 hover:text-white hover:bg-gray-800"
+            className="w-10 h-10 rounded-lg flex items-center justify-center text-gray-500 hover:text-white hover:bg-plum-800"
           >
             <LogOut size={16} />
           </button>
@@ -319,15 +313,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Main content */}
         <main id="main-scroll" className="flex-1 overflow-y-auto overflow-x-hidden">
-          <div className="app-shell-topbar md:hidden flex items-center justify-between px-4 py-3 bg-gray-900 border-b border-gray-800 sticky top-0 z-30">
+          <div className="app-shell-topbar md:hidden flex items-center justify-between px-4 py-3 bg-plum-900 border-b border-plum-800 sticky top-0 z-30">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-amber-500 flex items-center justify-center">
-                <Beer size={13} className="text-black" />
-              </div>
+              <BrandLogo size={28} />
               <span className="text-white font-bold text-sm">Beeshop's Place</span>
             </div>
             <div className="flex items-center gap-2">
-              <SyncIndicator compact />
               {navItems.length > 1 && (
                 <button
                   onClick={() => setDrawerOpen(true)}
@@ -346,14 +337,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {drawerOpen && (
         <div className="md:hidden fixed inset-0 z-50 flex flex-col justify-end">
           <div className="absolute inset-0 bg-black/60" onClick={() => setDrawerOpen(false)} />
-          <div className="relative bg-gray-900 rounded-t-2xl border-t border-gray-800 max-h-[85vh] flex flex-col">
+          <div className="relative bg-plum-900 rounded-t-2xl border-t border-plum-800 max-h-[85vh] flex flex-col">
             <div className="flex justify-center pt-3 pb-2 flex-shrink-0">
-              <div className="w-10 h-1 rounded-full bg-gray-700" />
+              <div className="w-10 h-1 rounded-full bg-plum-700" />
             </div>
-            <div className="flex items-center justify-between px-5 pb-3 border-b border-gray-800 flex-shrink-0">
+            <div className="flex items-center justify-between px-5 pb-3 border-b border-plum-800 flex-shrink-0">
               <div>
                 <p className="text-white font-semibold">{profile.full_name}</p>
-                <p className="text-amber-500 text-xs capitalize">{profile.role}</p>
+                <p className="text-brand-500 text-xs capitalize">{profile.role}</p>
               </div>
               <button
                 onClick={() => setDrawerOpen(false)}
@@ -371,7 +362,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     <button
                       key={item.path}
                       onClick={() => navigate(item.path)}
-                      className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-base font-medium transition-colors text-left ${active ? 'bg-amber-500/10 text-amber-400' : 'text-gray-300 active:bg-gray-800'}`}
+                      className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-base font-medium transition-colors text-left ${active ? 'bg-brand-500/10 text-brand-400' : 'text-gray-300 active:bg-plum-800'}`}
                     >
                       <Icon size={20} className="flex-shrink-0" />
                       <span>{item.label}</span>
@@ -381,14 +372,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               </nav>
             </div>
             {/* end scrollable nav */}
-            <div className="px-3 pb-6 space-y-2 flex-shrink-0 border-t border-gray-800 pt-3">
+            <div className="px-3 pb-6 space-y-2 flex-shrink-0 border-t border-plum-800 pt-3">
               {notifPermission !== 'granted' && (
                 <button
                   onClick={async () => {
                     setDrawerOpen(false)
                     await handleEnableNotifications()
                   }}
-                  className="w-full flex items-center gap-4 px-4 py-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 active:bg-amber-500/20"
+                  className="w-full flex items-center gap-4 px-4 py-3.5 rounded-xl bg-brand-500/10 border border-brand-500/20 text-brand-400 active:bg-brand-500/20"
                 >
                   <BellOff size={20} className="flex-shrink-0" />
                   <span className="font-medium">Enable notifications</span>

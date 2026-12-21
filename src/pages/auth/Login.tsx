@@ -2,8 +2,8 @@ import { useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { verifyPinServer, verifyPbkdf2 } from '../../lib/pinHash'
-import { cacheCredential, verifyOfflinePassword, verifyOfflinePin } from '../../lib/offlineAuth'
 import { Eye, EyeOff, Delete } from 'lucide-react'
+import BrandLogo from '../../components/BrandLogo'
 import type { Profile, Role } from '../../types'
 
 const EMAIL_MAX = 5
@@ -40,26 +40,6 @@ const resetAttempts = (key: string) => sessionStorage.removeItem(key)
 const fmtTime = (secs: number) => {
   const m = Math.floor(secs / 60)
   return m > 0 ? `${m}m ${secs % 60}s` : `${secs}s`
-}
-
-const setOfflineSession = (
-  profile: { id: string; full_name: string; role: string; email?: string; created_at?: string },
-  mode: 'pin' | 'password'
-) => {
-  localStorage.setItem(
-    'pin_session',
-    JSON.stringify({
-      id: profile.id,
-      full_name: profile.full_name,
-      role: profile.role,
-      email: profile.email,
-      session_type: mode,
-      created_at: profile.created_at,
-      logged_in_at: new Date().toISOString(),
-    })
-  )
-  // Let AuthContext hydrate immediately without requiring a full reload
-  window.dispatchEvent(new Event('pin_session_updated'))
 }
 
 function useLockoutTimer(
@@ -157,30 +137,9 @@ export default function Login() {
     }
     setLoading(true)
     setError(null)
-    const tryOffline = async () => {
-      const offline = await verifyOfflinePassword(email, password)
-      if (!offline) return false
-      setOfflineSession(offline.profile, 'password')
-      resetAttempts('rl_email')
-      setLoading(false)
-      window.location.replace('/dashboard')
-      return true
-    }
-
-    if (!navigator.onLine) {
-      const ok = await tryOffline()
-      if (!ok) setError('No offline password cached for this account.')
-      setLoading(false)
-      return
-    }
 
     const { data, error: err } = await supabase.auth.signInWithPassword({ email, password })
     if (err || !data?.session) {
-      // Network or credential failure — if network-related, attempt offline cache
-      if (err?.message?.toLowerCase().includes('network') || !navigator.onLine) {
-        const ok = await tryOffline()
-        if (ok) return
-      }
       const ns = recordAttempt('rl_email', EMAIL_MAX)
       if (ns.attempts >= EMAIL_MAX) {
         const rem = getRemaining(ns, EMAIL_LOCK_MS)
@@ -196,20 +155,7 @@ export default function Login() {
       return
     }
 
-    // Online success — cache credential for offline reuse
     resetAttempts('rl_email')
-    const { data: userData } = await supabase.auth.getUser()
-    const userId = userData.user?.id
-    if (userId) {
-      const { data: prof } = await supabase.from('profiles').select('*').eq('id', userId).single()
-      if (prof) {
-        try {
-          await cacheCredential(prof as unknown as Profile, 'password', password)
-        } catch (e) {
-          console.warn('cacheCredential(password) failed', e)
-        }
-      }
-    }
 
     void fetch('https://api.ipify.org?format=json')
       .then((r) => r.json())
@@ -241,26 +187,6 @@ export default function Login() {
     }
     setLoading(true)
     setError(null)
-
-    const offlineFallback = async () => {
-      const offline = await verifyOfflinePin(entered)
-      if (!offline) return null
-      setOfflineSession(offline.profile, 'pin')
-      resetAttempts('rl_pin')
-      setLoading(false)
-      window.location.replace('/dashboard')
-      return offline.profile
-    }
-
-    // Offline-first: if no network, try cached credentials immediately
-    if (!navigator.onLine) {
-      const offlineProfile = await offlineFallback()
-      if (!offlineProfile) {
-        setError('Offline login needs a prior online login on this POS (PIN not cached yet).')
-        setLoading(false)
-      }
-      return
-    }
 
     // Step 1: Server-side verify — handles plain-text and bcrypt instantly
     let data: Record<string, unknown> | null = await verifyPinServer(entered)
@@ -302,11 +228,6 @@ export default function Login() {
       | null
 
     if (!profile) {
-      // If server failed due to network, attempt offline cached login
-      if (!navigator.onLine) {
-        const offlineProfile = await offlineFallback()
-        if (offlineProfile) return
-      }
       const ns = recordAttempt('rl_pin', PIN_MAX)
       if (ns.attempts >= PIN_MAX) {
         const rem = getRemaining(ns, PIN_LOCK_MS)
@@ -347,11 +268,9 @@ export default function Login() {
       }
     }
 
-    // Normalize PIN storage: if stored as PBKDF2 hash, replace with plaintext
-    // so the server-side RPC can verify it directly next time (faster, no fallback loop)
-    if (profile.pin && profile.pin.startsWith('pbkdf2:')) {
-      void supabase.from('profiles').update({ pin: entered }).eq('id', profile.id)
-    }
+    // SECURITY: never downgrade a hashed PIN to plaintext. Legacy PBKDF2 rows
+    // stay hashed and keep using the client-side fallback until they are
+    // migrated server-side (bcrypt via pgcrypto).
 
     void fetch('https://api.ipify.org?format=json')
       .then((r) => r.json())
@@ -371,30 +290,20 @@ export default function Login() {
           })
           .select()
       )
-    try {
-      const cacheProfile: Profile = {
+    // Online-only: set PIN session directly (no offline credential cache)
+    localStorage.setItem(
+      'pin_session',
+      JSON.stringify({
         id: profile.id,
         full_name: profile.full_name,
-        role: profile.role as Role,
+        role: profile.role,
         email: profile.email,
-        pin: profile.pin,
-        is_active: true,
+        session_type: 'pin',
         created_at: profile.created_at || new Date().toISOString(),
-      }
-      await cacheCredential(cacheProfile, 'pin', entered)
-    } catch (e) {
-      console.warn('cacheCredential(pin) failed', e)
-    }
-    setOfflineSession(
-      {
-        id: profile.id,
-        full_name: profile.full_name,
-        role: profile.role as Role,
-        email: profile.email,
-        created_at: new Date().toISOString(),
-      },
-      'pin'
+        logged_in_at: new Date().toISOString(),
+      })
     )
+    window.dispatchEvent(new Event('pin_session_updated'))
     setLoading(false)
     window.location.replace('/dashboard')
   }
@@ -407,37 +316,32 @@ export default function Login() {
     if (np.length === 4) handlePinLogin(np)
   }
 
-  const _Locked = ({ time }: { time: number }) => (
-    <div className="text-center py-8">
-      <div className="w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-4">
-        <span className="text-2xl">🔒</span>
-      </div>
-      <p className="text-red-400 font-semibold mb-1">
-        {mode === 'email' ? 'Account' : 'PIN Entry'} Locked
-      </p>
-      <p className="text-gray-500 text-sm">
-        Try again in <span className="text-white font-mono">{fmtTime(time)}</span>
-      </p>
-    </div>
-  )
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-900 via-gray-900 to-gray-950 flex items-center justify-center p-4">
+    <div
+      className="min-h-screen flex items-center justify-center p-4"
+      style={{
+        background:
+          'radial-gradient(1100px 560px at 50% -10%, rgba(242,163,94,0.18), transparent 60%), linear-gradient(160deg, #1b0f1e 0%, #120a14 60%, #0a050b 100%)',
+      }}
+    >
       <div className="w-full max-w-md">
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-amber-500 mb-4">
-            <span className="text-3xl">🍺</span>
-          </div>
-          <h1 className="text-3xl font-bold text-amber-400">Beeshop's Place</h1>
-          <p className="text-gray-300 mt-1">Restaurant Operating System</p>
+        <div className="text-center mb-8">
+          <BrandLogo
+            size={140}
+            className="mx-auto mb-4 drop-shadow-[0_12px_36px_rgba(242,163,94,0.22)]"
+          />
+          <h1 className="text-3xl font-bold text-white">Beeshop's Place</h1>
+          <p className="text-brand-300 mt-1 text-sm tracking-[0.18em] uppercase">
+            The Hive of the Nobles
+          </p>
         </div>
 
         {sessionExpired && (
-          <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl px-4 py-3 mb-6 flex items-center gap-3">
-            <span className="text-amber-400 text-lg">⏱</span>
+          <div className="bg-brand-500/10 border border-brand-500/30 rounded-2xl px-4 py-3 mb-6 flex items-center gap-3">
+            <span className="text-brand-400 text-lg">⏱</span>
             <div>
-              <p className="text-amber-400 text-sm font-medium">Session expired</p>
-              <p className="text-amber-400/70 text-xs">
+              <p className="text-brand-400 text-sm font-medium">Session expired</p>
+              <p className="text-brand-400/70 text-xs">
                 You were signed out after 60 minutes of inactivity.
               </p>
             </div>
@@ -453,7 +357,7 @@ export default function Login() {
                 setError(null)
                 setPin('')
               }}
-              className="text-amber-500 hover:text-amber-400 underline"
+              className="text-brand-500 hover:text-brand-400 underline"
             >
               Sign in with email
             </button>
@@ -465,14 +369,14 @@ export default function Login() {
                 setMode('pin')
                 setError(null)
               }}
-              className="text-amber-500 hover:text-amber-400 underline"
+              className="text-brand-500 hover:text-brand-400 underline"
             >
               ← Use PIN instead
             </button>
           </p>
         )}
 
-        <div className="bg-gray-800/90 backdrop-blur rounded-2xl p-8 shadow-2xl border border-amber-500/20">
+        <div className="bg-plum-900/80 backdrop-blur rounded-3xl p-8 shadow-[0_24px_80px_rgba(0,0,0,0.55)] border border-brand-500/15">
           {error && (
             <div className="bg-red-500/10 border border-red-500/30 text-red-400 rounded-lg p-3 mb-6 text-sm">
               {error}
@@ -495,7 +399,7 @@ export default function Login() {
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@beeshops.com"
                       required
-                      className="w-full bg-gray-700 border border-gray-500 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500"
+                      className="w-full bg-plum-700 border border-gray-500 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500"
                     />
                   </div>
                   <div>
@@ -507,7 +411,7 @@ export default function Login() {
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="••••••••"
                         required
-                        className="w-full bg-gray-700 border border-gray-500 text-white rounded-xl px-4 py-3 pr-11 focus:outline-none focus:border-amber-500"
+                        className="w-full bg-plum-700 border border-gray-500 text-white rounded-xl px-4 py-3 pr-11 focus:outline-none focus:border-brand-500"
                       />
                       <button
                         type="button"
@@ -521,7 +425,7 @@ export default function Login() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-amber-500 hover:bg-amber-400 disabled:bg-amber-500/50 text-black font-semibold rounded-xl px-4 py-3 transition-colors"
+                    className="w-full bg-brand-500 hover:bg-brand-400 disabled:bg-brand-500/50 text-black font-semibold rounded-xl px-4 py-3 transition-colors"
                   >
                     {loading ? 'Signing in…' : 'Sign In'}
                   </button>
@@ -544,9 +448,9 @@ export default function Login() {
                     {[0, 1, 2, 3].map((i) => (
                       <div
                         key={i}
-                        className={`w-14 h-14 rounded-2xl border-2 flex items-center justify-center transition-all ${pin.length > i ? 'border-amber-500 bg-amber-500/10' : 'border-gray-500 bg-gray-700'}`}
+                        className={`w-14 h-14 rounded-2xl border-2 flex items-center justify-center transition-all ${pin.length > i ? 'border-brand-500 bg-brand-500/10' : 'border-gray-500 bg-plum-700'}`}
                       >
-                        {pin.length > i && <div className="w-4 h-4 rounded-full bg-amber-500" />}
+                        {pin.length > i && <div className="w-4 h-4 rounded-full bg-brand-500" />}
                       </div>
                     ))}
                   </div>
@@ -568,8 +472,8 @@ export default function Login() {
                               digit === ''
                                 ? 'opacity-0 pointer-events-none'
                                 : digit === 'del'
-                                  ? 'bg-gray-700 border border-gray-500 text-gray-300 hover:bg-gray-600 hover:text-white active:scale-95'
-                                  : 'bg-gray-700 border border-gray-500 text-white font-bold hover:bg-amber-500/20 hover:border-amber-500 active:scale-95'
+                                  ? 'bg-plum-700 border border-gray-500 text-gray-300 hover:bg-gray-600 hover:text-white active:scale-95'
+                                  : 'bg-plum-700 border border-gray-500 text-white font-bold hover:bg-brand-500/20 hover:border-brand-500 active:scale-95'
                             }`}
                           >
                             {digit === 'del' ? <Delete size={20} className="mx-auto" /> : digit}
@@ -579,7 +483,7 @@ export default function Login() {
                     ))}
                   </div>
                   {loading && (
-                    <div className="text-center mt-6 text-amber-500 text-sm">Verifying PIN...</div>
+                    <div className="text-center mt-6 text-brand-500 text-sm">Verifying PIN...</div>
                   )}
                   <button
                     onClick={() => {
@@ -596,7 +500,7 @@ export default function Login() {
           )}
         </div>
         <p className="text-center text-gray-600 text-sm mt-6">
-          RestaurantOS v1.0 — Beeshop's Place Lounge
+          RestaurantOS v1.0 · Beeshop's Place Lounge &amp; Restaurant
         </p>
       </div>
     </div>

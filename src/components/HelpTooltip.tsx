@@ -92,10 +92,10 @@ export function HelpTooltip({ tips, storageKey }: Props) {
               ),
             }}
           >
-            <div className="w-4 h-4 bg-amber-500 rotate-45 translate-y-1" />
+            <div className="w-4 h-4 bg-brand-500 rotate-45 translate-y-1" />
           </div>
-          <div className="bg-gray-900 border border-amber-500/40 rounded-2xl shadow-2xl overflow-hidden">
-            <div className="bg-amber-500 px-4 py-2.5 flex items-center justify-between">
+          <div className="bg-plum-900 border border-brand-500/40 rounded-2xl shadow-2xl overflow-hidden">
+            <div className="bg-brand-500 px-4 py-2.5 flex items-center justify-between">
               <span className="text-black font-bold text-sm">{current.title}</span>
               <button onClick={close} className="text-black/60 hover:text-black">
                 <X size={15} />
@@ -112,14 +112,14 @@ export function HelpTooltip({ tips, storageKey }: Props) {
                 {step > 0 && (
                   <button
                     onClick={prev}
-                    className="flex items-center gap-1 text-xs text-gray-400 hover:text-white px-2 py-1 rounded-lg bg-gray-800"
+                    className="flex items-center gap-1 text-xs text-gray-400 hover:text-white px-2 py-1 rounded-lg bg-plum-800"
                   >
                     <ChevronLeft size={13} /> Prev
                   </button>
                 )}
                 <button
                   onClick={next}
-                  className="flex items-center gap-1 text-xs bg-amber-500 hover:bg-amber-400 text-black font-bold px-3 py-1.5 rounded-lg"
+                  className="flex items-center gap-1 text-xs bg-brand-500 hover:bg-brand-400 text-black font-bold px-3 py-1.5 rounded-lg"
                 >
                   {step < tips.length - 1 ? (
                     <>
@@ -137,7 +137,7 @@ export function HelpTooltip({ tips, storageKey }: Props) {
                 <button
                   key={i}
                   onClick={() => setStep(i)}
-                  className={`w-1.5 h-1.5 rounded-full transition-colors ${i === step ? 'bg-amber-500' : 'bg-gray-700'}`}
+                  className={`w-1.5 h-1.5 rounded-full transition-colors ${i === step ? 'bg-brand-500' : 'bg-plum-700'}`}
                 />
               ))}
             </div>
@@ -155,7 +155,7 @@ export function HelpTooltip({ tips, storageKey }: Props) {
           setStep(0)
           setOpen(true)
         }}
-        className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-xl border bg-gray-800 text-gray-400 hover:text-white border-gray-700 transition-colors"
+        className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-xl border bg-plum-800 text-gray-400 hover:text-white border-plum-700 transition-colors"
       >
         <HelpCircle size={13} />
         <span className="hidden sm:inline">Help</span>

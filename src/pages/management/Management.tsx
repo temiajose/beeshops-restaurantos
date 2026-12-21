@@ -11,7 +11,6 @@ import {
   DollarSign,
   Settings,
   AlertTriangle,
-  RefreshCw,
   UtensilsCrossed,
   Shield,
   Beer,
@@ -38,17 +37,12 @@ import PayrollTab from './mgmt/PayrollTab'
 import KitchenFridgeTab from './mgmt/KitchenFridgeTab'
 import StationSalesTab from './mgmt/StationSalesTab'
 import { useLateOrders } from '../../hooks/useLateOrders'
-import { useSyncStatus } from '../../hooks/useSyncStatus'
-import { useVisibilityInterval } from '../../hooks/useVisibilityInterval'
-import type { SyncQueueEntry } from '../../lib/db'
-import { getPendingQueue } from '../../lib/db'
 import { HelpTooltip } from '../../components/HelpTooltip'
 
 import OverviewTab from './mgmt/OverviewTab'
 import OpenOrdersTab from './mgmt/OpenOrdersTab'
 import CctvPanel from '../executive/exec/CctvPanel'
 import type { CvData } from '../executive/exec/types'
-import SyncTab from './mgmt/SyncTab'
 import SettingsTab from './mgmt/SettingsTab'
 import ActivityLogTab from './mgmt/ActivityLogTab'
 import MainStoreSummaryTab from './mgmt/MainStoreSummaryTab'
@@ -102,7 +96,6 @@ const TABS = [
   { id: 'ratings', label: 'Ratings', icon: ThumbsUp },
   { id: 'settings', label: 'Alert Threshold', icon: Settings },
   { id: 'cctv', label: 'CV', icon: Camera },
-  { id: 'sync', label: 'Sync', icon: RefreshCw },
   { id: 'activity', label: 'Activity Log', icon: Shield },
 ] as const
 
@@ -133,9 +126,6 @@ export default function Management() {
     const { start, end } = activityWindow(activityDate)
     return { start: start.toISOString(), end: end.toISOString() }
   }, [activityDate])
-  const { status: syncStatus, pendingCount, lastSynced, manualSync } = useSyncStatus()
-
-  const [syncQueue, setSyncQueue] = useState<SyncQueueEntry[]>([])
   const [stats, setStats] = useState<Stats>({
     openOrders: 0,
     occupiedTables: 0,
@@ -346,19 +336,6 @@ export default function Management() {
     }
   }, [activeTab, fetchCvData])
 
-  useEffect(() => {
-    const load = async () => {
-      const q = await getPendingQueue()
-      setSyncQueue(q || [])
-    }
-    load()
-    // Poll queue only while tab is active (reduces background egress).
-  }, [])
-  useVisibilityInterval(async () => {
-    const q = await getPendingQueue()
-    setSyncQueue(q || [])
-  }, 30_000)
-
   const resolveAlert = async (id: string) => {
     await supabase.from('cv_alerts').update({ resolved: true }).eq('id', id)
     setCvData((prev) => ({
@@ -422,16 +399,10 @@ export default function Management() {
       description:
         'Configure the late order alert threshold — how many minutes before an unfulfilled order triggers a warning banner for management and the Supervisor.',
     },
-    {
-      id: 'mgmt-sync',
-      title: 'Sync Tab',
-      description:
-        'Shows the offline sync queue — any writes that could not reach Supabase while offline are queued here and retried automatically when connectivity is restored. Tap Manual Sync to force an immediate retry.',
-    },
   ]
 
   return (
-    <div className="min-h-full bg-gray-950">
+    <div className="min-h-full bg-plum-950">
       <WaiterCalls />
 
       {/* Late Orders Banner */}
@@ -491,14 +462,14 @@ export default function Management() {
       )}
 
       {/* Rave Mode Toggle */}
-      <div className="bg-gray-900 border-b border-gray-800 px-4 py-2 flex items-center gap-3">
+      <div className="bg-plum-900 border-b border-plum-800 px-4 py-2 flex items-center gap-3">
         <button
           onClick={toggleRaveMode}
           disabled={togglingRave}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm transition-all ${
             raveMode
               ? 'bg-pink-600 text-white shadow-lg shadow-pink-500/30 animate-pulse'
-              : 'bg-gray-800 text-gray-400 hover:text-white border border-gray-700'
+              : 'bg-plum-800 text-gray-400 hover:text-white border border-plum-700'
           }`}
         >
           <Music size={18} className={raveMode ? 'animate-spin' : ''} />
@@ -512,7 +483,7 @@ export default function Management() {
       </div>
 
       {/* Tab bar */}
-      <div className="flex border-b border-gray-800 bg-gray-900 px-4 overflow-x-auto items-center">
+      <div className="flex border-b border-plum-800 bg-plum-900 px-4 overflow-x-auto items-center">
         <div className="ml-auto pl-2 py-1 shrink-0">
           <HelpTooltip tips={helpTips} />
         </div>
@@ -522,7 +493,7 @@ export default function Management() {
             onClick={() => setActiveTab(t.id)}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
               activeTab === t.id
-                ? 'border-amber-500 text-amber-500'
+                ? 'border-brand-500 text-brand-500'
                 : 'border-transparent text-gray-400 hover:text-white'
             }`}
           >
@@ -535,11 +506,7 @@ export default function Management() {
       {/* Tab content */}
       <div className="p-4">
         {activeTab === 'overview' && (
-          <OverviewTab
-            stats={stats}
-            pendingCount={pendingCount}
-            onTabChange={(id) => setActiveTab(id as TabId)}
-          />
+          <OverviewTab stats={stats} onTabChange={(id) => setActiveTab(id as TabId)} />
         )}
         {activeTab === 'shifts' && <ShiftManager onRefreshStats={fetchStats} />}
         {activeTab === 'tables' && <TableAssignment />}
@@ -567,15 +534,6 @@ export default function Management() {
         {activeTab === 'voids' && <VoidsTab />}
         {activeTab === 'ratings' && <ServiceRatingsTab />}
         {activeTab === 'cctv' && <CctvPanel cvData={cvData} onResolve={resolveAlert} />}
-        {activeTab === 'sync' && (
-          <SyncTab
-            syncStatus={syncStatus}
-            pendingCount={pendingCount}
-            lastSynced={lastSynced}
-            syncQueue={syncQueue}
-            onManualSync={manualSync}
-          />
-        )}
         {activeTab === 'activity' && (
           <div>
             <div className="flex items-center gap-3 mb-4">
@@ -584,14 +542,14 @@ export default function Management() {
                 value={activityDate}
                 max={new Date().toISOString().slice(0, 10)}
                 onChange={(e) => setActivityDate(e.target.value)}
-                className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
               />
               <button
                 onClick={() => setActivityDate(new Date().toISOString().slice(0, 10))}
                 className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
                   activityDate === new Date().toISOString().slice(0, 10)
-                    ? 'bg-amber-500 text-black'
-                    : 'bg-gray-800 text-gray-400 hover:text-white'
+                    ? 'bg-brand-500 text-black'
+                    : 'bg-plum-800 text-gray-400 hover:text-white'
                 }`}
               >
                 Today
@@ -602,7 +560,7 @@ export default function Management() {
                   d.setDate(d.getDate() - 1)
                   setActivityDate(d.toISOString().slice(0, 10))
                 }}
-                className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white transition-colors"
+                className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white transition-colors"
               >
                 Previous Day
               </button>

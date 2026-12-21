@@ -631,7 +631,7 @@ export default function WaitronOrdersTab() {
 
   return (
     <div>
-      <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 mb-4">
+      <div className="bg-plum-900 border border-plum-800 rounded-xl p-4 mb-4">
         <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
           <div>
             <p className="text-white text-sm font-semibold">Export waitron sales (CSV)</p>
@@ -649,7 +649,7 @@ export default function WaitronOrdersTab() {
               value={rangeStart}
               max={rangeEnd || todayWAT()}
               onChange={(e) => setRangeStart(e.target.value)}
-              className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+              className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
             />
           </label>
           <label className="block">
@@ -660,13 +660,13 @@ export default function WaitronOrdersTab() {
               min={rangeStart}
               max={todayWAT()}
               onChange={(e) => setRangeEnd(e.target.value)}
-              className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+              className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
             />
           </label>
           <button
             onClick={exportRangeCsv}
             disabled={exporting || !rangeStart || !rangeEnd}
-            className="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-black hover:bg-amber-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-500 text-black hover:bg-brand-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {exporting ? 'Exporting…' : 'Export CSV'}
           </button>
@@ -687,11 +687,11 @@ export default function WaitronOrdersTab() {
           value={date}
           max={todayWAT()}
           onChange={(e) => setDate(e.target.value)}
-          className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+          className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
         />
         <button
           onClick={() => setDate(todayWAT())}
-          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === todayWAT() ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === todayWAT() ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
         >
           Today
         </button>
@@ -701,17 +701,17 @@ export default function WaitronOrdersTab() {
             d.setDate(d.getDate() - 1)
             setDate(d.toISOString().slice(0, 10))
           }}
-          className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white transition-colors"
+          className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white transition-colors"
         >
           Prev Day
         </button>
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-amber-500">Loading...</div>
+        <div className="text-center py-12 text-brand-500">Loading...</div>
       ) : shifts.length === 0 ? (
         <div className="text-center py-12">
-          <Users size={32} className="text-gray-700 mx-auto mb-3" />
+          <Users size={32} className="text-plum-700 mx-auto mb-3" />
           <p className="text-gray-500">No staff worked on {date}</p>
         </div>
       ) : (
@@ -725,7 +725,7 @@ export default function WaitronOrdersTab() {
               <button
                 key={s.staff_id}
                 onClick={() => fetchOrders(s.staff_id)}
-                className={`w-full text-left bg-gray-900 border rounded-xl p-3 transition-colors ${selectedStaff === s.staff_id ? 'border-amber-500 bg-amber-500/5' : 'border-gray-800 hover:border-gray-700'}`}
+                className={`w-full text-left bg-plum-900 border rounded-xl p-3 transition-colors ${selectedStaff === s.staff_id ? 'border-brand-500 bg-brand-500/5' : 'border-plum-800 hover:border-plum-700'}`}
               >
                 <p className="text-white text-sm font-semibold">{s.staff_name}</p>
                 <p className="text-gray-500 text-xs capitalize">{s.role}</p>
@@ -750,7 +750,7 @@ export default function WaitronOrdersTab() {
                 <p className="text-gray-500 text-sm">Select a staff member to view their orders</p>
               </div>
             ) : ordersLoading ? (
-              <div className="text-center py-12 text-amber-500">Loading orders...</div>
+              <div className="text-center py-12 text-brand-500">Loading orders...</div>
             ) : (
               <div>
                 <div className="flex items-center justify-between mb-3">
@@ -766,7 +766,7 @@ export default function WaitronOrdersTab() {
                   {orders.length > 0 && (
                     <button
                       onClick={printWaitronReport}
-                      className="flex items-center gap-1 px-3 py-2 bg-gray-800 text-gray-400 hover:text-white rounded-xl text-xs transition-colors"
+                      className="flex items-center gap-1 px-3 py-2 bg-plum-800 text-gray-400 hover:text-white rounded-xl text-xs transition-colors"
                     >
                       <Printer size={12} /> Print Report
                     </button>
@@ -797,14 +797,14 @@ export default function WaitronOrdersTab() {
                             PAID
                           </span>
                         ) : (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-brand-500/10 text-brand-400 border border-brand-500/20">
                             OPEN
                           </span>
                         )
                       return (
                         <div
                           key={o.id}
-                          className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden"
+                          className="bg-plum-900 border border-plum-800 rounded-xl overflow-hidden"
                         >
                           <div className="px-4 py-2.5 flex items-center justify-between">
                             <div className="flex items-center gap-2">
@@ -813,14 +813,14 @@ export default function WaitronOrdersTab() {
                                 {o.tables?.name || o.order_type}
                               </span>
                               {zone && (
-                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-400">
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-plum-800 text-gray-400">
                                   {zone}
                                 </span>
                               )}
                               {statusLabel}
                             </div>
                             <div className="text-right">
-                              <p className="text-amber-400 font-bold text-sm">
+                              <p className="text-brand-400 font-bold text-sm">
                                 ₦{getNetOrderAmount(o).toLocaleString()}
                               </p>
                               <p className="text-gray-500 text-[10px]">
@@ -833,7 +833,7 @@ export default function WaitronOrdersTab() {
                               </p>
                             </div>
                           </div>
-                          <div className="px-4 py-2 bg-gray-950 border-t border-gray-800">
+                          <div className="px-4 py-2 bg-plum-950 border-t border-plum-800">
                             <table className="w-full text-xs">
                               <tbody>
                                 {validItems(o.order_items).map((item, i) => (

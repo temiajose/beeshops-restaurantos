@@ -281,11 +281,11 @@ export default function MenuManagement({ onBack }: Props) {
       Drinks: 'bg-blue-500/20 text-blue-400',
       Cocktails: 'bg-pink-500/20 text-pink-400',
       Wine: 'bg-purple-500/20 text-purple-400',
-      Spirits: 'bg-amber-500/20 text-amber-400',
+      Spirits: 'bg-brand-500/20 text-brand-400',
       'Soft Drinks': 'bg-cyan-500/20 text-cyan-400',
       Grills: 'bg-orange-500/20 text-orange-400',
     }
-    return name ? colors[name] || 'bg-gray-700 text-gray-400' : 'bg-gray-700 text-gray-400'
+    return name ? colors[name] || 'bg-plum-700 text-gray-400' : 'bg-plum-700 text-gray-400'
   }
 
   const destinationLabel = (dest?: string) => {
@@ -293,15 +293,15 @@ export default function MenuManagement({ onBack }: Props) {
     if (dest === 'griller')
       return { label: 'Griller', className: 'bg-orange-500/20 text-orange-400' }
     if (dest === 'shisha') return { label: 'Shisha', className: 'bg-rose-500/20 text-rose-400' }
-    if (dest === 'games') return { label: 'Games', className: 'bg-amber-500/20 text-amber-400' }
+    if (dest === 'games') return { label: 'Games', className: 'bg-brand-500/20 text-brand-400' }
     if (dest === 'mixologist')
       return { label: 'Mixologist', className: 'bg-emerald-500/20 text-emerald-400' }
     return { label: 'Bar', className: 'bg-blue-500/20 text-blue-400' }
   }
 
   return (
-    <div className="min-h-full bg-gray-950">
-      <div className="bg-gray-900 border-b border-gray-800 px-4 py-3 flex items-center justify-between">
+    <div className="min-h-full bg-plum-950">
+      <div className="bg-plum-900 border-b border-plum-800 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button onClick={onBack} className="text-gray-400 hover:text-white">
             <ArrowLeft size={20} />
@@ -316,30 +316,30 @@ export default function MenuManagement({ onBack }: Props) {
         {view === 'items' ? (
           <button
             onClick={openAddItem}
-            className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-black font-bold px-3 py-1.5 rounded-xl text-xs"
+            className="flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-bold px-3 py-1.5 rounded-xl text-xs"
           >
             <Plus size={14} /> Add Item
           </button>
         ) : (
           <button
             onClick={openAddCat}
-            className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-black font-bold px-3 py-1.5 rounded-xl text-xs"
+            className="flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-bold px-3 py-1.5 rounded-xl text-xs"
           >
             <Plus size={14} /> Add Category
           </button>
         )}
       </div>
 
-      <div className="bg-gray-900 border-b border-gray-800 px-4 flex gap-1 py-2">
+      <div className="bg-plum-900 border-b border-plum-800 px-4 flex gap-1 py-2">
         <button
           onClick={() => setView('items')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${view === 'items' ? 'bg-amber-500 text-black' : 'text-gray-400 hover:text-white'}`}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${view === 'items' ? 'bg-brand-500 text-black' : 'text-gray-400 hover:text-white'}`}
         >
           Menu Items
         </button>
         <button
           onClick={() => setView('categories')}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${view === 'categories' ? 'bg-amber-500 text-black' : 'text-gray-400 hover:text-white'}`}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${view === 'categories' ? 'bg-brand-500 text-black' : 'text-gray-400 hover:text-white'}`}
         >
           <Tag size={14} /> Categories
         </button>
@@ -347,7 +347,7 @@ export default function MenuManagement({ onBack }: Props) {
 
       <div className="p-6">
         {loading ? (
-          <div className="text-amber-500 text-center py-12">Loading...</div>
+          <div className="text-brand-500 text-center py-12">Loading...</div>
         ) : view === 'items' ? (
           <>
             <div className="space-y-3 mb-6">
@@ -360,7 +360,7 @@ export default function MenuManagement({ onBack }: Props) {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search menu items..."
-                  className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl pl-11 pr-5 py-3 focus:outline-none focus:border-amber-500 text-base"
+                  className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl pl-11 pr-5 py-3 focus:outline-none focus:border-brand-500 text-base"
                 />
               </div>
               <div className="flex gap-2 overflow-x-auto pb-1">
@@ -368,7 +368,7 @@ export default function MenuManagement({ onBack }: Props) {
                   <button
                     key={cat}
                     onClick={() => setFilterCat(cat)}
-                    className={`px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${filterCat === cat ? 'bg-amber-500 text-black' : 'bg-gray-900 border border-gray-800 text-gray-400 hover:text-white'}`}
+                    className={`px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${filterCat === cat ? 'bg-brand-500 text-black' : 'bg-plum-900 border border-plum-800 text-gray-400 hover:text-white'}`}
                   >
                     {cat}
                   </button>
@@ -382,9 +382,9 @@ export default function MenuManagement({ onBack }: Props) {
                 {filtered.map((item) => (
                   <div
                     key={item.id}
-                    className={`bg-gray-900 border rounded-xl p-4 flex items-center justify-between gap-3 ${item.is_available ? 'border-gray-800' : 'border-gray-800 opacity-50'}`}
+                    className={`bg-plum-900 border rounded-xl p-4 flex items-center justify-between gap-3 ${item.is_available ? 'border-plum-800' : 'border-plum-800 opacity-50'}`}
                   >
-                    <div className="w-12 h-12 rounded-xl bg-gray-800 border border-gray-700 overflow-hidden flex items-center justify-center shrink-0">
+                    <div className="w-12 h-12 rounded-xl bg-plum-800 border border-plum-700 overflow-hidden flex items-center justify-center shrink-0">
                       {item.image_url ? (
                         <img
                           src={item.image_url}
@@ -405,7 +405,7 @@ export default function MenuManagement({ onBack }: Props) {
                         </span>
                       </div>
                       <h3 className="text-white font-medium text-sm truncate">{item.name}</h3>
-                      <p className="text-amber-400 font-bold text-sm">
+                      <p className="text-brand-400 font-bold text-sm">
                         ₦{item.price.toLocaleString()}
                       </p>
                       {item.rave_price != null && (
@@ -441,7 +441,7 @@ export default function MenuManagement({ onBack }: Props) {
               return (
                 <div
                   key={cat.id}
-                  className="bg-gray-900 border border-gray-800 rounded-xl p-4 flex items-center justify-between"
+                  className="bg-plum-900 border border-plum-800 rounded-xl p-4 flex items-center justify-between"
                 >
                   <div>
                     <h3 className="text-white font-semibold">{cat.name}</h3>
@@ -470,8 +470,8 @@ export default function MenuManagement({ onBack }: Props) {
       {showItemModal && (
         <div className="fixed inset-0 bg-black/80 z-50 p-4 overflow-y-auto">
           <div className="min-h-full flex items-start justify-center py-6">
-            <div className="bg-gray-900 rounded-2xl w-full max-w-md border border-gray-800 flex flex-col max-h-[calc(100vh-4rem)]">
-              <div className="flex items-center justify-between p-5 border-b border-gray-800 shrink-0">
+            <div className="bg-plum-900 rounded-2xl w-full max-w-md border border-plum-800 flex flex-col max-h-[calc(100vh-4rem)]">
+              <div className="flex items-center justify-between p-5 border-b border-plum-800 shrink-0">
                 <h3 className="text-white font-bold">
                   {editingItem ? 'Edit Menu Item' : 'Add Menu Item'}
                 </h3>
@@ -490,7 +490,7 @@ export default function MenuManagement({ onBack }: Props) {
                   <input
                     value={itemForm.name}
                     onChange={(e) => setItemForm({ ...itemForm, name: e.target.value })}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500"
                     placeholder="e.g. Jollof Rice & Chicken"
                   />
                 </div>
@@ -501,7 +501,7 @@ export default function MenuManagement({ onBack }: Props) {
                   <select
                     value={itemForm.category_id}
                     onChange={(e) => setItemForm({ ...itemForm, category_id: e.target.value })}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500"
                   >
                     <option value="">-- Select category --</option>
                     {categories.map((cat) => (
@@ -519,7 +519,7 @@ export default function MenuManagement({ onBack }: Props) {
                     type="number"
                     value={itemForm.price}
                     onChange={(e) => setItemForm({ ...itemForm, price: e.target.value })}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500"
                     placeholder="0"
                   />
                 </div>
@@ -531,7 +531,7 @@ export default function MenuManagement({ onBack }: Props) {
                     type="number"
                     value={itemForm.rave_price}
                     onChange={(e) => setItemForm({ ...itemForm, rave_price: e.target.value })}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500"
                     placeholder="Leave empty for no rave pricing"
                   />
                   <p className="text-gray-500 text-xs mt-1">
@@ -546,17 +546,17 @@ export default function MenuManagement({ onBack }: Props) {
                     value={itemForm.description}
                     onChange={(e) => setItemForm({ ...itemForm, description: e.target.value })}
                     rows={2}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 resize-none text-sm"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 resize-none text-sm"
                     placeholder="Optional description..."
                   />
                 </div>
-                <div className="bg-gray-800 border border-gray-700 rounded-xl p-4">
+                <div className="bg-plum-800 border border-plum-700 rounded-xl p-4">
                   <div className="flex items-center justify-between gap-3 mb-3">
                     <div>
                       <p className="text-white text-sm font-semibold">Item photo</p>
                       <p className="text-gray-500 text-xs">Shows on the public menu QR page</p>
                     </div>
-                    <div className="w-14 h-14 rounded-xl bg-gray-900 border border-gray-700 overflow-hidden flex items-center justify-center shrink-0">
+                    <div className="w-14 h-14 rounded-xl bg-plum-900 border border-plum-700 overflow-hidden flex items-center justify-center shrink-0">
                       {itemForm.image_url ? (
                         <img
                           src={itemForm.image_url}
@@ -579,7 +579,7 @@ export default function MenuManagement({ onBack }: Props) {
                         if (f) void uploadMenuImage(f)
                         e.currentTarget.value = ''
                       }}
-                      className="block w-full text-xs text-gray-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gray-700 file:text-white hover:file:bg-gray-600"
+                      className="block w-full text-xs text-gray-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-plum-700 file:text-white hover:file:bg-gray-600"
                     />
                   </div>
                   {!editingItem ? (
@@ -588,7 +588,7 @@ export default function MenuManagement({ onBack }: Props) {
                     </p>
                   ) : null}
                 </div>
-                <div className="flex items-center justify-between bg-gray-800 rounded-xl px-4 py-3">
+                <div className="flex items-center justify-between bg-plum-800 rounded-xl px-4 py-3">
                   <span className="text-white text-sm">Available on menu</span>
                   <button
                     onClick={() =>
@@ -605,7 +605,7 @@ export default function MenuManagement({ onBack }: Props) {
                 <button
                   onClick={saveItem}
                   disabled={saving}
-                  className="w-full bg-amber-500 hover:bg-amber-400 disabled:bg-gray-700 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2"
+                  className="w-full bg-brand-500 hover:bg-brand-400 disabled:bg-plum-700 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2"
                 >
                   <Save size={16} /> {saving ? 'Saving...' : 'Save Item'}
                 </button>
@@ -618,8 +618,8 @@ export default function MenuManagement({ onBack }: Props) {
       {showCatModal && (
         <div className="fixed inset-0 bg-black/80 z-50 p-4 overflow-y-auto">
           <div className="min-h-full flex items-start justify-center py-6">
-            <div className="bg-gray-900 rounded-2xl w-full max-w-sm border border-gray-800 flex flex-col max-h-[calc(100vh-4rem)]">
-              <div className="flex items-center justify-between p-5 border-b border-gray-800 shrink-0">
+            <div className="bg-plum-900 rounded-2xl w-full max-w-sm border border-plum-800 flex flex-col max-h-[calc(100vh-4rem)]">
+              <div className="flex items-center justify-between p-5 border-b border-plum-800 shrink-0">
                 <h3 className="text-white font-bold">
                   {editingCat ? 'Edit Category' : 'Add Category'}
                 </h3>
@@ -638,7 +638,7 @@ export default function MenuManagement({ onBack }: Props) {
                   <input
                     value={catForm.name}
                     onChange={(e) => setCatForm({ ...catForm, name: e.target.value })}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500"
                     placeholder="e.g. Grills"
                   />
                 </div>
@@ -658,7 +658,7 @@ export default function MenuManagement({ onBack }: Props) {
                       <button
                         key={val}
                         onClick={() => setCatForm({ ...catForm, destination: val })}
-                        className={`py-3 rounded-xl text-sm font-medium border-2 transition-all ${catForm.destination === val ? `border-${color}-500 bg-${color}-500/10 text-${color}-400` : 'border-gray-700 bg-gray-800 text-gray-400'}`}
+                        className={`py-3 rounded-xl text-sm font-medium border-2 transition-all ${catForm.destination === val ? `border-${color}-500 bg-${color}-500/10 text-${color}-400` : 'border-plum-700 bg-plum-800 text-gray-400'}`}
                       >
                         {label}
                       </button>
@@ -668,7 +668,7 @@ export default function MenuManagement({ onBack }: Props) {
                 <button
                   onClick={saveCat}
                   disabled={saving}
-                  className="w-full bg-amber-500 hover:bg-amber-400 disabled:bg-gray-700 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2"
+                  className="w-full bg-brand-500 hover:bg-brand-400 disabled:bg-plum-700 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2"
                 >
                   <Save size={16} /> {saving ? 'Saving...' : 'Save Category'}
                 </button>

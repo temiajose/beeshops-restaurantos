@@ -18,12 +18,12 @@ interface LogEntry {
 const ACTION_COLOR: Record<string, string> = {
   LOGIN_EMAIL: 'text-green-400 bg-green-500/10',
   LOGIN_PIN: 'text-green-400 bg-green-500/10',
-  LOGOUT: 'text-gray-400 bg-gray-700',
-  SESSION_TIMEOUT: 'text-gray-400 bg-gray-700',
+  LOGOUT: 'text-gray-400 bg-plum-700',
+  SESSION_TIMEOUT: 'text-gray-400 bg-plum-700',
   MFA_VERIFIED: 'text-blue-400 bg-blue-500/10',
-  ORDER_CREATED: 'text-amber-400 bg-amber-500/10',
+  ORDER_CREATED: 'text-brand-400 bg-brand-500/10',
   ORDER_PAID: 'text-emerald-400 bg-emerald-500/10',
-  ORDER_UPDATED: 'text-amber-300 bg-amber-500/10',
+  ORDER_UPDATED: 'text-brand-300 bg-brand-500/10',
   CASH_SALE: 'text-emerald-400 bg-emerald-500/10',
   VOID_ITEM: 'text-red-400 bg-red-500/10',
   VOID_ORDER: 'text-red-400 bg-red-500/10',
@@ -193,7 +193,7 @@ export default function ActivityLogTab({ dateRange }: Props) {
     <div className="space-y-3">
       {/* Controls */}
       <div className="flex gap-2 flex-wrap">
-        <div className="flex items-center gap-2 flex-1 min-w-[200px] bg-gray-900 border border-gray-800 rounded-xl px-3 py-2 focus-within:border-amber-500 transition-colors">
+        <div className="flex items-center gap-2 flex-1 min-w-[200px] bg-plum-900 border border-plum-800 rounded-xl px-3 py-2 focus-within:border-brand-500 transition-colors">
           <Search size={14} className="text-gray-500 shrink-0" />
           <input
             value={search}
@@ -207,19 +207,19 @@ export default function ActivityLogTab({ dateRange }: Props) {
         </div>
         <button
           onClick={() => void fetchLog()}
-          className="relative p-2 bg-gray-900 border border-gray-800 rounded-xl text-gray-400 hover:text-white"
+          className="relative p-2 bg-plum-900 border border-plum-800 rounded-xl text-gray-400 hover:text-white"
           title="Refresh log"
         >
           <RefreshCw size={15} />
           {newCount > 0 && (
-            <span className="absolute -top-1 -right-1 bg-amber-500 text-black text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+            <span className="absolute -top-1 -right-1 bg-brand-500 text-black text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
               {newCount > 9 ? '9+' : newCount}
             </span>
           )}
         </button>
         <button
           onClick={exportCSV}
-          className="p-2 bg-gray-900 border border-gray-800 rounded-xl text-gray-400 hover:text-white"
+          className="p-2 bg-plum-900 border border-plum-800 rounded-xl text-gray-400 hover:text-white"
         >
           <Download size={15} />
         </button>
@@ -234,7 +234,7 @@ export default function ActivityLogTab({ dateRange }: Props) {
               setActionFilter(a)
               setPage(0)
             }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${actionFilter === a ? 'bg-amber-500 text-black' : 'bg-gray-900 border border-gray-800 text-gray-400 hover:text-white'}`}
+            className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${actionFilter === a ? 'bg-brand-500 text-black' : 'bg-plum-900 border border-plum-800 text-gray-400 hover:text-white'}`}
           >
             {a}
           </button>
@@ -280,11 +280,11 @@ export default function ActivityLogTab({ dateRange }: Props) {
       ) : (
         <div className="space-y-1">
           {paged.map((entry) => {
-            const colorClass = ACTION_COLOR[entry.action] || 'text-gray-300 bg-gray-800'
+            const colorClass = ACTION_COLOR[entry.action] || 'text-gray-300 bg-plum-800'
             return (
               <div
                 key={entry.id}
-                className="bg-gray-900 border border-gray-800 rounded-xl px-3 py-2.5 flex items-start gap-3"
+                className="bg-plum-900 border border-plum-800 rounded-xl px-3 py-2.5 flex items-start gap-3"
               >
                 <span
                   className={`text-[10px] font-bold px-2 py-1 rounded-lg whitespace-nowrap shrink-0 ${colorClass}`}

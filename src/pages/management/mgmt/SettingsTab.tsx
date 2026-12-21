@@ -38,17 +38,17 @@ export default function SettingsTab({ threshold, setThreshold }: Props) {
 
   return (
     <div className="p-4 space-y-4 max-w-md">
-      <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+      <div className="bg-plum-900 border border-plum-800 rounded-2xl p-5">
         <h3 className="text-white font-bold mb-1 flex items-center gap-2">
-          <Clock size={16} className="text-amber-400" /> Order Alert Threshold
+          <Clock size={16} className="text-brand-400" /> Order Alert Threshold
         </h3>
         <p className="text-gray-400 text-xs mb-4">
           Alert management when an order item has been pending longer than this many minutes.
         </p>
         <div className="flex items-center gap-3">
-          <div className="flex-1 bg-gray-800 border border-gray-700 rounded-xl px-4 py-2.5 flex items-center justify-between">
+          <div className="flex-1 bg-plum-800 border border-plum-700 rounded-xl px-4 py-2.5 flex items-center justify-between">
             <span className="text-gray-400 text-sm">Current threshold</span>
-            <span className="text-amber-400 font-bold">{threshold} mins</span>
+            <span className="text-brand-400 font-bold">{threshold} mins</span>
           </div>
         </div>
         <div className="flex gap-2 mt-3">
@@ -59,12 +59,12 @@ export default function SettingsTab({ threshold, setThreshold }: Props) {
             value={editThreshold}
             onChange={(e) => setEditThreshold(e.target.value)}
             placeholder="New threshold (mins)"
-            className="flex-1 bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+            className="flex-1 bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-500"
           />
           <button
             onClick={save}
             disabled={saving || !editThreshold}
-            className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 disabled:bg-gray-700 text-black font-bold px-4 py-2.5 rounded-xl text-sm transition-colors"
+            className="flex items-center gap-2 bg-brand-500 hover:bg-brand-400 disabled:bg-plum-700 text-black font-bold px-4 py-2.5 rounded-xl text-sm transition-colors"
           >
             <Save size={14} /> Save
           </button>

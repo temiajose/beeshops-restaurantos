@@ -25,6 +25,15 @@ function fmt(n) {
   return `₦${Number(n || 0).toLocaleString('en-NG', { minimumFractionDigits: 2 })}`
 }
 
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 function ageBucket(dateStr) {
   if (!dateStr) return 'current'
   const days = Math.floor((Date.now() - new Date(dateStr)) / 86400000)
@@ -61,20 +70,18 @@ export default async function handler(req, res) {
       .eq('debtor_id', debtor_id)
       .order('created_at', { ascending: false })
 
-    // ── Fetch all credit orders linked to this debtor ────────────────────────
-    const { data: creditOrders } = await supabase
-      .from('orders')
-      .select('id, total_amount, created_at, order_type, table_id, tables(name)')
-      .eq('payment_method', 'credit')
-      .eq('status', 'paid')
-      .order('created_at', { ascending: false })
-
-    // Filter to this debtor's orders if debtor has phone
-    // (orders are linked via debtor phone or account credit)
-    const debtorOrders = (creditOrders || []).filter(o =>
-      // include all if no link yet — future: add debtor_id to orders
-      true
-    ).slice(0, 50)
+    // ── Fetch this debtor's linked credit order ──────────────────────────────
+    // A debtor row is created per credit order and carries order_id, so only
+    // that order belongs on this statement. Never list other customers' orders.
+    const debtorOrders = []
+    if (debtor.order_id) {
+      const { data: linkedOrder } = await supabase
+        .from('orders')
+        .select('id, total_amount, created_at, order_type, table_id, tables(name)')
+        .eq('id', debtor.order_id)
+        .maybeSingle()
+      if (linkedOrder) debtorOrders.push(linkedOrder)
+    }
 
     // ── Build unified ledger (charges + payments, chronological) ─────────────
     const charges = debtorOrders.map(o => ({
@@ -190,8 +197,8 @@ export default async function handler(req, res) {
       <div class="meta-row">
         <div class="meta-block">
           <p class="label">Account Holder</p>
-          <p class="value">${debtor.name}</p>
-          ${debtor.phone ? `<p style="color:#6b7280;font-size:12px;margin-top:2px">${debtor.phone}</p>` : ''}
+          <p class="value">${escapeHtml(debtor.name)}</p>
+          ${debtor.phone ? `<p style="color:#6b7280;font-size:12px;margin-top:2px">${escapeHtml(debtor.phone)}</p>` : ''}
         </div>
         <div class="meta-block">
           <p class="label">Account Status</p>
@@ -274,7 +281,7 @@ export default async function handler(req, res) {
         ${ledgerWithBalance.map(row => `
         <tr class="${row.type === 'payment' ? 'payment-row' : ''}">
           <td style="white-space:nowrap;color:#6b7280">${new Date(row.date).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
-          <td>${row.description}</td>
+          <td>${escapeHtml(row.description)}</td>
           <td style="text-align:right" class="${row.debit > 0 ? 'debit' : ''}">${row.debit > 0 ? fmt(row.debit) : '—'}</td>
           <td style="text-align:right" class="${row.credit > 0 ? 'credit' : ''}">${row.credit > 0 ? fmt(row.credit) : '—'}</td>
           <td style="text-align:right" class="balance-col" style="color:${row.balance > 0 ? '#dc2626' : '#059669'}">${fmt(row.balance)}</td>
@@ -288,7 +295,7 @@ export default async function handler(req, res) {
       ${debtor.notes ? `
       <div style="background:#f9fafb;border-radius:8px;padding:14px 16px;margin-bottom:16px">
         <p style="font-size:11px;color:#9ca3af;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Account Notes</p>
-        <p style="font-size:13px;color:#374151">${debtor.notes}</p>
+        <p style="font-size:13px;color:#374151">${escapeHtml(debtor.notes)}</p>
       </div>` : ''}
 
       <p style="font-size:12px;color:#9ca3af;font-style:italic">${triggerNote}</p>

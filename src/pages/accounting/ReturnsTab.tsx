@@ -175,29 +175,29 @@ export default function ReturnsTab({ dateRange }: Props) {
   const statusIcon = (status: string) => {
     if (status === 'accepted') return <CheckCircle size={14} className="text-green-400" />
     if (status === 'rejected') return <XCircle size={14} className="text-red-400" />
-    return <Clock size={14} className="text-amber-400" />
+    return <Clock size={14} className="text-brand-400" />
   }
 
   const statusColor = (status: string) => {
     if (status === 'accepted') return 'bg-green-500/10 border-green-500/30 text-green-400'
     if (status === 'rejected') return 'bg-red-500/10 border-red-500/30 text-red-400'
-    return 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+    return 'bg-brand-500/10 border-brand-500/30 text-brand-400'
   }
 
   return (
     <div className="p-4 space-y-4">
       {/* Stats */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 text-center">
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4 text-center">
           <p className="text-red-400 text-2xl font-bold">N{totalAccepted.toLocaleString()}</p>
           <p className="text-gray-500 text-xs mt-1">Total Returns Accepted</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 text-center">
-          <p className="text-amber-400 text-2xl font-bold">{totalPending}</p>
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4 text-center">
+          <p className="text-brand-400 text-2xl font-bold">{totalPending}</p>
           <p className="text-gray-500 text-xs mt-1">Pending Bar Review</p>
         </div>
         <div
-          className={`border rounded-2xl p-4 text-center ${unreviewed > 0 ? 'bg-red-500/10 border-red-500/30' : 'bg-gray-900 border-gray-800'}`}
+          className={`border rounded-2xl p-4 text-center ${unreviewed > 0 ? 'bg-red-500/10 border-red-500/30' : 'bg-plum-900 border-plum-800'}`}
         >
           <p className={`text-2xl font-bold ${unreviewed > 0 ? 'text-red-400' : 'text-gray-400'}`}>
             {unreviewed}
@@ -231,7 +231,7 @@ export default function ReturnsTab({ dateRange }: Props) {
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors capitalize ${filter === f ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors capitalize ${filter === f ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
             >
               {f === 'unreviewed' ? `⚠ Unreviewed (${unreviewed})` : f}
             </button>
@@ -239,7 +239,7 @@ export default function ReturnsTab({ dateRange }: Props) {
         </div>
         <button
           onClick={printReport}
-          className="flex items-center gap-1.5 text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 px-3 py-1.5 rounded-lg transition-colors shrink-0"
+          className="flex items-center gap-1.5 text-xs bg-plum-800 hover:bg-plum-700 text-gray-300 px-3 py-1.5 rounded-lg transition-colors shrink-0"
         >
           <Printer size={12} /> Print Report
         </button>
@@ -250,7 +250,7 @@ export default function ReturnsTab({ dateRange }: Props) {
         <div className="text-center py-8 text-gray-500">Loading...</div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-12">
-          <CheckCircle size={32} className="text-gray-700 mx-auto mb-3" />
+          <CheckCircle size={32} className="text-plum-700 mx-auto mb-3" />
           <p className="text-gray-500">
             {filter === 'unreviewed'
               ? 'All returns reviewed — nothing flagged'
@@ -262,7 +262,7 @@ export default function ReturnsTab({ dateRange }: Props) {
           {filtered.map((entry) => (
             <div
               key={entry.id}
-              className={`bg-gray-900 border rounded-xl p-4 ${!entry.reviewed ? 'border-red-500/20' : 'border-gray-800'}`}
+              className={`bg-plum-900 border rounded-xl p-4 ${!entry.reviewed ? 'border-red-500/20' : 'border-plum-800'}`}
             >
               <div className="flex items-start justify-between gap-3 mb-2">
                 <div className="flex-1 min-w-0">
@@ -286,7 +286,7 @@ export default function ReturnsTab({ dateRange }: Props) {
                     </span>
                   </p>
                 </div>
-                <p className="text-amber-400 font-bold text-sm shrink-0">
+                <p className="text-brand-400 font-bold text-sm shrink-0">
                   {entry.status === 'accepted'
                     ? `-N${Number(entry.item_total).toLocaleString()}`
                     : ''}
@@ -314,7 +314,7 @@ export default function ReturnsTab({ dateRange }: Props) {
                 </span>
               </div>
               {entry.return_reason && (
-                <p className="text-xs text-amber-400 italic mb-2">
+                <p className="text-xs text-brand-400 italic mb-2">
                   Reason: "{entry.return_reason}"
                 </p>
               )}
@@ -332,7 +332,7 @@ export default function ReturnsTab({ dateRange }: Props) {
               ) : (
                 <button
                   onClick={() => markReviewed(entry.id)}
-                  className="text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 px-3 py-1.5 rounded-lg transition-colors"
+                  className="text-xs bg-plum-800 hover:bg-plum-700 text-gray-300 px-3 py-1.5 rounded-lg transition-colors"
                 >
                   Mark as Reviewed
                 </button>

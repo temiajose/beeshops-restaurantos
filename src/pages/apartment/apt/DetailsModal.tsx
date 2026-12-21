@@ -24,8 +24,8 @@ export default function DetailsModal({ stay, onClose }: Props) {
   ]
   return (
     <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center px-4">
-      <div className="bg-gray-900 border border-gray-700 rounded-3xl w-full max-w-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-800 flex items-center justify-between">
+      <div className="bg-plum-900 border border-plum-700 rounded-3xl w-full max-w-sm overflow-hidden">
+        <div className="px-5 py-4 border-b border-plum-800 flex items-center justify-between">
           <h2 className="text-white font-bold">Stay Details</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-white">
             <X size={18} />
@@ -40,21 +40,21 @@ export default function DetailsModal({ stay, onClose }: Props) {
               </div>
             ))}
             {balance > 0 && (
-              <div className="flex justify-between border-t border-gray-700 pt-2">
+              <div className="flex justify-between border-t border-plum-700 pt-2">
                 <p className="text-red-400 font-bold">Outstanding</p>
                 <p className="text-red-400 font-black">{fmt(balance)}</p>
               </div>
             )}
           </div>
           {stay.notes && (
-            <div className="bg-gray-800 rounded-xl px-3 py-2">
+            <div className="bg-plum-800 rounded-xl px-3 py-2">
               <p className="text-gray-500 text-xs font-medium mb-1">Notes</p>
               <p className="text-gray-300 text-xs">{stay.notes}</p>
             </div>
           )}
           <button
             onClick={onClose}
-            className="w-full bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-2xl py-3 text-sm font-medium transition-colors"
+            className="w-full bg-plum-800 hover:bg-plum-700 text-gray-300 rounded-2xl py-3 text-sm font-medium transition-colors"
           >
             Close
           </button>

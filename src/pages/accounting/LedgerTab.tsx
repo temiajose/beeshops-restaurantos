@@ -234,7 +234,7 @@ export default function LedgerTab({ dateRange }: Props) {
 
   return (
     <div className="space-y-4">
-      <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 space-y-4">
+      <div className="bg-plum-900 border border-plum-800 rounded-xl p-4 space-y-4">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <p className="text-gray-400 text-xs">Ledger period</p>
@@ -247,31 +247,31 @@ export default function LedgerTab({ dateRange }: Props) {
           <div className="flex items-center gap-2 flex-wrap">
             <button
               onClick={() => setFilterMode('prev-day')}
-              className={`px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${filterMode === 'prev-day' ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-300 border border-gray-700 hover:text-white'}`}
+              className={`px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${filterMode === 'prev-day' ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-300 border border-plum-700 hover:text-white'}`}
             >
               Previous Day
             </button>
             <button
               onClick={() => setFilterMode('single')}
-              className={`px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${filterMode === 'single' ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-300 border border-gray-700 hover:text-white'}`}
+              className={`px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${filterMode === 'single' ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-300 border border-plum-700 hover:text-white'}`}
             >
               Single Date
             </button>
             <button
               onClick={() => setFilterMode('range')}
-              className={`px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${filterMode === 'range' ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-300 border border-gray-700 hover:text-white'}`}
+              className={`px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${filterMode === 'range' ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-300 border border-plum-700 hover:text-white'}`}
             >
               Date Range
             </button>
             <button
               onClick={() => void fetchLedger()}
-              className="flex items-center gap-1.5 text-xs bg-gray-800 border border-gray-700 text-gray-200 hover:text-white px-3 py-2 rounded-xl transition-colors"
+              className="flex items-center gap-1.5 text-xs bg-plum-800 border border-plum-700 text-gray-200 hover:text-white px-3 py-2 rounded-xl transition-colors"
             >
               <RefreshCw size={12} /> Refresh
             </button>
             <button
               onClick={exportPDF}
-              className="flex items-center gap-1.5 text-xs bg-amber-500 hover:bg-amber-400 text-black font-bold px-3 py-2 rounded-xl transition-colors"
+              className="flex items-center gap-1.5 text-xs bg-brand-500 hover:bg-brand-400 text-black font-bold px-3 py-2 rounded-xl transition-colors"
             >
               <Download size={12} /> Export PDF
             </button>
@@ -280,7 +280,7 @@ export default function LedgerTab({ dateRange }: Props) {
 
         <div className="flex flex-wrap gap-3">
           {filterMode === 'single' && (
-            <label className="flex items-center gap-2 bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-sm text-gray-300">
+            <label className="flex items-center gap-2 bg-plum-950 border border-plum-800 rounded-xl px-3 py-2 text-sm text-gray-300">
               <CalendarDays size={14} className="text-gray-500" />
               <input
                 type="date"
@@ -292,7 +292,7 @@ export default function LedgerTab({ dateRange }: Props) {
           )}
           {filterMode === 'range' && (
             <>
-              <label className="flex items-center gap-2 bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-sm text-gray-300">
+              <label className="flex items-center gap-2 bg-plum-950 border border-plum-800 rounded-xl px-3 py-2 text-sm text-gray-300">
                 <CalendarDays size={14} className="text-gray-500" />
                 <input
                   type="date"
@@ -301,7 +301,7 @@ export default function LedgerTab({ dateRange }: Props) {
                   className="bg-transparent text-white focus:outline-none"
                 />
               </label>
-              <label className="flex items-center gap-2 bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-sm text-gray-300">
+              <label className="flex items-center gap-2 bg-plum-950 border border-plum-800 rounded-xl px-3 py-2 text-sm text-gray-300">
                 <CalendarDays size={14} className="text-gray-500" />
                 <input
                   type="date"
@@ -312,7 +312,7 @@ export default function LedgerTab({ dateRange }: Props) {
               </label>
             </>
           )}
-          <div className="flex items-center gap-2 flex-1 min-w-[220px] bg-gray-950 border border-gray-800 rounded-xl px-3 py-2">
+          <div className="flex items-center gap-2 flex-1 min-w-[220px] bg-plum-950 border border-plum-800 rounded-xl px-3 py-2">
             <Search size={14} className="text-gray-500" />
             <input
               value={search}
@@ -333,11 +333,11 @@ export default function LedgerTab({ dateRange }: Props) {
         </div>
       </div>
 
-      <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+      <div className="bg-plum-900 border border-plum-800 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[980px]">
             <thead>
-              <tr className="border-b border-gray-800 bg-gray-950/50">
+              <tr className="border-b border-plum-800 bg-plum-950/50">
                 {[
                   'Date',
                   'Time',
@@ -363,7 +363,7 @@ export default function LedgerTab({ dateRange }: Props) {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={11} className="text-center py-10 text-amber-500 text-sm">
+                  <td colSpan={11} className="text-center py-10 text-brand-500 text-sm">
                     Loading ledger...
                   </td>
                 </tr>
@@ -381,7 +381,7 @@ export default function LedgerTab({ dateRange }: Props) {
                   return (
                     <tr
                       key={`${entry.source}-${entry.id}-${index}`}
-                      className={`border-b border-gray-800 last:border-0 ${index % 2 === 0 ? '' : 'bg-gray-800/20'}`}
+                      className={`border-b border-plum-800 last:border-0 ${index % 2 === 0 ? '' : 'bg-plum-800/20'}`}
                     >
                       <td className="px-4 py-3 text-gray-300 text-sm whitespace-nowrap">
                         {new Date(entry.date).toLocaleDateString('en-NG')}
@@ -425,14 +425,14 @@ export default function LedgerTab({ dateRange }: Props) {
                         {entry.source === 'order' ? (
                           <button
                             onClick={() => setSelectedEntry(entry)}
-                            className="text-xs bg-gray-800 border border-gray-700 hover:border-amber-500 text-white px-3 py-1.5 rounded-lg transition-colors"
+                            className="text-xs bg-plum-800 border border-plum-700 hover:border-brand-500 text-white px-3 py-1.5 rounded-lg transition-colors"
                           >
                             Inspect Order
                           </button>
                         ) : (
                           <button
                             onClick={() => setSelectedEntry(entry)}
-                            className="text-xs bg-gray-800 border border-gray-700 hover:border-gray-500 text-white px-3 py-1.5 rounded-lg transition-colors"
+                            className="text-xs bg-plum-800 border border-plum-700 hover:border-gray-500 text-white px-3 py-1.5 rounded-lg transition-colors"
                           >
                             View Entry
                           </button>
@@ -449,8 +449,8 @@ export default function LedgerTab({ dateRange }: Props) {
 
       {selectedEntry && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
-            <div className="flex items-center justify-between p-4 border-b border-gray-800">
+          <div className="bg-plum-900 border border-plum-800 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between p-4 border-b border-plum-800">
               <div>
                 <h3 className="text-white font-bold">
                   {selectedEntry.source === 'order'
@@ -489,7 +489,7 @@ export default function LedgerTab({ dateRange }: Props) {
                 ].map((row) => (
                   <div
                     key={row.label}
-                    className="bg-gray-950 border border-gray-800 rounded-xl px-4 py-3"
+                    className="bg-plum-950 border border-plum-800 rounded-xl px-4 py-3"
                   >
                     <p className="text-gray-500 text-xs">{row.label}</p>
                     <p className="text-white text-sm font-medium mt-1">{row.value}</p>
@@ -499,7 +499,7 @@ export default function LedgerTab({ dateRange }: Props) {
 
               {selectedEntry.source === 'order' ? (
                 <>
-                  <div className="bg-gray-950 border border-gray-800 rounded-xl p-4 space-y-2">
+                  <div className="bg-plum-950 border border-plum-800 rounded-xl p-4 space-y-2">
                     <div className="flex items-center justify-between gap-3 flex-wrap">
                       <div>
                         <p className="text-gray-500 text-xs">Order Taken</p>
@@ -509,7 +509,7 @@ export default function LedgerTab({ dateRange }: Props) {
                       </div>
                       <div>
                         <p className="text-gray-500 text-xs">Total</p>
-                        <p className="text-amber-400 text-lg font-bold">
+                        <p className="text-brand-400 text-lg font-bold">
                           {formatMoney(selectedEntry.credit)}
                         </p>
                       </div>
@@ -519,11 +519,11 @@ export default function LedgerTab({ dateRange }: Props) {
                     </p>
                   </div>
 
-                  <div className="bg-gray-950 border border-gray-800 rounded-xl overflow-hidden">
-                    <div className="px-4 py-3 border-b border-gray-800">
+                  <div className="bg-plum-950 border border-plum-800 rounded-xl overflow-hidden">
+                    <div className="px-4 py-3 border-b border-plum-800">
                       <p className="text-white font-semibold text-sm">Items Ordered</p>
                     </div>
-                    <div className="divide-y divide-gray-800">
+                    <div className="divide-y divide-plum-800">
                       {getValidOrderItems(selectedEntry.order).map((item) => (
                         <div
                           key={item.id}
@@ -538,7 +538,7 @@ export default function LedgerTab({ dateRange }: Props) {
                               {item.destination || 'station not set'}
                             </p>
                           </div>
-                          <p className="text-amber-400 text-sm font-semibold">
+                          <p className="text-brand-400 text-sm font-semibold">
                             {formatMoney(item.total_price || 0)}
                           </p>
                         </div>
@@ -547,7 +547,7 @@ export default function LedgerTab({ dateRange }: Props) {
                   </div>
                 </>
               ) : (
-                <div className="bg-gray-950 border border-gray-800 rounded-xl p-4">
+                <div className="bg-plum-950 border border-plum-800 rounded-xl p-4">
                   <p className="text-gray-500 text-xs">Payout / expense amount</p>
                   <p className="text-red-400 text-lg font-bold mt-1">
                     {formatMoney(selectedEntry.debit)}
@@ -556,18 +556,18 @@ export default function LedgerTab({ dateRange }: Props) {
               )}
             </div>
 
-            <div className="p-4 border-t border-gray-800 flex items-center justify-end gap-2">
+            <div className="p-4 border-t border-plum-800 flex items-center justify-end gap-2">
               {selectedEntry.source === 'order' && (
                 <button
                   onClick={printSelectedOrder}
-                  className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-black font-semibold px-4 py-2 rounded-xl transition-colors"
+                  className="flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-semibold px-4 py-2 rounded-xl transition-colors"
                 >
                   <Printer size={14} /> Print Receipt
                 </button>
               )}
               <button
                 onClick={() => setSelectedEntry(null)}
-                className="bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-xl transition-colors"
+                className="bg-plum-800 hover:bg-plum-700 text-white px-4 py-2 rounded-xl transition-colors"
               >
                 Close
               </button>

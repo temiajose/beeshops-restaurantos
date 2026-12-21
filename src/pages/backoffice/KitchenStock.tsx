@@ -125,9 +125,9 @@ function getStatus(
         key: 'warn',
         label: 'Unit mismatch',
         icon: '⚠️',
-        color: 'text-amber-400',
-        bg: 'bg-amber-500/10',
-        border: 'border-amber-500/40',
+        color: 'text-brand-400',
+        bg: 'bg-brand-500/10',
+        border: 'border-brand-500/40',
         remark: `Benchmark raw unit is ${benchmark.raw_unit} but this entry is in ${entry.unit}. Set matching units to enable yield analysis.`,
       }
     }
@@ -150,9 +150,9 @@ function getStatus(
         key: 'commend',
         label: 'Commended',
         icon: '🌟',
-        color: 'text-amber-300',
-        bg: 'bg-amber-400/10',
-        border: 'border-amber-400/30',
+        color: 'text-brand-300',
+        bg: 'bg-brand-400/10',
+        border: 'border-brand-400/30',
         remark: `Yield is ${yieldPct.toFixed(0)}% — above benchmark. Excellent kitchen efficiency!`,
       }
     if (yieldPct >= 100 - tol * 3)
@@ -160,9 +160,9 @@ function getStatus(
         key: 'warn',
         label: 'Investigate',
         icon: '⚠️',
-        color: 'text-amber-400',
-        bg: 'bg-amber-500/10',
-        border: 'border-amber-500/40',
+        color: 'text-brand-400',
+        bg: 'bg-brand-500/10',
+        border: 'border-brand-500/40',
         remark: `Yield is ${yieldPct.toFixed(0)}% — below benchmark by ${(100 - yieldPct).toFixed(0)}%. Please investigate waste or portioning.`,
       }
     return {
@@ -190,9 +190,9 @@ function getStatus(
       key: 'commend',
       label: 'Surplus',
       icon: '🌟',
-      color: 'text-amber-300',
-      bg: 'bg-amber-400/10',
-      border: 'border-amber-400/30',
+      color: 'text-brand-300',
+      bg: 'bg-brand-400/10',
+      border: 'border-brand-400/30',
       remark: `${v.toFixed(1)} ${entry.unit} surplus — stock is being used judiciously. Verify counts.`,
     }
   if (v < -0.01 && v > -2)
@@ -200,9 +200,9 @@ function getStatus(
       key: 'warn',
       label: 'Investigate',
       icon: '⚠️',
-      color: 'text-amber-400',
-      bg: 'bg-amber-500/10',
-      border: 'border-amber-500/40',
+      color: 'text-brand-400',
+      bg: 'bg-brand-500/10',
+      border: 'border-brand-500/40',
       remark: `${Math.abs(v).toFixed(1)} ${entry.unit} unaccounted. Check wastage logs.`,
     }
   return {
@@ -488,17 +488,17 @@ export default function KitchenStock({ onBack }: Props) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 pb-24">
-      <div className="sticky top-0 z-10 bg-gray-900 border-b border-gray-800 px-4 py-3">
+    <div className="min-h-screen bg-plum-950 pb-24">
+      <div className="sticky top-0 z-10 bg-plum-900 border-b border-plum-800 px-4 py-3">
         <div className="flex items-center gap-3">
-          <button onClick={onBack} className="p-2 rounded-xl hover:bg-gray-800">
+          <button onClick={onBack} className="p-2 rounded-xl hover:bg-plum-800">
             <ArrowLeft size={20} className="text-gray-400" />
           </button>
           <div className="flex-1">
             <h1 className="text-white font-bold text-base">Kitchen Stock Register</h1>
             <p className="text-gray-500 text-xs">Reconciliation · Benchmarks · Yield Analysis</p>
           </div>
-          <button onClick={() => loadEntries(date)} className="p-2 rounded-xl hover:bg-gray-800">
+          <button onClick={() => loadEntries(date)} className="p-2 rounded-xl hover:bg-plum-800">
             <RefreshCw size={16} className="text-gray-400" />
           </button>
         </div>
@@ -512,7 +512,7 @@ export default function KitchenStock({ onBack }: Props) {
             <button
               key={id}
               onClick={() => setTab(id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${tab === id ? 'bg-amber-500 text-black' : 'text-gray-400 hover:text-white'}`}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${tab === id ? 'bg-brand-500 text-black' : 'text-gray-400 hover:text-white'}`}
             >
               {label}
             </button>
@@ -528,7 +528,7 @@ export default function KitchenStock({ onBack }: Props) {
               value={date}
               max={todayStr()}
               onChange={(e) => setDate(e.target.value)}
-              className="bg-gray-900 border border-gray-800 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-amber-500 flex-1 min-w-[140px]"
+              className="bg-plum-900 border border-plum-800 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-brand-500 flex-1 min-w-[140px]"
             />
             {[
               {
@@ -541,7 +541,7 @@ export default function KitchenStock({ onBack }: Props) {
                 count: warnCount,
                 icon: '⚠️',
                 label: 'Investigate',
-                color: 'bg-amber-500/10 border-amber-500/30 text-amber-400',
+                color: 'bg-brand-500/10 border-brand-500/30 text-brand-400',
               },
               {
                 count: okCount,
@@ -553,7 +553,7 @@ export default function KitchenStock({ onBack }: Props) {
                 count: commendCount,
                 icon: '🌟',
                 label: 'Commend',
-                color: 'bg-amber-300/10 border-amber-300/30 text-amber-300',
+                color: 'bg-brand-300/10 border-brand-300/30 text-brand-300',
               },
             ]
               .filter((p) => p.count > 0)
@@ -580,7 +580,7 @@ export default function KitchenStock({ onBack }: Props) {
                 {
                   label: 'Sold',
                   value: enriched.reduce((s, e) => s + e.effective_sold, 0).toFixed(1),
-                  color: 'text-amber-400',
+                  color: 'text-brand-400',
                 },
                 {
                   label: 'Variance',
@@ -593,7 +593,7 @@ export default function KitchenStock({ onBack }: Props) {
               ].map((c) => (
                 <div
                   key={c.label}
-                  className="bg-gray-900 border border-gray-800 rounded-2xl p-3 text-center"
+                  className="bg-plum-900 border border-plum-800 rounded-2xl p-3 text-center"
                 >
                   <p className={`text-base font-black ${c.color}`}>{c.value}</p>
                   <p className="text-gray-600 text-[10px] mt-0.5">{c.label}</p>
@@ -606,13 +606,13 @@ export default function KitchenStock({ onBack }: Props) {
             value={entrySearch}
             onChange={(e) => setEntrySearch(e.target.value)}
             placeholder="Search items…"
-            className="w-full bg-gray-900 border border-gray-800 text-white text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-amber-500"
+            className="w-full bg-plum-900 border border-plum-800 text-white text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-brand-500"
           />
           {loading ? (
             <div className="text-center py-12 text-gray-500 text-sm">Loading…</div>
           ) : enriched.length === 0 ? (
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-8 text-center">
-              <Package size={32} className="text-gray-700 mx-auto mb-3" />
+            <div className="bg-plum-900 border border-plum-800 rounded-2xl p-8 text-center">
+              <Package size={32} className="text-plum-700 mx-auto mb-3" />
               <p className="text-gray-400 text-sm font-medium">No entries for this date</p>
               <p className="text-gray-600 text-xs mt-1">Add items received in the kitchen today</p>
             </div>
@@ -630,7 +630,7 @@ export default function KitchenStock({ onBack }: Props) {
                   return (
                     <div
                       key={entry.id}
-                      className={`bg-gray-900 border rounded-2xl overflow-hidden ${st.border}`}
+                      className={`bg-plum-900 border rounded-2xl overflow-hidden ${st.border}`}
                     >
                       <div className={`px-4 py-1.5 flex items-center justify-between ${st.bg}`}>
                         <div className="flex items-center gap-2">
@@ -675,7 +675,7 @@ export default function KitchenStock({ onBack }: Props) {
                         )}
                       </button>
                       {expanded && (
-                        <div className="border-t border-gray-800 px-4 py-4 space-y-3">
+                        <div className="border-t border-plum-800 px-4 py-4 space-y-3">
                           <div
                             className={`rounded-xl px-3 py-2.5 text-xs font-medium ${st.bg} ${st.color} ${st.border} border`}
                           >
@@ -683,7 +683,7 @@ export default function KitchenStock({ onBack }: Props) {
                           </div>
                           {editing && canManage ? (
                             <div className="space-y-2">
-                              <p className="text-amber-400 text-xs font-semibold">
+                              <p className="text-brand-400 text-xs font-semibold">
                                 Editing entry — all fields unlocked
                               </p>
                               <div className="grid grid-cols-2 gap-2">
@@ -707,7 +707,7 @@ export default function KitchenStock({ onBack }: Props) {
                                       onChange={(e) =>
                                         setEditVals((p) => ({ ...p, [key]: e.target.value }))
                                       }
-                                      className="w-full bg-gray-800 border border-amber-500/50 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-amber-500"
+                                      className="w-full bg-plum-800 border border-brand-500/50 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-brand-500"
                                     />
                                   </div>
                                 ))}
@@ -721,19 +721,19 @@ export default function KitchenStock({ onBack }: Props) {
                                     setEditVals((p) => ({ ...p, note: e.target.value }))
                                   }
                                   placeholder="Reason for edit…"
-                                  className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-amber-500"
+                                  className="w-full bg-plum-800 border border-plum-700 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:border-brand-500"
                                 />
                               </div>
                               <div className="flex gap-2">
                                 <button
                                   onClick={() => saveEdit(entry.id)}
-                                  className="flex-1 flex items-center justify-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-xl py-2 text-xs transition-colors"
+                                  className="flex-1 flex items-center justify-center gap-1.5 bg-brand-500 hover:bg-brand-400 text-black font-bold rounded-xl py-2 text-xs transition-colors"
                                 >
                                   <Save size={13} /> Save Changes
                                 </button>
                                 <button
                                   onClick={() => setEditingId(null)}
-                                  className="px-4 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl py-2 text-xs transition-colors"
+                                  className="px-4 bg-plum-800 hover:bg-plum-700 text-gray-300 rounded-xl py-2 text-xs transition-colors"
                                 >
                                   <X size={13} />
                                 </button>
@@ -753,7 +753,7 @@ export default function KitchenStock({ onBack }: Props) {
                                     `${(entry.opening_qty + entry.received_qty).toFixed(1)} ${entry.unit}`,
                                   ],
                                 ].map(([label, val]) => (
-                                  <div key={label} className="bg-gray-800 rounded-xl px-3 py-2">
+                                  <div key={label} className="bg-plum-800 rounded-xl px-3 py-2">
                                     <p className="text-gray-500 text-xs">{label}</p>
                                     <p className="text-white font-semibold mt-0.5">{val}</p>
                                   </div>
@@ -767,11 +767,11 @@ export default function KitchenStock({ onBack }: Props) {
                                     convertQty(entry.received_qty, entry.unit, bm.raw_unit) ?? null
                                   if (receivedInRawUnit == null)
                                     return (
-                                      <div className="bg-gray-800 rounded-xl px-3 py-3 space-y-1.5">
+                                      <div className="bg-plum-800 rounded-xl px-3 py-3 space-y-1.5">
                                         <p className="text-gray-400 text-xs font-semibold mb-1">
                                           Yield Analysis
                                         </p>
-                                        <p className="text-amber-400 text-xs">
+                                        <p className="text-brand-400 text-xs">
                                           Unit mismatch: this entry is in {entry.unit} but benchmark
                                           is in {bm.raw_unit}. Set matching units to enable yield
                                           analysis.
@@ -792,7 +792,7 @@ export default function KitchenStock({ onBack }: Props) {
                                       ? ((entry.effective_sold / expectedSold) * 100).toFixed(1)
                                       : '—'
                                   return (
-                                    <div className="bg-gray-800 rounded-xl px-3 py-3 space-y-1.5">
+                                    <div className="bg-plum-800 rounded-xl px-3 py-3 space-y-1.5">
                                       <p className="text-gray-400 text-xs font-semibold mb-2">
                                         Yield Analysis
                                       </p>
@@ -820,7 +820,7 @@ export default function KitchenStock({ onBack }: Props) {
                                     </div>
                                   )
                                 })()}
-                              <div className="bg-gray-800 rounded-xl px-3 py-2 text-xs text-gray-500 font-mono">
+                              <div className="bg-plum-800 rounded-xl px-3 py-2 text-xs text-gray-500 font-mono">
                                 ({entry.opening_qty} + {entry.received_qty}) −{' '}
                                 {entry.effective_sold} − {entry.void_qty} − {entry.closing_qty}
                                 {' = '}
@@ -845,13 +845,13 @@ export default function KitchenStock({ onBack }: Props) {
                                 <>
                                   <button
                                     onClick={() => openBenchmark(entry.item_name)}
-                                    className="flex items-center gap-1 text-xs bg-amber-500/10 border border-amber-500/30 text-amber-400 rounded-xl px-3 py-2 font-medium"
+                                    className="flex items-center gap-1 text-xs bg-brand-500/10 border border-brand-500/30 text-brand-400 rounded-xl px-3 py-2 font-medium"
                                   >
                                     <Settings size={12} /> Benchmark
                                   </button>
                                   <button
                                     onClick={() => startEdit(entry)}
-                                    className="flex items-center gap-1 text-xs bg-gray-800 border border-gray-700 text-gray-300 rounded-xl px-3 py-2"
+                                    className="flex items-center gap-1 text-xs bg-plum-800 border border-plum-700 text-gray-300 rounded-xl px-3 py-2"
                                   >
                                     <Edit3 size={12} /> Edit
                                   </button>
@@ -874,7 +874,7 @@ export default function KitchenStock({ onBack }: Props) {
           )}
 
           {showAdd && (
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
+            <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4 space-y-3">
               <p className="text-white font-semibold text-sm">Add Stock Entry</p>
               {formError && (
                 <p className="text-red-400 text-xs bg-red-500/10 rounded-xl px-3 py-2">
@@ -888,7 +888,7 @@ export default function KitchenStock({ onBack }: Props) {
                   value={form.item_name}
                   onChange={(e) => ff({ item_name: e.target.value })}
                   placeholder="e.g. Jollof Rice, Beef Stew"
-                  className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-amber-500"
+                  className="w-full bg-plum-800 border border-plum-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-brand-500"
                 />
                 <datalist id="kitchen-items">
                   {menuItems.map((n) => (
@@ -902,7 +902,7 @@ export default function KitchenStock({ onBack }: Props) {
                   <select
                     value={form.unit}
                     onChange={(e) => ff({ unit: e.target.value })}
-                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-amber-500"
+                    className="w-full bg-plum-800 border border-plum-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-brand-500"
                   >
                     {UNITS.map((u) => (
                       <option key={u} value={u}>
@@ -920,7 +920,7 @@ export default function KitchenStock({ onBack }: Props) {
                     value={form.opening_qty}
                     onChange={(e) => ff({ opening_qty: e.target.value })}
                     placeholder="0"
-                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-amber-500"
+                    className="w-full bg-plum-800 border border-plum-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-brand-500"
                   />
                 </div>
               </div>
@@ -934,7 +934,7 @@ export default function KitchenStock({ onBack }: Props) {
                     value={form.received_qty}
                     onChange={(e) => ff({ received_qty: e.target.value })}
                     placeholder="0"
-                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-amber-500"
+                    className="w-full bg-plum-800 border border-plum-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-brand-500"
                   />
                 </div>
                 <div>
@@ -946,7 +946,7 @@ export default function KitchenStock({ onBack }: Props) {
                     value={form.void_qty}
                     onChange={(e) => ff({ void_qty: e.target.value })}
                     placeholder="0"
-                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-amber-500"
+                    className="w-full bg-plum-800 border border-plum-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-brand-500"
                   />
                 </div>
               </div>
@@ -959,7 +959,7 @@ export default function KitchenStock({ onBack }: Props) {
                   value={form.closing_qty}
                   onChange={(e) => ff({ closing_qty: e.target.value })}
                   placeholder="0"
-                  className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-amber-500"
+                  className="w-full bg-plum-800 border border-plum-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-brand-500"
                 />
               </div>
               <div>
@@ -969,18 +969,18 @@ export default function KitchenStock({ onBack }: Props) {
                   value={form.note}
                   onChange={(e) => ff({ note: e.target.value })}
                   placeholder="e.g. half bag spoiled"
-                  className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-amber-500"
+                  className="w-full bg-plum-800 border border-plum-700 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-brand-500"
                 />
               </div>
               {form.item_name && (
-                <div className="bg-gray-800 rounded-xl px-3 py-2 text-xs text-gray-400">
+                <div className="bg-plum-800 rounded-xl px-3 py-2 text-xs text-gray-400">
                   POS sold today:{' '}
                   <span className="text-white font-medium">
                     {soldMap[form.item_name] || 0} {form.unit}
                   </span>
                   {(soldMap[form.item_name] || 0) > 0 && ' — auto-synced'}
                   {benchmarks[form.item_name] && (
-                    <span className="ml-2 text-amber-400">· Benchmark set ✓</span>
+                    <span className="ml-2 text-brand-400">· Benchmark set ✓</span>
                   )}
                 </div>
               )}
@@ -990,14 +990,14 @@ export default function KitchenStock({ onBack }: Props) {
                     setShowAdd(false)
                     setFormError(null)
                   }}
-                  className="flex-1 bg-gray-800 text-gray-300 rounded-2xl py-3 text-sm font-medium"
+                  className="flex-1 bg-plum-800 text-gray-300 rounded-2xl py-3 text-sm font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleAdd}
                   disabled={saving}
-                  className="flex-1 bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-black font-bold rounded-2xl py-3 text-sm transition-colors"
+                  className="flex-1 bg-brand-500 hover:bg-brand-400 disabled:opacity-40 text-black font-bold rounded-2xl py-3 text-sm transition-colors"
                 >
                   {saving ? 'Saving…' : 'Add Entry'}
                 </button>
@@ -1009,7 +1009,7 @@ export default function KitchenStock({ onBack }: Props) {
             <>
               <button
                 onClick={() => setShowAdd(true)}
-                className="w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-2xl py-4 text-sm transition-colors"
+                className="w-full flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-bold rounded-2xl py-4 text-sm transition-colors"
               >
                 <Plus size={18} /> Add Stock Entry
               </button>
@@ -1021,7 +1021,7 @@ export default function KitchenStock({ onBack }: Props) {
             </>
           )}
 
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl px-4 py-3 space-y-2">
+          <div className="bg-plum-900 border border-plum-800 rounded-2xl px-4 py-3 space-y-2">
             <p className="text-gray-400 text-xs font-semibold">Status Guide</p>
             {[
               { icon: '🌟', label: 'Commend', desc: 'Yield exceeds benchmark — judiciously used' },
@@ -1047,8 +1047,8 @@ export default function KitchenStock({ onBack }: Props) {
 
       {tab === 'benchmarks' && (
         <div className="px-4 pt-4 space-y-3">
-          <div className="bg-gray-900 border border-amber-500/20 rounded-2xl px-4 py-3">
-            <p className="text-amber-400 text-xs font-semibold mb-1">What is a benchmark?</p>
+          <div className="bg-plum-900 border border-brand-500/20 rounded-2xl px-4 py-3">
+            <p className="text-brand-400 text-xs font-semibold mb-1">What is a benchmark?</p>
             <p className="text-gray-400 text-xs leading-relaxed">
               A benchmark tells the system how much cooked output (portions) to expect from a given
               raw input (kg, pack, etc.). For example:{' '}
@@ -1062,14 +1062,14 @@ export default function KitchenStock({ onBack }: Props) {
                 setBmForm(blankBm)
                 setShowBenchmarkFor('__new__')
               }}
-              className="w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-2xl py-3 text-sm transition-colors"
+              className="w-full flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-bold rounded-2xl py-3 text-sm transition-colors"
             >
               <Plus size={16} /> Add New Benchmark
             </button>
           )}
           {Object.keys(benchmarks).length === 0 ? (
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-8 text-center">
-              <Settings size={32} className="text-gray-700 mx-auto mb-3" />
+            <div className="bg-plum-900 border border-plum-800 rounded-2xl p-8 text-center">
+              <Settings size={32} className="text-plum-700 mx-auto mb-3" />
               <p className="text-gray-400 text-sm font-medium">No benchmarks set yet</p>
               <p className="text-gray-600 text-xs mt-1">
                 Set expected yield per ingredient for automatic scoring
@@ -1080,13 +1080,13 @@ export default function KitchenStock({ onBack }: Props) {
               {Object.values(benchmarks).map((bm) => (
                 <div
                   key={bm.item_name}
-                  className="bg-gray-900 border border-gray-800 rounded-2xl p-4"
+                  className="bg-plum-900 border border-plum-800 rounded-2xl p-4"
                 >
                   <div className="flex items-start justify-between">
                     <div>
                       <p className="text-white font-bold">{bm.item_name}</p>
                       <p className="text-gray-400 text-xs mt-1">
-                        <span className="text-amber-400 font-semibold">
+                        <span className="text-brand-400 font-semibold">
                           {bm.raw_qty ?? 1} {bm.raw_unit}
                         </span>
                         {' → '}
@@ -1104,7 +1104,7 @@ export default function KitchenStock({ onBack }: Props) {
                       <div className="flex gap-2">
                         <button
                           onClick={() => openBenchmark(bm.item_name)}
-                          className="p-2 bg-gray-800 hover:bg-gray-700 text-gray-400 rounded-xl transition-colors"
+                          className="p-2 bg-plum-800 hover:bg-plum-700 text-gray-400 rounded-xl transition-colors"
                         >
                           <Edit3 size={13} />
                         </button>
@@ -1126,8 +1126,8 @@ export default function KitchenStock({ onBack }: Props) {
 
       {showBenchmarkFor && (
         <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center px-4 py-4">
-          <div className="bg-gray-900 border border-gray-700 rounded-3xl w-full max-w-sm max-h-[90vh] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-800 shrink-0">
+          <div className="bg-plum-900 border border-plum-700 rounded-3xl w-full max-w-sm max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-plum-800 shrink-0">
               <div>
                 <h2 className="text-white font-bold text-sm">Set Benchmark</h2>
                 <p className="text-gray-500 text-xs mt-0.5">
@@ -1150,7 +1150,7 @@ export default function KitchenStock({ onBack }: Props) {
                     value={bmForm.item_name || ''}
                     onChange={(e) => bf({ item_name: e.target.value })}
                     placeholder="e.g. Beef, Rice, Chicken"
-                    className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-amber-500"
+                    className="w-full bg-plum-800 border border-plum-700 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-brand-500"
                   />
                   <datalist id="kitchen-items-bm">
                     {menuItems.map((n) => (
@@ -1159,7 +1159,7 @@ export default function KitchenStock({ onBack }: Props) {
                   </datalist>
                 </div>
               )}
-              <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2 text-xs text-amber-400">
+              <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl px-3 py-2 text-xs text-brand-400">
                 Set the benchmark as: <strong>raw quantity</strong> →{' '}
                 <strong>expected cooked output</strong>.
               </div>
@@ -1173,7 +1173,7 @@ export default function KitchenStock({ onBack }: Props) {
                       value={bmForm.raw_qty}
                       onChange={(e) => bf({ raw_qty: e.target.value })}
                       placeholder="e.g. 10"
-                      className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white text-base tracking-wide focus:outline-none focus:border-amber-500"
+                      className="w-full bg-plum-800 border border-plum-700 rounded-xl px-4 py-3 text-white text-base tracking-wide focus:outline-none focus:border-brand-500"
                     />
                   </div>
                   <div>
@@ -1181,7 +1181,7 @@ export default function KitchenStock({ onBack }: Props) {
                     <select
                       value={bmForm.raw_unit}
                       onChange={(e) => bf({ raw_unit: e.target.value })}
-                      className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-3 text-white text-sm focus:outline-none focus:border-amber-500"
+                      className="w-full bg-plum-800 border border-plum-700 rounded-xl px-3 py-3 text-white text-sm focus:outline-none focus:border-brand-500"
                     >
                       {UNITS.map((u) => (
                         <option key={u} value={u}>
@@ -1205,7 +1205,7 @@ export default function KitchenStock({ onBack }: Props) {
                       value={bmForm.cooked_qty}
                       onChange={(e) => bf({ cooked_qty: e.target.value })}
                       placeholder="e.g. 80"
-                      className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white text-base tracking-wide focus:outline-none focus:border-amber-500"
+                      className="w-full bg-plum-800 border border-plum-700 rounded-xl px-4 py-3 text-white text-base tracking-wide focus:outline-none focus:border-brand-500"
                     />
                   </div>
                   <div>
@@ -1213,7 +1213,7 @@ export default function KitchenStock({ onBack }: Props) {
                     <select
                       value={bmForm.cooked_unit}
                       onChange={(e) => bf({ cooked_unit: e.target.value })}
-                      className="w-full bg-gray-800 border border-gray-700 rounded-xl px-3 py-3 text-white text-sm focus:outline-none focus:border-amber-500"
+                      className="w-full bg-plum-800 border border-plum-700 rounded-xl px-3 py-3 text-white text-sm focus:outline-none focus:border-brand-500"
                     >
                       {UNITS.map((u) => (
                         <option key={u} value={u}>
@@ -1226,7 +1226,7 @@ export default function KitchenStock({ onBack }: Props) {
               </div>
               <div>
                 <label className="text-gray-400 text-xs block mb-1">Derived yield</label>
-                <div className="bg-gray-800 border border-gray-700 rounded-xl px-4 py-2.5 text-white text-sm">
+                <div className="bg-plum-800 border border-plum-700 rounded-xl px-4 py-2.5 text-white text-sm">
                   {(() => {
                     const rq = parseFloat(bmForm.raw_qty)
                     const cq = parseFloat(bmForm.cooked_qty)
@@ -1247,7 +1247,7 @@ export default function KitchenStock({ onBack }: Props) {
                     max="30"
                     value={bmForm.tolerance_pct}
                     onChange={(e) => bf({ tolerance_pct: e.target.value })}
-                    className="flex-1 accent-amber-500"
+                    className="flex-1 accent-brand-500"
                   />
                   <span className="text-white font-bold text-sm w-10 text-right">
                     {bmForm.tolerance_pct}%
@@ -1266,11 +1266,11 @@ export default function KitchenStock({ onBack }: Props) {
                   value={bmForm.note}
                   onChange={(e) => bf({ note: e.target.value })}
                   placeholder="e.g. Based on supplier spec, 500g portions"
-                  className="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-amber-500"
+                  className="w-full bg-plum-800 border border-plum-700 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:border-brand-500"
                 />
               </div>
             </div>
-            <div className="border-t border-gray-800 p-4 shrink-0 bg-gray-900">
+            <div className="border-t border-plum-800 p-4 shrink-0 bg-plum-900">
               <button
                 onClick={saveBenchmark}
                 disabled={
@@ -1278,7 +1278,7 @@ export default function KitchenStock({ onBack }: Props) {
                   !bmForm.cooked_qty ||
                   (showBenchmarkFor === '__new__' && !bmForm.item_name)
                 }
-                className="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-black font-black rounded-2xl py-3 text-sm transition-colors"
+                className="w-full bg-brand-500 hover:bg-brand-400 disabled:opacity-40 text-black font-black rounded-2xl py-3 text-sm transition-colors"
               >
                 Save Benchmark
               </button>

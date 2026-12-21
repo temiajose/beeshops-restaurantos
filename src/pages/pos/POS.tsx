@@ -44,8 +44,6 @@ import { useGeofence } from '../../hooks/useGeofence'
 import GeofenceBlock from '../../components/GeofenceBlock'
 import type { Table, MenuItem, Order, OrderItem, Profile } from '../../types'
 import { useToast } from '../../context/ToastContext'
-import { localBulkPut, localGetAll } from '../../lib/db'
-import { offlineInsertNoReturn, offlineUpdateNoReturn } from '../../lib/offlineWrite'
 import { useVisibilityInterval } from '../../hooks/useVisibilityInterval'
 
 const normalizeDestination = (
@@ -210,19 +208,19 @@ function DesktopMenuBrowser({
   })
   return (
     <div className="flex flex-col h-full">
-      <div className="flex gap-1.5 px-4 py-2.5 overflow-x-auto border-b border-gray-800 shrink-0 bg-gray-900/50">
+      <div className="flex gap-1.5 px-4 py-2.5 overflow-x-auto border-b border-plum-800 shrink-0 bg-plum-900/50">
         {categories.map((cat) => (
           <button
             key={cat}
             onClick={() => setActiveCategory(cat)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${activeCategory === cat ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${activeCategory === cat ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
           >
             {cat}
           </button>
         ))}
       </div>
-      <div className="flex px-4 py-2 border-b border-gray-800 shrink-0">
-        <div className="flex items-center gap-2 flex-1 bg-gray-800 border border-gray-700 rounded-xl px-3 py-2 focus-within:border-amber-500 transition-colors">
+      <div className="flex px-4 py-2 border-b border-plum-800 shrink-0">
+        <div className="flex items-center gap-2 flex-1 bg-plum-800 border border-plum-700 rounded-xl px-3 py-2 focus-within:border-brand-500 transition-colors">
           <Search size={16} className="text-gray-500 shrink-0" />
           <input
             value={search}
@@ -244,13 +242,13 @@ function DesktopMenuBrowser({
               <button
                 key={item.id}
                 onClick={() => onAddItem(item)}
-                className="rounded-xl overflow-hidden text-left transition-all border active:scale-[0.97] bg-gray-800 hover:bg-gray-700 border-gray-700 hover:border-amber-500/50"
+                className="rounded-xl overflow-hidden text-left transition-all border active:scale-[0.97] bg-plum-800 hover:bg-plum-700 border-plum-700 hover:border-brand-500/50"
               >
                 <div className="p-3">
                   <p className="text-white text-sm font-medium leading-tight truncate">
                     {item.name}
                   </p>
-                  <p className="text-amber-400 text-sm font-bold mt-1">₦{item.price.toFixed(2)}</p>
+                  <p className="text-brand-400 text-sm font-bold mt-1">₦{item.price.toFixed(2)}</p>
                 </div>
               </button>
             )
@@ -854,12 +852,8 @@ export default function POS() {
     ])
     if (!tablesRes.error) {
       setTables((tablesRes.data || []) as any as Table[])
-      if (tablesRes.data) {
-        void localBulkPut('tables', tablesRes.data as Array<{ id: string }>)
-      }
-    } else if (!navigator.onLine) {
-      const cached = await localGetAll<any>('tables')
-      if (cached.length > 0) setTables(cached as any)
+    } else {
+      console.error('Failed to load tables:', tablesRes.error.message)
     }
     // Build map: table_id → staff_id (who is serving each occupied table)
     if (!openOrdersRes.error && openOrdersRes.data) {
@@ -898,9 +892,6 @@ export default function POS() {
         .order('item_name'),
     ])
     if (!menuRes.error) {
-      if (menuRes.data) {
-        void localBulkPut('menu_items', menuRes.data as Array<{ id: string }>)
-      }
       const invMap: Record<string, number> = {}
       const invByName: Record<string, number> = {}
       if (invRes.data)
@@ -958,16 +949,8 @@ export default function POS() {
               : (invMap[item.id] ?? null),
         }))
       )
-    } else if (!navigator.onLine) {
-      const cached = await localGetAll<any>('menu_items')
-      if (cached.length > 0) {
-        setMenuItems(
-          cached.map((item: any) => ({
-            ...item,
-            current_stock: item.current_stock ?? null,
-          })) as any
-        )
-      }
+    } else {
+      console.error('Failed to load menu:', menuRes.error.message)
     }
   }
 
@@ -977,26 +960,8 @@ export default function POS() {
       .select('menu_item_id, category_id, price')
     if (!error) {
       setZonePrices(data || [])
-      if (data) {
-        void localBulkPut(
-          'menu_item_zone_prices',
-          data.map((zp: any) => ({
-            ...zp,
-            id: `${zp.menu_item_id}:${zp.category_id}`,
-          })) as Array<{ id: string }>
-        )
-      }
-    } else if (!navigator.onLine) {
-      const cached = await localGetAll<any>('menu_item_zone_prices')
-      if (cached.length > 0) {
-        setZonePrices(
-          cached.map((zp: any) => ({
-            menu_item_id: zp.menu_item_id,
-            category_id: zp.category_id,
-            price: zp.price,
-          })) as any
-        )
-      }
+    } else {
+      console.error('Failed to load zone prices:', error.message)
     }
   }
 
@@ -1024,14 +989,6 @@ export default function POS() {
         if (exists) return prev.filter((t) => t.id !== table.id)
         return [...prev, table]
       })
-      return
-    }
-
-    if (!navigator.onLine) {
-      // Offline: we can't query existing open orders; allow selecting and creating a new one.
-      setActiveOrder(null)
-      setShowPayment(false)
-      setPendingTable(table)
       return
     }
 
@@ -1150,7 +1107,6 @@ export default function POS() {
   const orderPanelAddItemRef = useRef<((item: MenuItem) => void) | null>(null)
   const placingOrderRef = useRef(false)
   const notifyMixologists = async (tableName: string) => {
-    if (!navigator.onLine) return
     try {
       const cacheKey = 'mixologist_staff_cache_v1'
       const raw = localStorage.getItem(cacheKey)
@@ -1189,10 +1145,49 @@ export default function POS() {
   const handlePlaceOrder = async ({ table, items, notes, total }: OrderPayload) => {
     if (placingOrderRef.current) return
     placingOrderRef.current = true
+    const buildItemRow = (orderId: string, item: (typeof items)[number]) => {
+      const isPack = (item.modifier_notes || '').startsWith('Takeaway Pack')
+      return {
+        id: crypto.randomUUID(),
+        order_id: orderId,
+        menu_item_id: Object.prototype.hasOwnProperty.call(item, 'menu_item_id')
+          ? (item as unknown as { menu_item_id: string | null }).menu_item_id
+          : item.id,
+        quantity: item.quantity,
+        unit_price: item.price,
+        total_price: item.total,
+        status: 'pending',
+        destination: isPack
+          ? 'kitchen'
+          : normalizeDestination(
+              item.menu_categories?.destination,
+              item.name,
+              item.menu_categories?.name
+            ),
+        modifier_notes: item.modifier_notes || null,
+        extra_charge: item.extra_charge || 0,
+        created_at: new Date().toISOString(),
+      }
+    }
     try {
       if (activeOrder) {
         const newTotal = (activeOrder.total_amount || 0) + total
-        await supabase
+        const newItems = items.map((item) => buildItemRow(activeOrder.id, item))
+        const insertedIds: string[] = []
+        for (const item of newItems) {
+          const { error } = await supabase.from('order_items').insert(item)
+          if (error) {
+            // Compensate: never leave a partial batch behind
+            if (insertedIds.length) {
+              await supabase.from('order_items').delete().in('id', insertedIds)
+            }
+            toast.error('Error', 'Error adding items: ' + error.message)
+            return
+          }
+          insertedIds.push(item.id)
+        }
+        // Only bump the order total after every item is safely stored
+        const { error: totalError } = await supabase
           .from('orders')
           .update({
             total_amount: newTotal,
@@ -1200,36 +1195,8 @@ export default function POS() {
             updated_at: new Date().toISOString(),
           })
           .eq('id', activeOrder.id)
-        const newItems = items.map((item) => {
-          const isPack = (item.modifier_notes || '').startsWith('Takeaway Pack')
-          return {
-            id: crypto.randomUUID(),
-            order_id: activeOrder.id,
-            menu_item_id: Object.prototype.hasOwnProperty.call(item, 'menu_item_id')
-              ? (item as unknown as { menu_item_id: string | null }).menu_item_id
-              : item.id,
-            quantity: item.quantity,
-            unit_price: item.price,
-            total_price: item.total,
-            status: isPack ? 'pending' : 'pending',
-            destination: isPack
-              ? 'kitchen'
-              : normalizeDestination(
-                  item.menu_categories?.destination,
-                  item.name,
-                  item.menu_categories?.name
-                ),
-            modifier_notes: item.modifier_notes || null,
-            extra_charge: item.extra_charge || 0,
-            created_at: new Date().toISOString(),
-          }
-        })
-        for (const item of newItems) {
-          const { error } = await supabase.from('order_items').insert(item)
-          if (error) {
-            toast.error('Error', 'Error adding items: ' + error.message)
-            return
-          }
+        if (totalError) {
+          toast.error('Error', 'Items saved but order total was not updated: ' + totalError.message)
         }
         const hasMixo = newItems.some(
           (i) => String(i.destination || '').toLowerCase() === 'mixologist'
@@ -1289,6 +1256,29 @@ export default function POS() {
         .eq('status', 'open')
         .limit(1)
       if (existingOpen && existingOpen.length > 0) {
+        // An open order already exists on this table: merge the cart into it
+        // instead of silently dropping the items the waitron just entered.
+        const existing = existingOpen[0] as { id: string; total_amount?: number | null }
+        const mergedRows = items.map((item) => buildItemRow(existing.id, item))
+        for (const row of mergedRows) {
+          const { error } = await supabase.from('order_items').insert(row)
+          if (error) {
+            toast.error('Error', 'Could not add items to the open order: ' + error.message)
+            return
+          }
+        }
+        const { error: mergeTotalError } = await supabase
+          .from('orders')
+          .update({
+            total_amount: (existing.total_amount || 0) + total,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', existing.id)
+        if (mergeTotalError) {
+          toast.error('Error', 'Order total was not updated: ' + mergeTotalError.message)
+        }
+        toast.success('Open order found', 'Your items were added to the existing order.')
+        setPendingCovers(null)
         setActiveOrder(existingOpen[0] as any)
         setShowPayment(true)
         return
@@ -1309,10 +1299,7 @@ export default function POS() {
         covers: pendingCovers,
         created_at: new Date().toISOString(),
       }
-      const { error: orderError } = navigator.onLine
-        ? await supabase.from('orders').insert(orderRecord)
-        : await offlineInsertNoReturn('orders', orderRecord as any)
-      setPendingCovers(null)
+      const { error: orderError } = await supabase.from('orders').insert(orderRecord)
       if (orderError) {
         console.error('Order error:', orderError)
         toast.error('Error', 'Error creating order: ' + orderError.message)
@@ -1345,48 +1332,27 @@ export default function POS() {
 
       const orderItemRows = [
         ...baseItems,
-        ...items.map((item) => {
-          const isPack = (item.modifier_notes || '').startsWith('Takeaway Pack')
-          return {
-            id: crypto.randomUUID(),
-            order_id: (newOrder as Order).id,
-            menu_item_id: Object.prototype.hasOwnProperty.call(item, 'menu_item_id')
-              ? (item as unknown as { menu_item_id: string | null }).menu_item_id
-              : item.id,
-            quantity: item.quantity,
-            unit_price: item.price,
-            total_price: item.total,
-            status: isPack ? 'pending' : 'pending',
-            destination: isPack
-              ? 'kitchen'
-              : normalizeDestination(
-                  item.menu_categories?.destination,
-                  item.name,
-                  item.menu_categories?.name
-                ),
-            modifier_notes: item.modifier_notes || null,
-            extra_charge: item.extra_charge || 0,
-            created_at: new Date().toISOString(),
-          }
-        }),
+        ...items.map((item) => buildItemRow((newOrder as Order).id, item)),
       ]
+      const insertedIds: string[] = []
       for (const item of orderItemRows) {
-        const { error } = navigator.onLine
-          ? await supabase.from('order_items').insert(item)
-          : await offlineInsertNoReturn('order_items', item as any)
+        const { error } = await supabase.from('order_items').insert(item)
         if (error) {
+          // Compensate: remove the partial order so it can't be paid with missing items
+          if (insertedIds.length) {
+            await supabase.from('order_items').delete().in('id', insertedIds)
+          }
+          await supabase.from('orders').delete().eq('id', orderId)
           toast.error('Error', 'Error adding items: ' + error.message)
           return
         }
+        insertedIds.push(item.id)
       }
+      setPendingCovers(null)
       const hasMixo = orderItemRows.some(
         (i) => String((i as any).destination || '').toLowerCase() === 'mixologist'
       )
       if (hasMixo) void notifyMixologists(table.name)
-      if (!navigator.onLine) {
-        // Persist occupied state locally and queue update; remote will be updated on sync.
-        void offlineUpdateNoReturn('tables', table.id, { status: 'occupied' } as any)
-      }
       await logBarIssues(items, orderItemRows.slice(baseItems.length), table, orderId)
       printStationTickets(
         items.map((i) => ({
@@ -1454,12 +1420,12 @@ export default function POS() {
 
   if (isClockedIn === false)
     return (
-      <div className="min-h-full bg-gray-950 flex items-center justify-center p-6">
+      <div className="min-h-full bg-plum-950 flex items-center justify-center p-6">
         <div className="max-w-sm w-full bg-red-500/10 border border-red-500/20 rounded-2xl p-8 text-center">
           <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-5">
             <LogOut size={28} className="text-red-400" />
           </div>
-          <div className="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center mx-auto mb-4">
+          <div className="w-10 h-10 rounded-xl bg-brand-500 flex items-center justify-center mx-auto mb-4">
             <span className="text-black font-bold text-lg">B</span>
           </div>
           <h2 className="text-lg font-bold text-red-400 mb-2">You are not clocked in</h2>
@@ -1468,7 +1434,7 @@ export default function POS() {
           </p>
           <button
             onClick={signOut}
-            className="mt-6 flex items-center gap-2 mx-auto bg-gray-800 hover:bg-gray-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition-colors"
+            className="mt-6 flex items-center gap-2 mx-auto bg-plum-800 hover:bg-plum-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition-colors"
           >
             <LogOut size={14} /> Sign Out
           </button>
@@ -1478,20 +1444,20 @@ export default function POS() {
 
   if (loading)
     return (
-      <div className="min-h-full bg-gray-950 flex items-center justify-center">
-        <div className="text-amber-500">Loading...</div>
+      <div className="min-h-full bg-plum-950 flex items-center justify-center">
+        <div className="text-brand-500">Loading...</div>
       </div>
     )
 
   return (
-    <div className="fixed inset-0 bg-gray-950 flex flex-col">
+    <div className="fixed inset-0 bg-plum-950 flex flex-col">
       <WaiterCalls />
       <CustomerOrderAlerts profile={profile} assignedTableIds={assignedTableIds || []} />
 
-      <nav className="bg-gray-900 border-b border-gray-800 px-4 py-3 sticky top-0 z-40">
+      <nav className="bg-plum-900 border-b border-plum-800 px-4 py-3 sticky top-0 z-40">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center flex-shrink-0">
               <Beer size={15} className="text-black" />
             </div>
             <div className="hidden sm:block">
@@ -1533,7 +1499,7 @@ export default function POS() {
               className={`flex items-center gap-1 text-xs font-bold px-2.5 py-2 rounded-xl transition-colors ${
                 joinMode
                   ? 'bg-red-600 hover:bg-red-500 text-white'
-                  : 'bg-gray-700 hover:bg-gray-600 text-gray-300'
+                  : 'bg-plum-700 hover:bg-gray-600 text-gray-300'
               }`}
             >
               {joinMode ? <X size={13} /> : <Link2 size={13} />}
@@ -1547,7 +1513,7 @@ export default function POS() {
             </button>
             <div className="hidden sm:block text-right">
               <p className="text-white text-xs">{profile?.full_name}</p>
-              <p className="text-amber-500 text-xs capitalize">{profile?.role}</p>
+              <p className="text-brand-500 text-xs capitalize">{profile?.role}</p>
             </div>
             <HelpTooltip
               storageKey="pos"
@@ -1630,7 +1596,7 @@ export default function POS() {
         </div>
       </nav>
 
-      <div className="flex border-b border-gray-800 bg-gray-900 px-4">
+      <div className="flex border-b border-plum-800 bg-plum-900 px-4">
         {(isWaitron
           ? ([['tables', Beer, 'Tables']] as const)
           : ([
@@ -1646,7 +1612,7 @@ export default function POS() {
               if (id === 'history') fetchHistory()
               if (id === 'shift') fetchShiftStats()
             }}
-            className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium border-b-2 transition-colors ${posTab === id ? 'border-amber-500 text-amber-400' : 'border-transparent text-gray-500 hover:text-white'}`}
+            className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium border-b-2 transition-colors ${posTab === id ? 'border-brand-500 text-brand-400' : 'border-transparent text-gray-500 hover:text-white'}`}
           >
             <Icon size={13} /> {label}
           </button>
@@ -1658,17 +1624,17 @@ export default function POS() {
           <div className={`flex flex-1 flex-col overflow-hidden`}>
             {/* Join mode banner */}
             {joinMode && (
-              <div className="bg-amber-500/10 border-b border-amber-500/30 px-4 py-3 flex items-center justify-between shrink-0">
+              <div className="bg-brand-500/10 border-b border-brand-500/30 px-4 py-3 flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-2">
-                  <Link2 size={16} className="text-amber-400" />
-                  <span className="text-amber-400 text-sm font-bold">
+                  <Link2 size={16} className="text-brand-400" />
+                  <span className="text-brand-400 text-sm font-bold">
                     Join Tables — tap{' '}
                     {joinSelection.length < 2
                       ? `${2 - joinSelection.length} more`
                       : 'tables to add, or confirm'}
                   </span>
                   {joinSelection.length > 0 && (
-                    <span className="text-amber-300 text-xs bg-amber-500/20 px-2 py-0.5 rounded-lg">
+                    <span className="text-brand-300 text-xs bg-brand-500/20 px-2 py-0.5 rounded-lg">
                       {joinSelection.map((t) => t.name).join(' + ')}
                     </span>
                   )}
@@ -1676,7 +1642,7 @@ export default function POS() {
                 <button
                   onClick={handleJoinConfirm}
                   disabled={joinSelection.length < 2}
-                  className="flex items-center gap-1 bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold text-xs px-3 py-1.5 rounded-xl transition-colors"
+                  className="flex items-center gap-1 bg-brand-500 hover:bg-brand-400 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold text-xs px-3 py-1.5 rounded-xl transition-colors"
                 >
                   <Check size={13} /> Join {joinSelection.length} Tables
                 </button>
@@ -1685,7 +1651,7 @@ export default function POS() {
 
             {/* Active joins indicator */}
             {Object.keys(activeJoins).length > 0 && !joinMode && (
-              <div className="bg-gray-900 border-b border-gray-800 px-4 py-2 flex items-center gap-3 overflow-x-auto shrink-0">
+              <div className="bg-plum-900 border-b border-plum-800 px-4 py-2 flex items-center gap-3 overflow-x-auto shrink-0">
                 <Link2 size={13} className="text-gray-500 shrink-0" />
                 {Object.entries(activeJoins).map(([primaryId, secondaryIds]) => {
                   const primary = tables.find((t) => t.id === primaryId)
@@ -1699,9 +1665,9 @@ export default function POS() {
                   return (
                     <div
                       key={primaryId}
-                      className="flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/20 rounded-lg px-2 py-1 shrink-0"
+                      className="flex items-center gap-1.5 bg-brand-500/10 border border-brand-500/20 rounded-lg px-2 py-1 shrink-0"
                     >
-                      <span className="text-amber-400 text-xs font-medium">
+                      <span className="text-brand-400 text-xs font-medium">
                         {names.join(' + ')}
                       </span>
                       <button
@@ -1749,11 +1715,11 @@ export default function POS() {
           <div className="flex-1 overflow-y-auto">
             {shiftLoading ? (
               <div className="flex items-center justify-center py-16">
-                <RefreshCw size={20} className="animate-spin text-amber-500" />
+                <RefreshCw size={20} className="animate-spin text-brand-500" />
               </div>
             ) : !shiftStats ? (
               <div className="text-center py-16">
-                <Clock size={32} className="text-gray-700 mx-auto mb-3" />
+                <Clock size={32} className="text-plum-700 mx-auto mb-3" />
                 <p className="text-gray-500 text-sm">No shift data available</p>
               </div>
             ) : (
@@ -1879,14 +1845,14 @@ export default function POS() {
                           w.close()
                         }, 200)
                     }}
-                    className="text-xs bg-amber-500 text-black px-3 py-1.5 rounded-lg font-semibold hover:bg-amber-400"
+                    className="text-xs bg-brand-500 text-black px-3 py-1.5 rounded-lg font-semibold hover:bg-brand-400"
                   >
                     Print Summary
                   </button>
                 </div>
 
                 {/* Clock info */}
-                <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 mb-4">
+                <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4 mb-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 bg-green-500/20 rounded-xl flex items-center justify-center">
@@ -1926,11 +1892,11 @@ export default function POS() {
                 </div>
 
                 {/* Total Sales — hero stat */}
-                <div className="bg-gradient-to-br from-amber-500/20 to-amber-500/5 border border-amber-500/30 rounded-2xl p-5 mb-4 text-center">
-                  <p className="text-amber-400/70 text-[10px] uppercase tracking-widest mb-1">
+                <div className="bg-gradient-to-br from-brand-500/20 to-brand-500/5 border border-brand-500/30 rounded-2xl p-5 mb-4 text-center">
+                  <p className="text-brand-400/70 text-[10px] uppercase tracking-widest mb-1">
                     Total Sales
                   </p>
-                  <p className="text-amber-400 text-4xl font-bold tracking-tight">
+                  <p className="text-brand-400 text-4xl font-bold tracking-tight">
                     ₦
                     {shiftStats.totalSales.toLocaleString(undefined, {
                       minimumFractionDigits: 2,
@@ -1993,13 +1959,13 @@ export default function POS() {
                         return (
                           <div
                             key={order.id}
-                            className="bg-gray-900 border border-gray-800 rounded-xl p-3"
+                            className="bg-plum-900 border border-plum-800 rounded-xl p-3"
                           >
                             <div className="flex items-center justify-between mb-1.5">
                               <p className="text-white text-sm font-semibold">
                                 {order.tables?.name || 'Cash Sale'}
                               </p>
-                              <p className="text-amber-400 font-bold text-sm">
+                              <p className="text-brand-400 font-bold text-sm">
                                 ₦{(order.netTotal || 0).toLocaleString()}
                               </p>
                             </div>
@@ -2015,7 +1981,7 @@ export default function POS() {
                               </p>
                             </div>
                             {order.order_items.length > 0 && (
-                              <div className="mt-2 pt-2 border-t border-gray-800 space-y-0.5">
+                              <div className="mt-2 pt-2 border-t border-plum-800 space-y-0.5">
                                 {order.order_items.map((item, idx) => (
                                   <div
                                     key={idx}
@@ -2059,11 +2025,11 @@ export default function POS() {
               </div>
               {historyLoading ? (
                 <div className="flex items-center justify-center py-16">
-                  <RefreshCw size={20} className="animate-spin text-amber-500" />
+                  <RefreshCw size={20} className="animate-spin text-brand-500" />
                 </div>
               ) : orderHistory.length === 0 ? (
                 <div className="text-center py-16">
-                  <History size={32} className="text-gray-700 mx-auto mb-3" />
+                  <History size={32} className="text-plum-700 mx-auto mb-3" />
                   <p className="text-gray-500 text-sm">No orders closed today</p>
                 </div>
               ) : (
@@ -2090,7 +2056,7 @@ export default function POS() {
                     return (
                       <div
                         key={order.id}
-                        className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden"
+                        className="bg-plum-900 border border-plum-800 rounded-2xl overflow-hidden"
                       >
                         {/* Order header */}
                         <div className="px-4 py-3 flex items-center justify-between">
@@ -2110,21 +2076,21 @@ export default function POS() {
                                   hour12: true,
                                 })}
                               </span>
-                              <span className="text-gray-700 text-xs">|</span>
+                              <span className="text-plum-700 text-xs">|</span>
                               <span className="text-gray-400 text-xs">{pmLabel}</span>
-                              <span className="text-gray-700 text-xs">|</span>
+                              <span className="text-plum-700 text-xs">|</span>
                               <span className="text-gray-500 text-xs">
                                 {itemCount} item{itemCount !== 1 ? 's' : ''}
                               </span>
                             </div>
                           </div>
                           <div className="text-right flex items-center gap-3">
-                            <p className="text-amber-400 font-bold">
+                            <p className="text-brand-400 font-bold">
                               ₦{displayTotal.toLocaleString()}
                             </p>
                             <button
                               onClick={() => setReprintOrder(order)}
-                              className="flex items-center gap-1 text-gray-500 hover:text-white text-xs px-2 py-1 bg-gray-800 rounded-lg transition-colors"
+                              className="flex items-center gap-1 text-gray-500 hover:text-white text-xs px-2 py-1 bg-plum-800 rounded-lg transition-colors"
                             >
                               <Printer size={11} /> Reprint
                             </button>
@@ -2132,7 +2098,7 @@ export default function POS() {
                         </div>
                         {/* Item breakdown — only active items (not returned) */}
                         {activeItems.length > 0 && (
-                          <div className="px-4 py-2.5 bg-gray-950 border-t border-gray-800">
+                          <div className="px-4 py-2.5 bg-plum-950 border-t border-plum-800">
                             <table className="w-full text-xs">
                               <tbody>
                                 {activeItems.map((item) => (
@@ -2168,7 +2134,7 @@ export default function POS() {
         {/* Desktop: compact order sidebar (1/4 width) */}
         {selectedTable && !showPayment && (
           <div
-            className="hidden md:flex w-1/4 min-w-[280px] max-w-[360px] border-l border-gray-800 flex-col overflow-hidden"
+            className="hidden md:flex w-1/4 min-w-[280px] max-w-[360px] border-l border-plum-800 flex-col overflow-hidden"
             style={{ height: '100%' }}
           >
             <OrderPanel
@@ -2192,7 +2158,7 @@ export default function POS() {
 
         {/* Mobile: full-screen overlay */}
         {selectedTable && !showPayment && (
-          <div className="md:hidden fixed inset-0 z-50 bg-gray-950 flex flex-col overflow-hidden">
+          <div className="md:hidden fixed inset-0 z-50 bg-plum-950 flex flex-col overflow-hidden">
             <OrderPanel
               table={selectedTable}
               menuItems={getMenuItemsWithZonePrices(selectedTable) as MenuItem[]}

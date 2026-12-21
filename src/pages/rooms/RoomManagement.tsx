@@ -285,15 +285,15 @@ export default function RoomManagement() {
 
   if (loading)
     return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center text-amber-500">
+      <div className="min-h-screen bg-plum-950 flex items-center justify-center text-brand-500">
         Loading rooms...
       </div>
     )
 
   return (
-    <div className="min-h-full bg-gray-950">
+    <div className="min-h-full bg-plum-950">
       {/* Tabs */}
-      <div className="flex border-b border-gray-800 bg-gray-900 px-4 overflow-x-auto items-center">
+      <div className="flex border-b border-plum-800 bg-plum-900 px-4 overflow-x-auto items-center">
         <div className="mr-2">
           <HelpTooltip storageKey="rooms" tips={ROOMS_HELP_TIPS} />
         </div>
@@ -301,7 +301,7 @@ export default function RoomManagement() {
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === tab.id ? 'border-amber-500 text-amber-500' : 'border-transparent text-gray-400 hover:text-white'}`}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === tab.id ? 'border-brand-500 text-brand-500' : 'border-transparent text-gray-400 hover:text-white'}`}
           >
             <tab.icon size={15} />
             {tab.label}

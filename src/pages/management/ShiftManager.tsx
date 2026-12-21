@@ -351,21 +351,21 @@ export default function ShiftManager({ onClose, onRefreshStats }: Props) {
   if (loading)
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="text-amber-500">Loading...</div>
+        <div className="text-brand-500">Loading...</div>
       </div>
     )
 
   return (
-    <div className="bg-gray-900 rounded-2xl border border-gray-800 p-5">
+    <div className="bg-plum-900 rounded-2xl border border-plum-800 p-5">
       <div className="flex items-center justify-between mb-5">
         <h3 className="text-white font-bold text-lg">Shift Manager</h3>
         <div className="flex items-center gap-2">
-          <div className="flex bg-gray-800 rounded-lg p-1 gap-1">
+          <div className="flex bg-plum-800 rounded-lg p-1 gap-1">
             {(['active', 'all', 'log'] as const).map((t) => (
               <button
                 key={t}
                 onClick={() => setTab(t)}
-                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${tab === t ? 'bg-amber-500 text-black' : 'text-gray-400 hover:text-white'}`}
+                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${tab === t ? 'bg-brand-500 text-black' : 'text-gray-400 hover:text-white'}`}
               >
                 {t === 'active' ? 'On Shift' : t === 'all' ? 'All Staff' : "Today's Log"}
               </button>
@@ -430,7 +430,7 @@ export default function ShiftManager({ onClose, onRefreshStats }: Props) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search staff…"
-            className="w-full bg-gray-900 border border-gray-800 text-white text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-amber-500"
+            className="w-full bg-plum-900 border border-plum-800 text-white text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-brand-500"
           />
           {staff
             .filter(
@@ -442,7 +442,7 @@ export default function ShiftManager({ onClose, onRefreshStats }: Props) {
             .map((member) => (
               <div
                 key={member.id}
-                className="flex items-center justify-between bg-gray-800 rounded-xl p-3"
+                className="flex items-center justify-between bg-plum-800 rounded-xl p-3"
               >
                 <div>
                   <p className="text-white font-medium">{member.full_name}</p>
@@ -462,7 +462,7 @@ export default function ShiftManager({ onClose, onRefreshStats }: Props) {
                           onChange={(e) =>
                             setSelectedPos((prev) => ({ ...prev, [member.id]: e.target.value }))
                           }
-                          className="bg-gray-700 border border-gray-600 text-white rounded-lg px-2 py-1 text-xs focus:outline-none focus:border-cyan-500"
+                          className="bg-plum-700 border border-gray-600 text-white rounded-lg px-2 py-1 text-xs focus:outline-none focus:border-cyan-500"
                         >
                           <option value="">No POS</option>
                           {posMachines.map((m) => (
@@ -475,7 +475,7 @@ export default function ShiftManager({ onClose, onRefreshStats }: Props) {
                     )}
                     <button
                       onClick={() => clockIn(member)}
-                      className="flex items-center gap-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/20 rounded-lg px-3 py-1.5 text-sm transition-colors"
+                      className="flex items-center gap-1.5 bg-brand-500/10 hover:bg-brand-500/20 text-brand-400 border border-brand-500/20 rounded-lg px-3 py-1.5 text-sm transition-colors"
                     >
                       <UserCheck size={14} /> Clock In
                     </button>
@@ -497,14 +497,14 @@ export default function ShiftManager({ onClose, onRefreshStats }: Props) {
                 setLogDate(e.target.value)
                 fetchTodayLog(e.target.value)
               }}
-              className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+              className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
             />
             <button
               onClick={() => {
                 setLogDate(todayWAT())
                 fetchTodayLog(todayWAT())
               }}
-              className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${logDate === todayWAT() ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+              className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${logDate === todayWAT() ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
             >
               Today
             </button>
@@ -516,7 +516,7 @@ export default function ShiftManager({ onClose, onRefreshStats }: Props) {
                 setLogDate(ds)
                 fetchTodayLog(ds)
               }}
-              className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white transition-colors"
+              className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white transition-colors"
             >
               Prev Day
             </button>
@@ -533,14 +533,14 @@ export default function ShiftManager({ onClose, onRefreshStats }: Props) {
             todayLog.map((entry) => (
               <div
                 key={entry.id}
-                className="flex items-center justify-between bg-gray-800 rounded-xl p-3"
+                className="flex items-center justify-between bg-plum-800 rounded-xl p-3"
               >
                 <div>
                   <p className="text-white font-medium">{entry.staff_name}</p>
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="text-gray-400 text-xs capitalize">{entry.role}</p>
                     {entry.missing_attendance && (
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-400 border border-brand-500/20">
                         Sales found · no clock-in record
                       </span>
                     )}
@@ -560,12 +560,12 @@ export default function ShiftManager({ onClose, onRefreshStats }: Props) {
                 <div className="text-right flex flex-col items-end gap-1.5">
                   {entry.clock_out ? (
                     <>
-                      <span className="text-amber-400 text-sm font-medium">
+                      <span className="text-brand-400 text-sm font-medium">
                         {formatDuration(entry.duration_minutes)}
                       </span>
                       <button
                         onClick={() => setSummaryShift(entry)}
-                        className="flex items-center gap-1 text-gray-500 hover:text-amber-400 text-xs transition-colors"
+                        className="flex items-center gap-1 text-gray-500 hover:text-brand-400 text-xs transition-colors"
                       >
                         <FileText size={11} /> View
                       </button>

@@ -33,7 +33,7 @@ const zoneColorMap: Record<string, string> = {
   Outdoor: 'bg-green-500/20 text-green-400',
   Indoor: 'bg-blue-500/20 text-blue-400',
   'VIP Lounge': 'bg-purple-500/20 text-purple-400',
-  'The Nook': 'bg-amber-500/20 text-amber-400',
+  'The Nook': 'bg-brand-500/20 text-brand-400',
 }
 
 export default function TableConfig({ onBack }: Props) {
@@ -258,13 +258,13 @@ export default function TableConfig({ onBack }: Props) {
   const filtered =
     filterZone === 'All' ? tables : tables.filter((t) => t.table_categories?.name === filterZone)
   const zoneColor = (name?: string) =>
-    name ? (zoneColorMap[name] ?? 'bg-gray-700 text-gray-400') : 'bg-gray-700 text-gray-400'
+    name ? (zoneColorMap[name] ?? 'bg-plum-700 text-gray-400') : 'bg-plum-700 text-gray-400'
   const inp =
-    'w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500'
+    'w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500'
 
   return (
-    <div className="min-h-full bg-gray-950">
-      <div className="bg-gray-900 border-b border-gray-800 px-6 py-4 flex items-center justify-between">
+    <div className="min-h-full bg-plum-950">
+      <div className="bg-plum-900 border-b border-plum-800 px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button onClick={onBack} className="text-gray-400 hover:text-white">
             <ArrowLeft size={20} />
@@ -278,7 +278,7 @@ export default function TableConfig({ onBack }: Props) {
         </div>
         <button
           onClick={openAdd}
-          className="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-black font-bold px-3 py-2 rounded-xl text-sm"
+          className="flex items-center gap-1.5 bg-brand-500 hover:bg-brand-400 text-black font-bold px-3 py-2 rounded-xl text-sm"
         >
           <Plus size={14} /> Add Table
         </button>
@@ -291,7 +291,7 @@ export default function TableConfig({ onBack }: Props) {
             <button
               key={zone}
               onClick={() => setFilterZone(zone)}
-              className={`px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${filterZone === zone ? 'bg-amber-500 text-black' : 'bg-gray-900 border border-gray-800 text-gray-400 hover:text-white'}`}
+              className={`px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${filterZone === zone ? 'bg-brand-500 text-black' : 'bg-plum-900 border border-plum-800 text-gray-400 hover:text-white'}`}
             >
               {zone}
             </button>
@@ -311,7 +311,7 @@ export default function TableConfig({ onBack }: Props) {
 
         {/* Bulk add */}
         {zones.length > 0 && (
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+          <div className="bg-plum-900 border border-plum-800 rounded-xl p-4">
             <p className="text-white text-sm font-medium mb-3">Quick Add Multiple Tables</p>
             <div className="flex gap-2 items-end">
               <div>
@@ -322,7 +322,7 @@ export default function TableConfig({ onBack }: Props) {
                   max="50"
                   value={bulkCount}
                   onChange={(e) => setBulkCount(e.target.value)}
-                  className="w-20 bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                  className="w-20 bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
                 />
               </div>
               <div className="flex-1">
@@ -330,7 +330,7 @@ export default function TableConfig({ onBack }: Props) {
                 <select
                   value={bulkZone}
                   onChange={(e) => setBulkZone(e.target.value)}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
                 >
                   {zones.map((z) => (
                     <option key={z.id} value={z.id}>
@@ -352,13 +352,13 @@ export default function TableConfig({ onBack }: Props) {
 
         {/* Tables grid */}
         {loading ? (
-          <div className="text-amber-500 text-center py-12">Loading...</div>
+          <div className="text-brand-500 text-center py-12">Loading...</div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
             {filtered.map((table) => (
               <div
                 key={table.id}
-                className="bg-gray-900 border border-gray-800 rounded-xl p-3 flex flex-col gap-2"
+                className="bg-plum-900 border border-plum-800 rounded-xl p-3 flex flex-col gap-2"
               >
                 <div className="flex items-start justify-between">
                   <span
@@ -384,7 +384,7 @@ export default function TableConfig({ onBack }: Props) {
                 <p className="text-white font-semibold text-sm">{table.name}</p>
                 <p className="text-gray-500 text-xs">👥 {table.capacity} seats</p>
                 {table.table_categories?.hire_fee ? (
-                  <p className="text-amber-400 text-xs font-semibold">
+                  <p className="text-brand-400 text-xs font-semibold">
                     Hire: ₦{table.table_categories.hire_fee.toLocaleString()}
                   </p>
                 ) : null}
@@ -399,15 +399,15 @@ export default function TableConfig({ onBack }: Props) {
             <h2 className="text-white font-bold text-sm">Zones</h2>
             <button
               onClick={() => setShowAddZone(true)}
-              className="flex items-center gap-1 text-amber-400 hover:text-amber-300 text-xs font-medium"
+              className="flex items-center gap-1 text-brand-400 hover:text-brand-300 text-xs font-medium"
             >
               <Plus size={13} /> Add Zone
             </button>
           </div>
 
           {showAddZone && (
-            <div className="bg-gray-900 border border-amber-500/30 rounded-xl p-4 mb-3 space-y-3">
-              <p className="text-amber-400 font-semibold text-sm">New Zone</p>
+            <div className="bg-plum-900 border border-brand-500/30 rounded-xl p-4 mb-3 space-y-3">
+              <p className="text-brand-400 font-semibold text-sm">New Zone</p>
               <input
                 value={newZoneName}
                 onChange={(e) => setNewZoneName(e.target.value)}
@@ -426,13 +426,13 @@ export default function TableConfig({ onBack }: Props) {
                 <button
                   onClick={addZone}
                   disabled={zoneSaving}
-                  className="flex-1 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-black font-bold rounded-xl py-2.5 text-sm"
+                  className="flex-1 bg-brand-500 hover:bg-brand-400 disabled:opacity-50 text-black font-bold rounded-xl py-2.5 text-sm"
                 >
                   {zoneSaving ? 'Adding...' : 'Add Zone'}
                 </button>
                 <button
                   onClick={() => setShowAddZone(false)}
-                  className="flex-1 bg-gray-800 text-gray-300 rounded-xl py-2.5 text-sm"
+                  className="flex-1 bg-plum-800 text-gray-300 rounded-xl py-2.5 text-sm"
                 >
                   Cancel
                 </button>
@@ -444,7 +444,7 @@ export default function TableConfig({ onBack }: Props) {
             {zones.map((zone) => {
               const count = tables.filter((t) => t.category_id === zone.id).length
               return (
-                <div key={zone.id} className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+                <div key={zone.id} className="bg-plum-900 border border-plum-800 rounded-xl p-4">
                   <div className="flex items-center justify-between mb-2">
                     <div>
                       <p className="text-white font-semibold text-sm">{zone.name}</p>
@@ -478,8 +478,8 @@ export default function TableConfig({ onBack }: Props) {
       {/* Add/Edit Table Modal */}
       {(editing || showAdd) && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-900 rounded-2xl w-full max-w-sm border border-gray-800">
-            <div className="flex items-center justify-between p-5 border-b border-gray-800">
+          <div className="bg-plum-900 rounded-2xl w-full max-w-sm border border-plum-800">
+            <div className="flex items-center justify-between p-5 border-b border-plum-800">
               <h3 className="text-white font-bold">{editing ? 'Edit Table' : 'Add New Table'}</h3>
               <button
                 onClick={() => {
@@ -537,7 +537,7 @@ export default function TableConfig({ onBack }: Props) {
               <button
                 onClick={saveTable}
                 disabled={saving}
-                className="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2"
+                className="w-full bg-brand-500 hover:bg-brand-400 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2"
               >
                 <Save size={16} /> {saving ? 'Saving...' : editing ? 'Save Changes' : 'Add Table'}
               </button>
@@ -549,8 +549,8 @@ export default function TableConfig({ onBack }: Props) {
       {/* Edit Zone Modal */}
       {editingZone && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-900 rounded-2xl w-full max-w-sm border border-gray-800">
-            <div className="flex items-center justify-between p-5 border-b border-gray-800">
+          <div className="bg-plum-900 rounded-2xl w-full max-w-sm border border-plum-800">
+            <div className="flex items-center justify-between p-5 border-b border-plum-800">
               <h3 className="text-white font-bold">Edit Zone</h3>
               <button
                 onClick={() => setEditingZone(null)}
@@ -586,7 +586,7 @@ export default function TableConfig({ onBack }: Props) {
               <button
                 onClick={saveZone}
                 disabled={zoneSaving}
-                className="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2"
+                className="w-full bg-brand-500 hover:bg-brand-400 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2"
               >
                 <Save size={16} /> {zoneSaving ? 'Saving...' : 'Save Zone'}
               </button>

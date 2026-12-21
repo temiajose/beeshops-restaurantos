@@ -325,8 +325,8 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
   if (loading)
     return (
       <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center">
-        <div className="bg-gray-900 rounded-2xl p-8 flex flex-col items-center gap-3">
-          <Loader2 size={28} className="text-amber-500 animate-spin" />
+        <div className="bg-plum-900 rounded-2xl p-8 flex flex-col items-center gap-3">
+          <Loader2 size={28} className="text-brand-500 animate-spin" />
           <p className="text-white font-medium">Building shift summary…</p>
           <p className="text-gray-400 text-sm">Counting orders, sales and voids</p>
         </div>
@@ -337,8 +337,8 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
   return (
     <div className="fixed inset-0 bg-black/80 z-50 overflow-y-auto">
       <div className="min-h-full flex items-start justify-center px-4 py-6">
-        <div className="w-full max-w-2xl bg-gray-950 rounded-3xl overflow-hidden">
-          <div className="bg-gray-900 border-b border-gray-800 px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+        <div className="w-full max-w-2xl bg-plum-950 rounded-3xl overflow-hidden">
+          <div className="bg-plum-900 border-b border-plum-800 px-6 py-4 flex items-center justify-between sticky top-0 z-10">
             <div>
               <h2 className="text-white font-bold text-lg">Shift Summary</h2>
               <p className="text-gray-400 text-xs">
@@ -348,13 +348,13 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
             <div className="flex items-center gap-2">
               <button
                 onClick={handlePrint}
-                className="flex items-center gap-2 bg-gray-800 hover:bg-gray-700 text-white rounded-xl px-4 py-2 text-sm font-medium transition-colors"
+                className="flex items-center gap-2 bg-plum-800 hover:bg-plum-700 text-white rounded-xl px-4 py-2 text-sm font-medium transition-colors"
               >
                 <Printer size={15} /> Print
               </button>
               <button
                 onClick={onClose}
-                className="p-2 hover:bg-gray-800 rounded-xl text-gray-400 hover:text-white"
+                className="p-2 hover:bg-plum-800 rounded-xl text-gray-400 hover:text-white"
               >
                 <X size={18} />
               </button>
@@ -370,10 +370,10 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
               </p>
             </div>
 
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+            <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center">
-                  <User size={18} className="text-amber-400" />
+                <div className="w-10 h-10 rounded-full bg-brand-500/20 flex items-center justify-center">
+                  <User size={18} className="text-brand-400" />
                 </div>
                 <div>
                   <p className="text-white font-bold">{data.staffName}</p>
@@ -389,7 +389,7 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
                   { label: 'Clock Out', value: fmtTime(data.clockOut) },
                   { label: 'Duration', value: fmtDuration(data.durationMinutes) },
                 ].map(({ label, value }) => (
-                  <div key={label} className="bg-gray-800 rounded-xl p-3 text-center">
+                  <div key={label} className="bg-plum-800 rounded-xl p-3 text-center">
                     <p className="text-white font-bold text-sm">{value}</p>
                     <p className="text-gray-500 text-xs mt-0.5">{label}</p>
                   </div>
@@ -402,31 +402,31 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
                 Sales Summary
               </p>
               <div className="grid grid-cols-2 gap-3">
-                <div className="bg-amber-500 rounded-2xl p-4">
+                <div className="bg-brand-500 rounded-2xl p-4">
                   <p className="text-black font-black text-xl leading-tight break-all">
                     {fmt(data.totalSales)}
                   </p>
                   <p className="text-black/70 text-xs font-semibold mt-1">Total Sales</p>
                 </div>
-                <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+                <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
                   <p className="text-white font-black text-2xl">{data.totalOrders}</p>
                   <p className="text-gray-500 text-xs font-semibold mt-1">Orders Served</p>
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-2 mt-3">
-                <div className="bg-gray-900 border border-gray-800 rounded-2xl p-3 text-center">
+                <div className="bg-plum-900 border border-plum-800 rounded-2xl p-3 text-center">
                   <p className="text-green-400 font-bold text-base break-all">
                     {fmt(data.cashSales)}
                   </p>
                   <p className="text-gray-500 text-xs mt-0.5">Cash</p>
                 </div>
-                <div className="bg-gray-900 border border-gray-800 rounded-2xl p-3 text-center">
+                <div className="bg-plum-900 border border-plum-800 rounded-2xl p-3 text-center">
                   <p className="text-blue-400 font-bold text-base break-all">
                     {fmt(data.creditSales)}
                   </p>
                   <p className="text-gray-500 text-xs mt-0.5">Credit</p>
                 </div>
-                <div className="bg-gray-900 border border-gray-800 rounded-2xl p-3 text-center">
+                <div className="bg-plum-900 border border-plum-800 rounded-2xl p-3 text-center">
                   <p
                     className={`font-bold text-lg ${data.totalVoided > 0 ? 'text-red-400' : 'text-gray-500'}`}
                   >
@@ -442,17 +442,17 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
                 <p className="text-gray-500 text-xs font-semibold uppercase tracking-wider mb-3">
                   Payment Methods
                 </p>
-                <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
+                <div className="bg-plum-900 border border-plum-800 rounded-2xl overflow-hidden">
                   {Object.entries(data.paymentBreakdown).map(([method, amount], i) => {
                     const pct =
                       data.totalSales > 0 ? ((amount / data.totalSales) * 100).toFixed(0) : 0
                     return (
                       <div
                         key={method}
-                        className={`flex items-center justify-between px-4 py-3 ${i !== 0 ? 'border-t border-gray-800' : ''}`}
+                        className={`flex items-center justify-between px-4 py-3 ${i !== 0 ? 'border-t border-plum-800' : ''}`}
                       >
                         <div className="flex items-center gap-3">
-                          <div className="w-2 h-2 rounded-full bg-amber-500" />
+                          <div className="w-2 h-2 rounded-full bg-brand-500" />
                           <p className="text-white text-sm">
                             {paymentLabels[method] || method.replace(/_/g, ' ')}
                           </p>
@@ -464,9 +464,9 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
                       </div>
                     )
                   })}
-                  <div className="flex items-center justify-between px-4 py-3 border-t border-gray-700 bg-gray-800">
+                  <div className="flex items-center justify-between px-4 py-3 border-t border-plum-700 bg-plum-800">
                     <p className="text-white font-bold text-sm">Total</p>
-                    <p className="text-amber-400 font-black text-sm">{fmt(data.totalSales)}</p>
+                    <p className="text-brand-400 font-black text-sm">{fmt(data.totalSales)}</p>
                   </div>
                 </div>
               </div>
@@ -481,7 +481,7 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
                   {data.tablesServed.map((t) => (
                     <span
                       key={t}
-                      className="bg-gray-800 border border-gray-700 text-white text-xs font-medium px-3 py-1.5 rounded-xl"
+                      className="bg-plum-800 border border-plum-700 text-white text-xs font-medium px-3 py-1.5 rounded-xl"
                     >
                       {t}
                     </span>
@@ -495,8 +495,8 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
                 <p className="text-gray-500 text-xs font-semibold uppercase tracking-wider mb-3">
                   Items Sold
                 </p>
-                <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
-                  <div className="grid grid-cols-3 bg-gray-800 px-3 py-2">
+                <div className="bg-plum-900 border border-plum-800 rounded-2xl overflow-hidden">
+                  <div className="grid grid-cols-3 bg-plum-800 px-3 py-2">
                     <p className="text-gray-400 text-xs font-semibold">Item</p>
                     <p className="text-gray-400 text-xs font-semibold text-center">Qty</p>
                     <p className="text-gray-400 text-xs font-semibold text-right">Amount</p>
@@ -504,11 +504,11 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
                   {data.topItems.map(([name, stats], i) => (
                     <div
                       key={name}
-                      className={`grid grid-cols-3 px-3 py-2.5 ${i !== 0 ? 'border-t border-gray-800' : ''}`}
+                      className={`grid grid-cols-3 px-3 py-2.5 ${i !== 0 ? 'border-t border-plum-800' : ''}`}
                     >
                       <p className="text-white text-xs truncate max-w-[120px]">{name}</p>
                       <p className="text-gray-300 text-xs text-center">{stats.qty}</p>
-                      <p className="text-amber-400 text-xs text-right font-medium">
+                      <p className="text-brand-400 text-xs text-right font-medium">
                         {fmt(stats.total)}
                       </p>
                     </div>
@@ -552,7 +552,7 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
               <p className="text-gray-500 text-xs font-semibold uppercase tracking-wider mb-3">
                 Reconciliation
               </p>
-              <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
+              <div className="bg-plum-900 border border-plum-800 rounded-2xl overflow-hidden">
                 {(
                   [
                     ['Gross Sales', fmt(data.totalSales), 'text-white', false],
@@ -562,14 +562,14 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
                       'text-red-400',
                       false,
                     ],
-                    ['Net Sales', fmt(data.totalSales - data.totalVoided), 'text-amber-400', true],
+                    ['Net Sales', fmt(data.totalSales - data.totalVoided), 'text-brand-400', true],
                     ['Cash to Till', fmt(data.cashSales), 'text-green-400', false],
                     ['Credit to Debtors', fmt(data.creditSales), 'text-blue-400', false],
                   ] as const
                 ).map(([label, value, color, bold], i) => (
                   <div
                     key={label}
-                    className={`flex items-center justify-between px-4 py-3 ${i !== 0 ? 'border-t border-gray-800' : ''} ${bold ? 'bg-gray-800' : ''}`}
+                    className={`flex items-center justify-between px-4 py-3 ${i !== 0 ? 'border-t border-plum-800' : ''} ${bold ? 'bg-plum-800' : ''}`}
                   >
                     <p className={`text-sm ${bold ? 'font-bold text-white' : 'text-gray-400'}`}>
                       {label}
@@ -602,10 +602,10 @@ export default function ShiftSummary({ shift, onClose, onConfirmClockOut }: Prop
             </div>
           </div>
 
-          <div className="sticky bottom-0 bg-gray-900 border-t border-gray-800 px-6 py-4 flex gap-3">
+          <div className="sticky bottom-0 bg-plum-900 border-t border-plum-800 px-6 py-4 flex gap-3">
             <button
               onClick={handlePrint}
-              className="flex items-center gap-2 bg-gray-800 hover:bg-gray-700 text-white rounded-2xl px-5 py-3 text-sm font-medium transition-colors"
+              className="flex items-center gap-2 bg-plum-800 hover:bg-plum-700 text-white rounded-2xl px-5 py-3 text-sm font-medium transition-colors"
             >
               <Printer size={16} /> Print Summary
             </button>

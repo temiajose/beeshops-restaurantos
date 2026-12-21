@@ -127,9 +127,9 @@ describe('buildReceipt', () => {
     expect(text).toContain('Water')
   })
 
-  it('contains VAT label', () => {
+  it('omits the VAT line from receipts', () => {
     const text = toText(buildReceipt(makeReceipt()))
-    expect(text).toContain('VAT (7.5%)')
+    expect(text).not.toContain('VAT')
   })
 
   it('contains TOTAL label', () => {
@@ -139,12 +139,12 @@ describe('buildReceipt', () => {
 
   it('contains thank-you footer', () => {
     const text = toText(buildReceipt(makeReceipt()))
-    expect(text).toContain('Thank you for visiting!')
+    expect(text).toContain('Thank you for visiting')
   })
 
-  it('contains RestaurantOS branding', () => {
+  it("contains Beeshops's Place branding", () => {
     const text = toText(buildReceipt(makeReceipt()))
-    expect(text).toContain('RestaurantOS')
+    expect(text).toContain("BEESHOP'S PLACE")
   })
 
   it('ends with ESC/POS cut command bytes', () => {

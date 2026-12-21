@@ -21,7 +21,7 @@ export default function TrendsTab({ trendData }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
+      <div className="bg-plum-900 border border-plum-800 rounded-xl p-5">
         <h3 className="text-white font-semibold mb-4">Revenue Trend — Last 30 Days</h3>
         {trendData.length === 0 ? (
           empty
@@ -50,7 +50,7 @@ export default function TrendsTab({ trendData }: Props) {
           </ResponsiveContainer>
         )}
       </div>
-      <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
+      <div className="bg-plum-900 border border-plum-800 rounded-xl p-5">
         <h3 className="text-white font-semibold mb-4">Orders per Day — Last 30 Days</h3>
         {trendData.length === 0 ? (
           empty

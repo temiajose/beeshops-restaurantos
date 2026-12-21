@@ -22,11 +22,11 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw-custom.ts',
       manifest: {
-        name: "Beeshop's RestaurantOS",
-        short_name: 'BeeshopOS',
-        description: 'Restaurant management system for Beeshops Place Lounge',
-        theme_color: '#0F172A',
-        background_color: '#0F172A',
+        name: "Beeshop's Place RestaurantOS",
+        short_name: "Beeshop's",
+        description: "Restaurant management system for Beeshops Place Lounge & Restaurant",
+        theme_color: '#1b0f1e',
+        background_color: '#120a14',
         display: 'standalone',
         orientation: 'any',
         scope: '/',
@@ -34,9 +34,7 @@ export default defineConfig({
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
-          { src: '/icons/icon-192.svg', sizes: '192x192', type: 'image/svg+xml' },
-          { src: '/icons/icon-512.svg', sizes: '512x512', type: 'image/svg+xml' }
+          { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       }
     })

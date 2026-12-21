@@ -53,18 +53,18 @@ export default function CheckInModal({
   ]
 
   const inputCls =
-    'w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm'
+    'w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm'
   const iconInputCls =
-    'w-full bg-gray-800 border border-gray-700 text-white rounded-xl pl-9 pr-4 py-3 focus:outline-none focus:border-amber-500 text-sm'
+    'w-full bg-plum-800 border border-plum-700 text-white rounded-xl pl-9 pr-4 py-3 focus:outline-none focus:border-brand-500 text-sm'
   const labelCls = 'text-gray-500 text-xs block mb-1'
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-      <div className="bg-gray-900 rounded-2xl w-full max-w-lg border border-gray-800 max-h-[92vh] flex flex-col">
-        <div className="flex items-center justify-between p-5 border-b border-gray-800 shrink-0">
+      <div className="bg-plum-900 rounded-2xl w-full max-w-lg border border-plum-800 max-h-[92vh] flex flex-col">
+        <div className="flex items-center justify-between p-5 border-b border-plum-800 shrink-0">
           <div>
             <h3 className="text-white font-bold">Check In — {room.name}</h3>
-            <p className="text-amber-400 text-sm">₦{room.rate_per_night?.toLocaleString()}/night</p>
+            <p className="text-brand-400 text-sm">₦{room.rate_per_night?.toLocaleString()}/night</p>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-white">
             <X size={20} />
@@ -193,7 +193,7 @@ export default function CheckInModal({
             </div>
           </div>
 
-          <div className="bg-gray-800 rounded-xl p-3 flex items-center justify-between text-sm">
+          <div className="bg-plum-800 rounded-xl p-3 flex items-center justify-between text-sm">
             <span className="text-gray-400">Expected Check-out</span>
             <span className="text-white font-medium">{checkoutPreview()}</span>
           </div>
@@ -204,7 +204,7 @@ export default function CheckInModal({
               <button
                 key={m.id}
                 onClick={() => set('payment_method', m.id)}
-                className={`flex flex-col items-center gap-1.5 py-3 rounded-xl border-2 text-xs font-medium transition-all ${form.payment_method === m.id ? 'border-amber-500 bg-amber-500/10 text-amber-400' : 'border-gray-700 bg-gray-800 text-gray-500'}`}
+                className={`flex flex-col items-center gap-1.5 py-3 rounded-xl border-2 text-xs font-medium transition-all ${form.payment_method === m.id ? 'border-brand-500 bg-brand-500/10 text-brand-400' : 'border-plum-700 bg-plum-800 text-gray-500'}`}
               >
                 <m.icon size={16} />
                 {m.label}
@@ -221,7 +221,7 @@ export default function CheckInModal({
             />
           </div>
 
-          <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 flex items-center justify-between">
+          <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl p-4 flex items-center justify-between">
             <div>
               <p className="text-gray-400 text-xs">
                 {form.nights} night{parseInt(form.nights) > 1 ? 's' : ''} × ₦
@@ -231,7 +231,7 @@ export default function CheckInModal({
                 ₦{total.toLocaleString()}
               </p>
             </div>
-            <CheckCircle size={28} className="text-amber-500" />
+            <CheckCircle size={28} className="text-brand-500" />
           </div>
 
           <div>
@@ -241,14 +241,14 @@ export default function CheckInModal({
               onChange={(e) => set('notes', e.target.value)}
               rows={2}
               placeholder="Special requests, observations..."
-              className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm resize-none"
+              className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm resize-none"
             />
           </div>
 
           <button
             onClick={onConfirm}
             disabled={saving}
-            className="w-full bg-green-600 hover:bg-green-500 disabled:bg-gray-700 text-white font-bold rounded-xl py-3 flex items-center justify-center gap-2 transition-colors"
+            className="w-full bg-green-600 hover:bg-green-500 disabled:bg-plum-700 text-white font-bold rounded-xl py-3 flex items-center justify-center gap-2 transition-colors"
           >
             <CheckCircle size={16} />
             {saving ? 'Processing...' : `Confirm Check-in — ₦${total.toLocaleString()}`}

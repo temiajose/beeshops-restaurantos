@@ -64,8 +64,8 @@ interface CustomRoleConfig {
   access: AccessMode
 }
 const roleColors: Record<string, string> = {
-  owner: 'bg-amber-500/20 text-amber-400',
-  general_manager: 'bg-amber-600/20 text-amber-300',
+  owner: 'bg-brand-500/20 text-brand-400',
+  general_manager: 'bg-brand-600/20 text-brand-300',
   manager: 'bg-purple-500/20 text-purple-400',
   accountant: 'bg-blue-500/20 text-blue-400',
   auditor: 'bg-indigo-500/20 text-indigo-400',
@@ -474,8 +474,8 @@ export default function StaffManagement({ onBack }: Props) {
   ).length
 
   return (
-    <div className="min-h-full bg-gray-950">
-      <div className="bg-gray-900 border-b border-gray-800 px-4 py-3 flex items-center justify-between">
+    <div className="min-h-full bg-plum-950">
+      <div className="bg-plum-900 border-b border-plum-800 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button onClick={onBack} className="text-gray-400 hover:text-white">
             <ArrowLeft size={20} />
@@ -489,7 +489,7 @@ export default function StaffManagement({ onBack }: Props) {
         </div>
         <button
           onClick={openAdd}
-          className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-black font-bold px-3 py-1.5 rounded-xl text-xs transition-colors"
+          className="flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-bold px-3 py-1.5 rounded-xl text-xs transition-colors"
         >
           <Plus size={14} /> Add Staff
         </button>
@@ -502,7 +502,7 @@ export default function StaffManagement({ onBack }: Props) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, email or phone..."
-              className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl pl-9 pr-4 py-2.5 focus:outline-none focus:border-amber-500 text-sm"
+              className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl pl-9 pr-4 py-2.5 focus:outline-none focus:border-brand-500 text-sm"
             />
           </div>
           <div className="flex gap-2 overflow-x-auto">
@@ -510,7 +510,7 @@ export default function StaffManagement({ onBack }: Props) {
               <button
                 key={role}
                 onClick={() => setFilterRole(role)}
-                className={`px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors capitalize ${filterRole === role ? 'bg-amber-500 text-black' : 'bg-gray-900 border border-gray-800 text-gray-400 hover:text-white'}`}
+                className={`px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors capitalize ${filterRole === role ? 'bg-brand-500 text-black' : 'bg-plum-900 border border-plum-800 text-gray-400 hover:text-white'}`}
               >
                 {role === 'All' ? role : formatRoleLabel(role)}
               </button>
@@ -518,7 +518,7 @@ export default function StaffManagement({ onBack }: Props) {
           </div>
         </div>
         {loading ? (
-          <div className="text-amber-500 text-center py-12">Loading...</div>
+          <div className="text-brand-500 text-center py-12">Loading...</div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-12 text-gray-500">No staff found</div>
         ) : (
@@ -534,17 +534,17 @@ export default function StaffManagement({ onBack }: Props) {
               return (
                 <div
                   key={member.id}
-                  className={`bg-gray-900 border rounded-xl p-4 ${m.is_active ? 'border-gray-800' : 'border-gray-800 opacity-50'}`}
+                  className={`bg-plum-900 border rounded-xl p-4 ${m.is_active ? 'border-plum-800' : 'border-plum-800 opacity-50'}`}
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center text-white font-bold text-sm">
+                      <div className="w-10 h-10 rounded-full bg-plum-700 flex items-center justify-center text-white font-bold text-sm">
                         {member.full_name?.charAt(0).toUpperCase()}
                       </div>
                       <div>
                         <p className="text-white font-semibold text-sm">{member.full_name}</p>
                         <span
-                          className={`text-xs px-2 py-0.5 rounded-lg capitalize ${roleColors[member.role] || 'bg-gray-700 text-gray-400'}`}
+                          className={`text-xs px-2 py-0.5 rounded-lg capitalize ${roleColors[member.role] || 'bg-plum-700 text-gray-400'}`}
                         >
                           {formatRoleLabel(member.role)}
                         </span>
@@ -615,8 +615,8 @@ export default function StaffManagement({ onBack }: Props) {
 
       {showModal && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-900 rounded-2xl w-full max-w-lg border border-gray-800 max-h-[92vh] flex flex-col">
-            <div className="flex items-center justify-between p-5 border-b border-gray-800 shrink-0">
+          <div className="bg-plum-900 rounded-2xl w-full max-w-lg border border-plum-800 max-h-[92vh] flex flex-col">
+            <div className="flex items-center justify-between p-5 border-b border-plum-800 shrink-0">
               <div>
                 <h3 className="text-white font-bold">
                   {editingStaff ? 'Edit Staff Member' : 'Add New Staff'}
@@ -634,7 +634,7 @@ export default function StaffManagement({ onBack }: Props) {
                 <X size={20} />
               </button>
             </div>
-            <div className="flex border-b border-gray-800 px-5 shrink-0">
+            <div className="flex border-b border-plum-800 px-5 shrink-0">
               {(
                 [
                   { id: 'info', label: 'Personal Info', Icon: User },
@@ -644,7 +644,7 @@ export default function StaffManagement({ onBack }: Props) {
                 <button
                   key={id}
                   onClick={() => setActiveTab(id as 'info' | 'security')}
-                  className={`flex items-center gap-2 px-3 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === id ? 'border-amber-500 text-amber-500' : 'border-transparent text-gray-400 hover:text-white'}`}
+                  className={`flex items-center gap-2 px-3 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === id ? 'border-brand-500 text-brand-500' : 'border-transparent text-gray-400 hover:text-white'}`}
                 >
                   <Icon size={14} />
                   {label}
@@ -666,7 +666,7 @@ export default function StaffManagement({ onBack }: Props) {
                       <input
                         value={form.full_name}
                         onChange={(e) => f({ full_name: e.target.value })}
-                        className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl pl-9 pr-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                        className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl pl-9 pr-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                         placeholder="e.g. Chisom Okafor"
                       />
                     </div>
@@ -683,7 +683,7 @@ export default function StaffManagement({ onBack }: Props) {
                       <select
                         value={form.role}
                         onChange={(e) => f({ role: e.target.value })}
-                        className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl pl-9 pr-4 py-3 focus:outline-none focus:border-amber-500 text-sm capitalize appearance-none"
+                        className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl pl-9 pr-4 py-3 focus:outline-none focus:border-brand-500 text-sm capitalize appearance-none"
                       >
                         {allRoles.map((r) => (
                           <option key={r} value={r}>
@@ -695,7 +695,7 @@ export default function StaffManagement({ onBack }: Props) {
                     <button
                       type="button"
                       onClick={() => setShowRoleModal(true)}
-                      className="mt-2 text-xs text-amber-400 hover:text-amber-300"
+                      className="mt-2 text-xs text-brand-400 hover:text-brand-300"
                     >
                       + Create Role
                     </button>
@@ -719,7 +719,7 @@ export default function StaffManagement({ onBack }: Props) {
                       <input
                         value={form.phone}
                         onChange={(e) => f({ phone: e.target.value })}
-                        className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl pl-9 pr-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                        className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl pl-9 pr-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                         placeholder="e.g. 08012345678"
                       />
                     </div>
@@ -737,7 +737,7 @@ export default function StaffManagement({ onBack }: Props) {
                         type="date"
                         value={form.hire_date}
                         onChange={(e) => f({ hire_date: e.target.value })}
-                        className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl pl-9 pr-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                        className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl pl-9 pr-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                       />
                     </div>
                   </div>
@@ -753,7 +753,7 @@ export default function StaffManagement({ onBack }: Props) {
                       <input
                         value={form.emergency_contact}
                         onChange={(e) => f({ emergency_contact: e.target.value })}
-                        className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl pl-9 pr-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                        className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl pl-9 pr-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                         placeholder="Name — phone number"
                       />
                     </div>
@@ -769,12 +769,12 @@ export default function StaffManagement({ onBack }: Props) {
                         onChange={(e) => f({ notes: e.target.value })}
                         rows={2}
                         placeholder="Any additional notes..."
-                        className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl pl-9 pr-4 py-3 focus:outline-none focus:border-amber-500 text-sm resize-none"
+                        className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl pl-9 pr-4 py-3 focus:outline-none focus:border-brand-500 text-sm resize-none"
                       />
                     </div>
                   </div>
                   {editingStaff && (
-                    <div className="flex items-center justify-between bg-gray-800 rounded-xl px-4 py-3">
+                    <div className="flex items-center justify-between bg-plum-800 rounded-xl px-4 py-3">
                       <span className="text-white text-sm">Active Staff Member</span>
                       <button onClick={() => f({ is_active: !form.is_active })}>
                         {form.is_active ? (
@@ -802,7 +802,7 @@ export default function StaffManagement({ onBack }: Props) {
                         value={form.email}
                         onChange={(e) => f({ email: e.target.value })}
                         type="email"
-                        className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl pl-9 pr-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                        className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl pl-9 pr-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                         placeholder="staff@beeshops.com"
                         disabled={!!editingStaff}
                       />
@@ -827,7 +827,7 @@ export default function StaffManagement({ onBack }: Props) {
                           type={showPassword ? 'text' : 'password'}
                           value={form.password}
                           onChange={(e) => f({ password: e.target.value })}
-                          className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl pl-9 pr-10 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                          className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl pl-9 pr-10 py-3 focus:outline-none focus:border-brand-500 text-sm"
                           placeholder="Min. 6 characters"
                         />
                         <button
@@ -867,7 +867,7 @@ export default function StaffManagement({ onBack }: Props) {
                                 password: e.target.value,
                               }))
                             }
-                            className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl pl-9 pr-10 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                            className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl pl-9 pr-10 py-3 focus:outline-none focus:border-brand-500 text-sm"
                             placeholder="Min. 8 characters"
                           />
                           <button
@@ -896,7 +896,7 @@ export default function StaffManagement({ onBack }: Props) {
                                 confirm: e.target.value,
                               }))
                             }
-                            className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl pl-9 pr-10 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                            className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl pl-9 pr-10 py-3 focus:outline-none focus:border-brand-500 text-sm"
                             placeholder="Re-enter new password"
                           />
                           <button
@@ -911,7 +911,7 @@ export default function StaffManagement({ onBack }: Props) {
                         type="button"
                         onClick={resetStaffPassword}
                         disabled={saving}
-                        className="w-full rounded-xl bg-purple-500 px-4 py-3 text-sm font-bold text-black transition-colors hover:bg-purple-400 disabled:bg-gray-700 disabled:text-gray-400"
+                        className="w-full rounded-xl bg-purple-500 px-4 py-3 text-sm font-bold text-black transition-colors hover:bg-purple-400 disabled:bg-plum-700 disabled:text-gray-400"
                       >
                         {saving ? 'Updating...' : 'Update Password'}
                       </button>
@@ -930,7 +930,7 @@ export default function StaffManagement({ onBack }: Props) {
                         type={showPin ? 'text' : 'password'}
                         value={form.pin}
                         onChange={(e) => f({ pin: e.target.value.replace(/\D/g, '').slice(0, 4) })}
-                        className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl pl-9 pr-10 py-3 focus:outline-none focus:border-amber-500 text-sm tracking-widest text-lg"
+                        className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl pl-9 pr-10 py-3 focus:outline-none focus:border-brand-500 text-sm tracking-widest text-lg"
                         placeholder="••••"
                         maxLength={4}
                       />
@@ -970,11 +970,11 @@ export default function StaffManagement({ onBack }: Props) {
                 </>
               )}
             </div>
-            <div className="p-5 border-t border-gray-800 shrink-0">
+            <div className="p-5 border-t border-plum-800 shrink-0">
               <button
                 onClick={saveStaff}
                 disabled={saving}
-                className="w-full bg-amber-500 hover:bg-amber-400 disabled:bg-gray-700 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2 transition-colors"
+                className="w-full bg-brand-500 hover:bg-brand-400 disabled:bg-plum-700 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2 transition-colors"
               >
                 <Save size={16} />{' '}
                 {saving ? 'Saving...' : editingStaff ? 'Update Staff Member' : 'Add Staff Member'}
@@ -986,7 +986,7 @@ export default function StaffManagement({ onBack }: Props) {
 
       {showRoleModal && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[60] p-4">
-          <div className="bg-gray-900 rounded-2xl w-full max-w-sm border border-gray-800 p-5 space-y-4">
+          <div className="bg-plum-900 rounded-2xl w-full max-w-sm border border-plum-800 p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-white font-bold">Create Role</h3>
@@ -1008,7 +1008,7 @@ export default function StaffManagement({ onBack }: Props) {
               <input
                 value={roleForm.name}
                 onChange={(e) => setRoleForm((prev) => ({ ...prev, name: e.target.value }))}
-                className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 text-sm"
+                className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-sm"
                 placeholder="e.g. cashier"
               />
               <p className="text-gray-500 text-xs mt-1">
@@ -1032,8 +1032,8 @@ export default function StaffManagement({ onBack }: Props) {
                     onClick={() => setRoleForm((prev) => ({ ...prev, access: value }))}
                     className={`rounded-xl border px-3 py-3 text-sm font-medium ${
                       roleForm.access === value
-                        ? 'border-amber-500 bg-amber-500/10 text-amber-400'
-                        : 'border-gray-700 bg-gray-800 text-gray-400'
+                        ? 'border-brand-500 bg-brand-500/10 text-brand-400'
+                        : 'border-plum-700 bg-plum-800 text-gray-400'
                     }`}
                   >
                     {label}
@@ -1044,7 +1044,7 @@ export default function StaffManagement({ onBack }: Props) {
             <button
               onClick={saveRole}
               disabled={saving}
-              className="w-full bg-amber-500 hover:bg-amber-400 disabled:bg-gray-700 text-black font-bold rounded-xl py-3"
+              className="w-full bg-brand-500 hover:bg-brand-400 disabled:bg-plum-700 text-black font-bold rounded-xl py-3"
             >
               {saving ? 'Saving...' : 'Save Role'}
             </button>

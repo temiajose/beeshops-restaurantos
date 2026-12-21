@@ -147,14 +147,14 @@ function StatCard({
   color?: ColorKey
 }) {
   const colors: Record<ColorKey, string> = {
-    amber: 'text-amber-400 bg-amber-500/10 border-amber-500/20',
+    amber: 'text-brand-400 bg-brand-500/10 border-brand-500/20',
     green: 'text-green-400 bg-green-500/10 border-green-500/20',
     red: 'text-red-400 bg-red-500/10 border-red-500/20',
     blue: 'text-blue-400 bg-blue-500/10 border-blue-500/20',
     purple: 'text-purple-400 bg-purple-500/10 border-purple-500/20',
   }
   const iconColors: Record<ColorKey, string> = {
-    amber: 'text-amber-400',
+    amber: 'text-brand-400',
     green: 'text-green-400',
     red: 'text-red-400',
     blue: 'text-blue-400',
@@ -475,17 +475,17 @@ Categories: ${d.categorySplit
   }
 
   const heatColor = (val: number, max: number) => {
-    if (!val) return 'bg-gray-800'
+    if (!val) return 'bg-plum-800'
     const i = val / max
-    if (i < 0.25) return 'bg-amber-900/40'
-    if (i < 0.5) return 'bg-amber-700/60'
-    if (i < 0.75) return 'bg-amber-500/80'
-    return 'bg-amber-400'
+    if (i < 0.25) return 'bg-brand-900/40'
+    if (i < 0.5) return 'bg-brand-700/60'
+    if (i < 0.75) return 'bg-brand-500/80'
+    return 'bg-brand-400'
   }
 
   return (
-    <div className="min-h-full bg-gray-950 text-white">
-      <div className="bg-gray-900 border-b border-gray-800 px-6 py-4 flex items-center justify-between">
+    <div className="min-h-full bg-plum-950 text-white">
+      <div className="bg-plum-900 border-b border-plum-800 px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button onClick={() => navigate(-1)} className="text-gray-400 hover:text-white">
             <ArrowLeft size={20} />
@@ -506,7 +506,7 @@ Categories: ${d.categorySplit
           <button
             key={r.id}
             onClick={() => setRange(r.id)}
-            className={`px-4 py-1.5 rounded-xl text-sm font-medium transition-colors ${range === r.id ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+            className={`px-4 py-1.5 rounded-xl text-sm font-medium transition-colors ${range === r.id ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
           >
             {r.label}
           </button>
@@ -517,14 +517,14 @@ Categories: ${d.categorySplit
               type="date"
               value={custom.from}
               onChange={(e) => setCustom((p) => ({ ...p, from: e.target.value }))}
-              className="bg-gray-800 border border-gray-700 text-white text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:border-amber-500"
+              className="bg-plum-800 border border-plum-700 text-white text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:border-brand-500"
             />
             <span className="text-gray-500 text-xs">to</span>
             <input
               type="date"
               value={custom.to}
               onChange={(e) => setCustom((p) => ({ ...p, to: e.target.value }))}
-              className="bg-gray-800 border border-gray-700 text-white text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:border-amber-500"
+              className="bg-plum-800 border border-plum-700 text-white text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:border-brand-500"
             />
           </div>
         )}
@@ -532,7 +532,7 @@ Categories: ${d.categorySplit
 
       {loading ? (
         <div className="flex items-center justify-center h-64">
-          <Loader2 size={32} className="animate-spin text-amber-500" />
+          <Loader2 size={32} className="animate-spin text-brand-500" />
         </div>
       ) : !data ? (
         <div className="flex items-center justify-center h-64 text-gray-500">
@@ -582,19 +582,19 @@ Categories: ${d.categorySplit
             />
           </div>
 
-          <div className="bg-gray-900 border border-amber-500/30 rounded-2xl p-6">
+          <div className="bg-plum-900 border border-brand-500/30 rounded-2xl p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <Star size={16} className="text-amber-400" />
+                <Star size={16} className="text-brand-400" />
                 <h2 className="text-white font-semibold">AI Insights</h2>
-                <span className="text-xs bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full">
+                <span className="text-xs bg-brand-500/20 text-brand-400 px-2 py-0.5 rounded-full">
                   Powered by Claude
                 </span>
               </div>
               <button
                 onClick={getAIInsights}
                 disabled={aiLoading}
-                className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 disabled:bg-gray-700 text-black text-xs font-bold px-4 py-2 rounded-xl transition-colors"
+                className="flex items-center gap-2 bg-brand-500 hover:bg-brand-400 disabled:bg-plum-700 text-black text-xs font-bold px-4 py-2 rounded-xl transition-colors"
               >
                 {aiLoading ? <Loader2 size={13} className="animate-spin" /> : <Zap size={13} />}
                 {aiLoading ? 'Analysing...' : 'Generate Insights'}
@@ -619,9 +619,9 @@ Categories: ${d.categorySplit
           </div>
 
           {data.revenueTrend.length > 0 && (
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+            <div className="bg-plum-900 border border-plum-800 rounded-2xl p-6">
               <h2 className="text-white font-semibold mb-4 flex items-center gap-2">
-                <TrendingUp size={16} className="text-amber-400" /> Revenue Trend
+                <TrendingUp size={16} className="text-brand-400" /> Revenue Trend
               </h2>
               <ResponsiveContainer width="100%" height={220}>
                 <LineChart data={data.revenueTrend}>
@@ -652,9 +652,9 @@ Categories: ${d.categorySplit
           )}
 
           {data.hourlyChart && (
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+            <div className="bg-plum-900 border border-plum-800 rounded-2xl p-6">
               <h2 className="text-white font-semibold mb-1 flex items-center gap-2">
-                <Zap size={16} className="text-amber-400" /> Busiest Hours
+                <Zap size={16} className="text-brand-400" /> Busiest Hours
               </h2>
               <p className="text-gray-500 text-xs mb-4">Orders and revenue by hour of day</p>
               <ResponsiveContainer width="100%" height={200}>
@@ -704,7 +704,7 @@ Categories: ${d.categorySplit
               </ResponsiveContainer>
               <div className="flex items-center gap-4 mt-3 text-xs text-gray-500">
                 <span className="flex items-center gap-1">
-                  <span className="w-3 h-3 rounded bg-amber-500 inline-block" /> Orders
+                  <span className="w-3 h-3 rounded bg-brand-500 inline-block" /> Orders
                 </span>
                 <span className="flex items-center gap-1">
                   <span className="w-3 h-3 rounded bg-green-500 inline-block" /> Revenue
@@ -713,9 +713,9 @@ Categories: ${d.categorySplit
             </div>
           )}
 
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+          <div className="bg-plum-900 border border-plum-800 rounded-2xl p-6">
             <h2 className="text-white font-semibold mb-4 flex items-center gap-2">
-              <Clock size={16} className="text-amber-400" /> Peak Hours Heatmap
+              <Clock size={16} className="text-brand-400" /> Peak Hours Heatmap
             </h2>
             <div className="overflow-x-auto">
               <table className="w-full text-xs">
@@ -751,11 +751,11 @@ Categories: ${d.categorySplit
               <div className="flex items-center gap-2 mt-3 text-xs text-gray-500">
                 <span>Low</span>
                 {[
-                  'bg-gray-800',
-                  'bg-amber-900/40',
-                  'bg-amber-700/60',
-                  'bg-amber-500/80',
-                  'bg-amber-400',
+                  'bg-plum-800',
+                  'bg-brand-900/40',
+                  'bg-brand-700/60',
+                  'bg-brand-500/80',
+                  'bg-brand-400',
                 ].map((c) => (
                   <div key={c} className={`w-4 h-3 rounded ${c}`} />
                 ))}
@@ -765,9 +765,9 @@ Categories: ${d.categorySplit
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+            <div className="bg-plum-900 border border-plum-800 rounded-2xl p-6">
               <h2 className="text-white font-semibold mb-4 flex items-center gap-2">
-                <Star size={16} className="text-amber-400" /> Best Sellers
+                <Star size={16} className="text-brand-400" /> Best Sellers
               </h2>
               {data.bestSellers.length === 0 ? (
                 <p className="text-gray-500 text-sm">No data</p>
@@ -779,13 +779,13 @@ Categories: ${d.categorySplit
                       <div className="flex-1 min-w-0">
                         <div className="flex justify-between mb-1">
                           <span className="text-white text-xs truncate">{item.name}</span>
-                          <span className="text-amber-400 text-xs ml-2 flex-shrink-0">
+                          <span className="text-brand-400 text-xs ml-2 flex-shrink-0">
                             {fmt(item.revenue)}
                           </span>
                         </div>
-                        <div className="h-1.5 bg-gray-800 rounded-full">
+                        <div className="h-1.5 bg-plum-800 rounded-full">
                           <div
-                            className="h-1.5 bg-amber-500 rounded-full"
+                            className="h-1.5 bg-brand-500 rounded-full"
                             style={{
                               width: `${(item.revenue / data.bestSellers[0].revenue) * 100}%`,
                             }}
@@ -798,9 +798,9 @@ Categories: ${d.categorySplit
                 </div>
               )}
             </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+            <div className="bg-plum-900 border border-plum-800 rounded-2xl p-6">
               <h2 className="text-white font-semibold mb-4 flex items-center gap-2">
-                <ShoppingBag size={16} className="text-amber-400" /> Sales by Category
+                <ShoppingBag size={16} className="text-brand-400" /> Sales by Category
               </h2>
               {data.categorySplit.length === 0 ? (
                 <p className="text-gray-500 text-sm">No data</p>
@@ -848,9 +848,9 @@ Categories: ${d.categorySplit
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+            <div className="bg-plum-900 border border-plum-800 rounded-2xl p-6">
               <h2 className="text-white font-semibold mb-4 flex items-center gap-2">
-                <MapPin size={16} className="text-amber-400" /> Revenue by Zone
+                <MapPin size={16} className="text-brand-400" /> Revenue by Zone
               </h2>
               {data.revenueByZone.length === 0 ? (
                 <p className="text-gray-500 text-sm">No data</p>
@@ -882,9 +882,9 @@ Categories: ${d.categorySplit
                 </ResponsiveContainer>
               )}
             </div>
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+            <div className="bg-plum-900 border border-plum-800 rounded-2xl p-6">
               <h2 className="text-white font-semibold mb-4 flex items-center gap-2">
-                <CreditCard size={16} className="text-amber-400" /> Payment Methods
+                <CreditCard size={16} className="text-brand-400" /> Payment Methods
               </h2>
               {data.paymentBreakdown.length === 0 ? (
                 <p className="text-gray-500 text-sm">No data</p>
@@ -924,7 +924,7 @@ Categories: ${d.categorySplit
                             <span className="text-gray-300 text-xs">{p.name}</span>
                             <span className="text-white text-xs font-medium">{pct}%</span>
                           </div>
-                          <div className="h-1.5 bg-gray-800 rounded-full">
+                          <div className="h-1.5 bg-plum-800 rounded-full">
                             <div
                               className="h-1.5 rounded-full"
                               style={{
@@ -943,9 +943,9 @@ Categories: ${d.categorySplit
             </div>
           </div>
 
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+          <div className="bg-plum-900 border border-plum-800 rounded-2xl p-6">
             <h2 className="text-white font-semibold mb-4 flex items-center gap-2">
-              <Users size={16} className="text-amber-400" /> Staff Performance
+              <Users size={16} className="text-brand-400" /> Staff Performance
             </h2>
             {data.staffPerf.length === 0 ? (
               <p className="text-gray-500 text-sm">
@@ -955,7 +955,7 @@ Categories: ${d.categorySplit
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-800">
+                    <tr className="border-b border-plum-800">
                       <th className="text-left text-gray-500 text-xs uppercase tracking-wide pb-3">
                         Staff
                       </th>
@@ -972,13 +972,13 @@ Categories: ${d.categorySplit
                   </thead>
                   <tbody>
                     {data.staffPerf.map((s, i) => (
-                      <tr key={s.name + i} className="border-b border-gray-800/50">
+                      <tr key={s.name + i} className="border-b border-plum-800/50">
                         <td className="py-3 flex items-center gap-2">
                           <span>{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '  '}</span>
                           <span className="text-white">{s.name}</span>
                         </td>
                         <td className="py-3 text-right text-gray-300">{s.orders}</td>
-                        <td className="py-3 text-right text-amber-400 font-medium">
+                        <td className="py-3 text-right text-brand-400 font-medium">
                           {fmt(s.revenue)}
                         </td>
                         <td className="py-3 text-right text-gray-400">

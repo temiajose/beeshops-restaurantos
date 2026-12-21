@@ -15,15 +15,15 @@ export default function PaymentModal({ stay, form, saving, onChange, onConfirm, 
   const balance = Math.max(0, (stay.total_amount || 0) - (stay.amount_paid || 0))
   return (
     <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center px-4">
-      <div className="bg-gray-900 border border-gray-700 rounded-3xl w-full max-w-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-800 flex items-center justify-between">
+      <div className="bg-plum-900 border border-plum-700 rounded-3xl w-full max-w-sm overflow-hidden">
+        <div className="px-5 py-4 border-b border-plum-800 flex items-center justify-between">
           <h2 className="text-white font-bold">Record Payment</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-white">
             <X size={18} />
           </button>
         </div>
         <div className="p-5 space-y-4">
-          <div className="bg-gray-800 rounded-2xl px-4 py-3 text-sm">
+          <div className="bg-plum-800 rounded-2xl px-4 py-3 text-sm">
             <p className="text-gray-400">
               Guest: <span className="text-white font-semibold">{stay.guest_name}</span>
             </p>
@@ -38,7 +38,7 @@ export default function PaymentModal({ stay, form, saving, onChange, onConfirm, 
               value={form.amount}
               placeholder="0.00"
               onChange={(e) => onChange({ ...form, amount: e.target.value })}
-              className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500"
+              className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500"
             />
           </div>
           <div>
@@ -46,7 +46,7 @@ export default function PaymentModal({ stay, form, saving, onChange, onConfirm, 
             <select
               value={form.method}
               onChange={(e) => onChange({ ...form, method: e.target.value })}
-              className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500"
+              className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500"
             >
               {PAYMENT_METHODS.map((m) => (
                 <option key={m.value} value={m.value}>
@@ -62,7 +62,7 @@ export default function PaymentModal({ stay, form, saving, onChange, onConfirm, 
               value={form.reference}
               placeholder="Transfer ref, etc."
               onChange={(e) => onChange({ ...form, reference: e.target.value })}
-              className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500"
+              className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500"
             />
           </div>
           <button

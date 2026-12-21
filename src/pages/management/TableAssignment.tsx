@@ -23,9 +23,9 @@ const categoryColors: Record<string, CategoryColors> = {
     badge: 'bg-blue-500/20 text-blue-300',
   },
   'VIP Lounge': {
-    card: 'bg-amber-500/10 border-amber-500/20',
-    text: 'text-amber-400',
-    badge: 'bg-amber-500/20 text-amber-300',
+    card: 'bg-brand-500/10 border-brand-500/20',
+    text: 'text-brand-400',
+    badge: 'bg-brand-500/20 text-brand-300',
   },
   'The Nook': {
     card: 'bg-purple-500/10 border-purple-500/20',
@@ -168,12 +168,12 @@ export default function TableAssignment({ onClose }: Props) {
   if (loading)
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="text-amber-500">Loading...</div>
+        <div className="text-brand-500">Loading...</div>
       </div>
     )
 
   return (
-    <div className="bg-gray-900 rounded-2xl border border-gray-800 p-5">
+    <div className="bg-plum-900 rounded-2xl border border-plum-800 p-5">
       <div className="flex items-center justify-between mb-5">
         <div>
           <h3 className="text-white font-bold text-lg">Zone Assignment</h3>
@@ -187,8 +187,8 @@ export default function TableAssignment({ onClose }: Props) {
       </div>
 
       {staff.length === 0 && (
-        <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 mb-4">
-          <p className="text-amber-400 text-sm">
+        <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl p-3 mb-4">
+          <p className="text-brand-400 text-sm">
             No waitrons on shift. Clock in staff first under Shifts tab.
           </p>
         </div>
@@ -198,7 +198,7 @@ export default function TableAssignment({ onClose }: Props) {
         value={staffSearch}
         onChange={(e) => setStaffSearch(e.target.value)}
         placeholder="Search staff or zone…"
-        className="w-full bg-gray-800 border border-gray-700 text-white text-sm rounded-xl px-4 py-2.5 mb-4 focus:outline-none focus:border-amber-500"
+        className="w-full bg-plum-800 border border-plum-700 text-white text-sm rounded-xl px-4 py-2.5 mb-4 focus:outline-none focus:border-brand-500"
       />
       <div className="space-y-4">
         {categories
@@ -214,9 +214,9 @@ export default function TableAssignment({ onClose }: Props) {
           )
           .map((category) => {
             const colors = categoryColors[category.name] || {
-              card: 'bg-gray-800 border-gray-700',
+              card: 'bg-plum-800 border-plum-700',
               text: 'text-gray-400',
-              badge: 'bg-gray-700 text-gray-300',
+              badge: 'bg-plum-700 text-gray-300',
             }
             const totalTables = category.tables?.length || 0
             const occupiedTables =

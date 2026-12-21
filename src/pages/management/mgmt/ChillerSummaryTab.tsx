@@ -396,11 +396,11 @@ export default function ChillerSummaryTab() {
           value={date}
           max={todayStr()}
           onChange={(e) => setDate(e.target.value)}
-          className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+          className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
         />
         <button
           onClick={() => setDate(todayStr())}
-          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === todayStr() ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === todayStr() ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
         >
           Today
         </button>
@@ -410,7 +410,7 @@ export default function ChillerSummaryTab() {
             d.setDate(d.getDate() - 1)
             setDate(d.toISOString().slice(0, 10))
           }}
-          className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white transition-colors"
+          className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white transition-colors"
         >
           Prev Day
         </button>
@@ -420,7 +420,7 @@ export default function ChillerSummaryTab() {
             d.setDate(d.getDate() + 1)
             if (d <= new Date()) setDate(d.toISOString().slice(0, 10))
           }}
-          className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white transition-colors"
+          className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white transition-colors"
         >
           Next Day
         </button>
@@ -430,7 +430,7 @@ export default function ChillerSummaryTab() {
         {isManager && (
           <button
             onClick={() => setEditMode(true)}
-            className="flex items-center gap-1 px-3 py-2 bg-gray-900 border border-gray-800 text-gray-300 hover:text-white rounded-xl text-xs transition-colors"
+            className="flex items-center gap-1 px-3 py-2 bg-plum-900 border border-plum-800 text-gray-300 hover:text-white rounded-xl text-xs transition-colors"
           >
             <Wrench size={12} /> Manage stock
           </button>
@@ -438,7 +438,7 @@ export default function ChillerSummaryTab() {
         {entries.length > 0 && (
           <button
             onClick={printReport}
-            className="flex items-center gap-1 px-3 py-2 bg-gray-800 text-gray-400 hover:text-white rounded-xl text-xs transition-colors ml-auto"
+            className="flex items-center gap-1 px-3 py-2 bg-plum-800 text-gray-400 hover:text-white rounded-xl text-xs transition-colors ml-auto"
           >
             <Printer size={12} /> Print Report
           </button>
@@ -446,10 +446,10 @@ export default function ChillerSummaryTab() {
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-amber-500">Loading...</div>
+        <div className="text-center py-12 text-brand-500">Loading...</div>
       ) : entries.length === 0 ? (
         <div className="text-center py-12">
-          <Beer size={32} className="text-gray-700 mx-auto mb-3" />
+          <Beer size={32} className="text-plum-700 mx-auto mb-3" />
           <p className="text-gray-500">No chiller data for {date}</p>
           <p className="text-gray-600 text-xs mt-1">Barman hasn't entered stock for this date</p>
         </div>
@@ -476,7 +476,7 @@ export default function ChillerSummaryTab() {
             ].map(({ label, value, color }) => (
               <div
                 key={label}
-                className="bg-gray-900 border border-gray-800 rounded-xl p-2 text-center"
+                className="bg-plum-900 border border-plum-800 rounded-xl p-2 text-center"
               >
                 <p className={`text-lg font-bold ${color}`}>{value}</p>
                 <p className="text-gray-500 text-[9px] uppercase tracking-wider">{label}</p>
@@ -485,10 +485,10 @@ export default function ChillerSummaryTab() {
           </div>
 
           {/* Item table */}
-          <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+          <div className="bg-plum-900 border border-plum-800 rounded-xl overflow-hidden">
             <table className="w-full text-xs">
               <thead>
-                <tr className="bg-gray-800 text-gray-400 uppercase tracking-wider">
+                <tr className="bg-plum-800 text-gray-400 uppercase tracking-wider">
                   <th className="text-left px-3 py-2">Item</th>
                   <th className="text-right px-2 py-2">Open</th>
                   <th className="text-right px-2 py-2">Rcvd</th>
@@ -506,7 +506,7 @@ export default function ChillerSummaryTab() {
                   const effectiveClose = getEffectiveClosing(e)
                   const variance = expected - effectiveClose
                   return (
-                    <tr key={e.id} className="border-t border-gray-800 hover:bg-gray-800/50">
+                    <tr key={e.id} className="border-t border-plum-800 hover:bg-plum-800/50">
                       <td className="text-white px-3 py-2 font-medium">{e.item_name}</td>
                       <td className="text-gray-300 text-right px-2 py-2">{e.opening_qty}</td>
                       <td className="text-green-400 text-right px-2 py-2">
@@ -537,7 +537,7 @@ export default function ChillerSummaryTab() {
                 })}
               </tbody>
               <tfoot>
-                <tr className="border-t-2 border-gray-700 bg-gray-800/50 font-bold text-sm">
+                <tr className="border-t-2 border-plum-700 bg-plum-800/50 font-bold text-sm">
                   <td className="text-white px-3 py-2">TOTAL</td>
                   <td className="text-white text-right px-2 py-2">{totalOpening}</td>
                   <td className="text-green-400 text-right px-2 py-2">{totalReceived}</td>

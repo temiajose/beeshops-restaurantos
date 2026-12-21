@@ -649,12 +649,12 @@ export default function Reports() {
   const chartData = report?.reportType === 'daily' ? report?.hourlyData : report?.dailyBreakdown
 
   return (
-    <div className="min-h-full bg-gray-950">
+    <div className="min-h-full bg-plum-950">
       <div className="p-4 md:p-6 max-w-6xl mx-auto">
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5 mb-6 print:hidden">
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl p-5 mb-6 print:hidden">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-white font-bold flex items-center gap-2">
-              <FileText size={18} className="text-amber-400" /> Generate Report
+              <FileText size={18} className="text-brand-400" /> Generate Report
             </h2>
             <HelpTooltip
               storageKey="reports"
@@ -713,7 +713,7 @@ export default function Reports() {
                   <button
                     key={t}
                     onClick={() => setReportType(t)}
-                    className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${reportType === t ? 'bg-amber-500 text-black' : 'bg-gray-800 border border-gray-700 text-gray-400'}`}
+                    className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${reportType === t ? 'bg-brand-500 text-black' : 'bg-plum-800 border border-plum-700 text-gray-400'}`}
                   >
                     {label}
                   </button>
@@ -726,7 +726,7 @@ export default function Reports() {
                 <select
                   value={selectedMonth}
                   onChange={(e) => setSelectedMonth(parseInt(e.target.value))}
-                  className="bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-amber-500"
+                  className="bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-brand-500"
                 >
                   {MONTHS.map((m, i) => (
                     <option key={i} value={i}>
@@ -742,7 +742,7 @@ export default function Reports() {
                 <select
                   value={selectedDay}
                   onChange={(e) => setSelectedDay(parseInt(e.target.value))}
-                  className="bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-amber-500"
+                  className="bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-brand-500"
                 >
                   {Array.from(
                     { length: getDaysInMonth(selectedMonth, selectedYear) },
@@ -760,7 +760,7 @@ export default function Reports() {
               <select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(parseInt(e.target.value))}
-                className="bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-amber-500"
+                className="bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-brand-500"
               >
                 {years.map((y) => (
                   <option key={y} value={y}>
@@ -772,7 +772,7 @@ export default function Reports() {
             <button
               onClick={generateReport}
               disabled={loading}
-              className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 disabled:bg-gray-700 text-black font-bold px-6 py-2 rounded-xl text-sm transition-colors"
+              className="flex items-center gap-2 bg-brand-500 hover:bg-brand-400 disabled:bg-plum-700 text-black font-bold px-6 py-2 rounded-xl text-sm transition-colors"
             >
               {loading ? <RefreshCw size={15} className="animate-spin" /> : <BarChart2 size={15} />}
               {loading ? 'Generating...' : 'Generate Report'}
@@ -780,7 +780,7 @@ export default function Reports() {
             {report && (
               <button
                 onClick={exportCSV}
-                className="flex items-center gap-2 bg-gray-800 hover:bg-gray-700 text-white font-bold px-4 py-2 rounded-xl text-sm border border-gray-700"
+                className="flex items-center gap-2 bg-plum-800 hover:bg-plum-700 text-white font-bold px-4 py-2 rounded-xl text-sm border border-plum-700"
               >
                 <FileText size={15} /> CSV
               </button>
@@ -797,7 +797,7 @@ export default function Reports() {
 
         {report && (
           <div ref={printRef} className="space-y-6">
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+            <div className="bg-plum-900 border border-plum-800 rounded-2xl p-6">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
                   <h1 className="text-white font-bold text-2xl">
@@ -810,7 +810,7 @@ export default function Reports() {
                           : 'Annual'}{' '}
                     Report
                   </h1>
-                  <p className="text-amber-400 text-lg font-semibold">{report.period}</p>
+                  <p className="text-brand-400 text-lg font-semibold">{report.period}</p>
                   <p className="text-gray-500 text-xs mt-1">Generated: {report.generatedAt}</p>
                 </div>
                 <div className="text-right">
@@ -820,13 +820,13 @@ export default function Reports() {
                   <p className="text-gray-400 text-sm">Total Revenue</p>
                   <button
                     onClick={() => exportReportPDF(report)}
-                    className="mt-2 flex items-center gap-1.5 text-xs bg-amber-500 hover:bg-amber-400 text-black font-bold px-3 py-1.5 rounded-xl ml-auto"
+                    className="mt-2 flex items-center gap-1.5 text-xs bg-brand-500 hover:bg-brand-400 text-black font-bold px-3 py-1.5 rounded-xl ml-auto"
                   >
                     <Printer size={13} /> Export PDF
                   </button>
                   <button
                     onClick={exportCSV}
-                    className="mt-2 flex items-center gap-1.5 text-xs bg-gray-800 hover:bg-gray-700 text-gray-100 font-bold px-3 py-1.5 rounded-xl ml-auto border border-gray-700"
+                    className="mt-2 flex items-center gap-1.5 text-xs bg-plum-800 hover:bg-plum-700 text-gray-100 font-bold px-3 py-1.5 rounded-xl ml-auto border border-plum-700"
                   >
                     <Download size={13} /> Export CSV
                   </button>
@@ -840,7 +840,7 @@ export default function Reports() {
                   {
                     label: 'Gross F&B Revenue',
                     value: '₦' + report.grossRevenue.toLocaleString(),
-                    color: 'text-amber-400',
+                    color: 'text-brand-400',
                     icon: TrendingUp,
                   },
                   {
@@ -894,7 +894,7 @@ export default function Reports() {
                   {
                     label: 'Total Covers',
                     value: report.totalCovers > 0 ? String(report.totalCovers) : '—',
-                    color: 'text-amber-400',
+                    color: 'text-brand-400',
                     icon: Users,
                   },
                   {
@@ -903,12 +903,12 @@ export default function Reports() {
                       report.revenuePerCover > 0
                         ? '₦' + Math.round(report.revenuePerCover).toLocaleString()
                         : '—',
-                    color: 'text-amber-400',
+                    color: 'text-brand-400',
                     icon: Users,
                   },
                 ] as const
               ).map((m, i) => (
-                <div key={i} className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+                <div key={i} className="bg-plum-900 border border-plum-800 rounded-xl p-4">
                   <m.icon size={15} className={`mb-2 ${m.color}`} />
                   <p className="text-gray-400 text-xs">{m.label}</p>
                   <p className={`font-bold text-lg ${m.color}`}>{m.value}</p>
@@ -917,9 +917,9 @@ export default function Reports() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+              <div className="bg-plum-900 border border-plum-800 rounded-2xl p-5">
                 <h3 className="text-white font-semibold mb-4 flex items-center gap-2">
-                  <CreditCard size={16} className="text-amber-400" /> Payment Methods
+                  <CreditCard size={16} className="text-brand-400" /> Payment Methods
                 </h3>
                 <div className="space-y-3">
                   {Object.entries(report.byPayment)
@@ -930,7 +930,7 @@ export default function Reports() {
                         'bg-emerald-500',
                         'bg-blue-500',
                         'bg-purple-500',
-                        'bg-amber-500',
+                        'bg-brand-500',
                         'bg-cyan-500',
                         'bg-pink-500',
                         'bg-red-500',
@@ -951,7 +951,7 @@ export default function Reports() {
                             %)
                           </span>
                         </div>
-                        <div className="h-2 bg-gray-800 rounded-full overflow-hidden">
+                        <div className="h-2 bg-plum-800 rounded-full overflow-hidden">
                           <div
                             className={`h-full ${item.color} rounded-full`}
                             style={{
@@ -966,9 +966,9 @@ export default function Reports() {
                     ))}
                 </div>
               </div>
-              <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+              <div className="bg-plum-900 border border-plum-800 rounded-2xl p-5">
                 <h3 className="text-white font-semibold mb-4 flex items-center gap-2">
-                  <ShoppingBag size={16} className="text-amber-400" /> Order Types
+                  <ShoppingBag size={16} className="text-brand-400" /> Order Types
                 </h3>
                 <div className="space-y-3">
                   {(
@@ -976,7 +976,7 @@ export default function Reports() {
                       {
                         label: 'Table Orders',
                         value: report.byOrderType.table,
-                        color: 'bg-amber-500',
+                        color: 'bg-brand-500',
                       },
                       {
                         label: 'Cash Sales',
@@ -995,7 +995,7 @@ export default function Reports() {
                         <span className="text-gray-400">{item.label}</span>
                         <span className="text-white font-medium">{item.value} orders</span>
                       </div>
-                      <div className="h-2 bg-gray-800 rounded-full overflow-hidden">
+                      <div className="h-2 bg-plum-800 rounded-full overflow-hidden">
                         <div
                           className={`h-full ${item.color} rounded-full`}
                           style={{
@@ -1013,9 +1013,9 @@ export default function Reports() {
             </div>
 
             {chartData && chartData.length > 0 && (
-              <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+              <div className="bg-plum-900 border border-plum-800 rounded-2xl p-5">
                 <h3 className="text-white font-semibold mb-4 flex items-center gap-2">
-                  <TrendingUp size={16} className="text-amber-400" />
+                  <TrendingUp size={16} className="text-brand-400" />
                   {report.reportType === 'daily'
                     ? 'Hourly Revenue Breakdown'
                     : 'Daily Revenue Breakdown'}
@@ -1044,7 +1044,7 @@ export default function Reports() {
 
             {report.byCategory.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+                <div className="bg-plum-900 border border-plum-800 rounded-2xl p-5">
                   <h3 className="text-white font-semibold mb-4">Revenue by Category</h3>
                   <ResponsiveContainer width="100%" height={240}>
                     <PieChart>
@@ -1090,13 +1090,13 @@ export default function Reports() {
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
-                <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+                <div className="bg-plum-900 border border-plum-800 rounded-2xl p-5">
                   <h3 className="text-white font-semibold mb-3">Category Breakdown</h3>
                   <div className="space-y-2">
                     {report.byCategory.map((cat, i) => (
                       <div
                         key={cat.name}
-                        className="flex items-center justify-between py-1.5 border-b border-gray-800 last:border-0"
+                        className="flex items-center justify-between py-1.5 border-b border-plum-800 last:border-0"
                       >
                         <div className="flex items-center gap-2">
                           <div
@@ -1117,12 +1117,12 @@ export default function Reports() {
             )}
 
             {report.topItems.length > 0 && (
-              <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+              <div className="bg-plum-900 border border-plum-800 rounded-2xl p-5">
                 <h3 className="text-white font-semibold mb-4">Items Sold</h3>
                 <div className="overflow-x-auto -mx-2">
                   <table className="w-full min-w-[380px]">
                     <thead>
-                      <tr className="border-b border-gray-800">
+                      <tr className="border-b border-plum-800">
                         <th className="text-left text-gray-500 text-xs uppercase px-3 py-2">#</th>
                         <th className="text-left text-gray-500 text-xs uppercase px-3 py-2">
                           Item
@@ -1146,12 +1146,12 @@ export default function Reports() {
                         const returnRate =
                           item.quantity > 0 ? Math.round((item.returned / item.quantity) * 100) : 0
                         return (
-                          <tr key={item.name} className="border-b border-gray-800 last:border-0">
+                          <tr key={item.name} className="border-b border-plum-800 last:border-0">
                             <td className="px-3 py-2.5 text-gray-500 text-sm">{i + 1}</td>
                             <td className="px-3 py-2.5 text-white text-sm font-medium">
                               {item.name}
                             </td>
-                            <td className="px-3 py-2.5 text-right text-amber-400 font-bold">
+                            <td className="px-3 py-2.5 text-right text-brand-400 font-bold">
                               {item.quantity}
                             </td>
                             <td
@@ -1177,14 +1177,14 @@ export default function Reports() {
             )}
 
             {report.staffPerformance.length > 0 && (
-              <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+              <div className="bg-plum-900 border border-plum-800 rounded-2xl p-5">
                 <h3 className="text-white font-semibold mb-4 flex items-center gap-2">
-                  <Users size={16} className="text-amber-400" /> Staff Performance
+                  <Users size={16} className="text-brand-400" /> Staff Performance
                 </h3>
                 <div className="overflow-x-auto -mx-2">
                   <table className="w-full min-w-[320px]">
                     <thead>
-                      <tr className="border-b border-gray-800">
+                      <tr className="border-b border-plum-800">
                         <th className="text-left text-gray-500 text-xs uppercase px-3 py-2">
                           Staff
                         </th>
@@ -1201,9 +1201,9 @@ export default function Reports() {
                     </thead>
                     <tbody>
                       {report.staffPerformance.map((s, i) => (
-                        <tr key={s.name} className="border-b border-gray-800 last:border-0">
+                        <tr key={s.name} className="border-b border-plum-800 last:border-0">
                           <td className="px-3 py-2.5 text-white text-sm font-medium max-w-[120px]">
-                            <span className="text-amber-400 mr-1 text-xs">#{i + 1}</span>
+                            <span className="text-brand-400 mr-1 text-xs">#{i + 1}</span>
                             <span className="truncate block">{s.name}</span>
                           </td>
                           <td className="px-3 py-2.5 text-right text-gray-400 text-sm whitespace-nowrap">
@@ -1224,12 +1224,12 @@ export default function Reports() {
             )}
 
             {report.tableStats.length > 0 && (
-              <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+              <div className="bg-plum-900 border border-plum-800 rounded-2xl p-5">
                 <h3 className="text-white font-semibold mb-4">Tables by Revenue</h3>
                 <div className="overflow-x-auto -mx-2">
                   <table className="w-full min-w-[260px]">
                     <thead>
-                      <tr className="border-b border-gray-800">
+                      <tr className="border-b border-plum-800">
                         <th className="text-left text-gray-500 text-xs uppercase px-3 py-2">
                           Table
                         </th>
@@ -1243,12 +1243,12 @@ export default function Reports() {
                     </thead>
                     <tbody>
                       {report.tableStats.map((t) => (
-                        <tr key={t.table} className="border-b border-gray-800 last:border-0">
+                        <tr key={t.table} className="border-b border-plum-800 last:border-0">
                           <td className="px-3 py-2.5 text-white text-sm">{t.table}</td>
                           <td className="px-3 py-2.5 text-right text-gray-400 text-sm whitespace-nowrap">
                             {t.orders}
                           </td>
-                          <td className="px-3 py-2.5 text-right text-amber-400 font-bold text-sm whitespace-nowrap">
+                          <td className="px-3 py-2.5 text-right text-brand-400 font-bold text-sm whitespace-nowrap">
                             ₦{t.revenue.toLocaleString()}
                           </td>
                         </tr>
@@ -1260,33 +1260,33 @@ export default function Reports() {
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+              <div className="bg-plum-900 border border-plum-800 rounded-2xl p-5">
                 <h3 className="text-white font-semibold mb-4 flex items-center gap-2">
-                  <Home size={16} className="text-amber-400" /> Room Revenue
+                  <Home size={16} className="text-brand-400" /> Room Revenue
                 </h3>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-gray-800 rounded-xl p-4">
+                  <div className="bg-plum-800 rounded-xl p-4">
                     <p className="text-gray-400 text-xs">Room Stays</p>
                     <p className="text-white font-bold text-2xl">{report.roomStayCount}</p>
                   </div>
-                  <div className="bg-gray-800 rounded-xl p-4">
+                  <div className="bg-plum-800 rounded-xl p-4">
                     <p className="text-gray-400 text-xs">Revenue</p>
-                    <p className="text-amber-400 font-bold text-xl">
+                    <p className="text-brand-400 font-bold text-xl">
                       ₦{report.roomRevenue.toLocaleString()}
                     </p>
                   </div>
                 </div>
               </div>
-              <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+              <div className="bg-plum-900 border border-plum-800 rounded-2xl p-5">
                 <h3 className="text-white font-semibold mb-4 flex items-center gap-2">
-                  <AlertTriangle size={16} className="text-amber-400" /> Debtor Summary
+                  <AlertTriangle size={16} className="text-brand-400" /> Debtor Summary
                 </h3>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-gray-800 rounded-xl p-4">
+                  <div className="bg-plum-800 rounded-xl p-4">
                     <p className="text-gray-400 text-xs">New Debts</p>
                     <p className="text-white font-bold text-2xl">{report.debtorCount}</p>
                   </div>
-                  <div className="bg-gray-800 rounded-xl p-4">
+                  <div className="bg-plum-800 rounded-xl p-4">
                     <p className="text-gray-400 text-xs">Outstanding</p>
                     <p className="text-red-400 font-bold text-xl">
                       ₦{report.totalDebt.toLocaleString()}
@@ -1297,12 +1297,12 @@ export default function Reports() {
             </div>
 
             {report.payouts.length > 0 && (
-              <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+              <div className="bg-plum-900 border border-plum-800 rounded-2xl p-5">
                 <h3 className="text-white font-semibold mb-4">Expenses & Payouts</h3>
                 <div className="overflow-x-auto -mx-2">
                   <table className="w-full min-w-[300px]">
                     <thead>
-                      <tr className="border-b border-gray-800">
+                      <tr className="border-b border-plum-800">
                         <th className="text-left text-gray-500 text-xs uppercase px-3 py-2">
                           Date
                         </th>
@@ -1319,7 +1319,7 @@ export default function Reports() {
                     </thead>
                     <tbody>
                       {report.payouts.map((p) => (
-                        <tr key={p.id} className="border-b border-gray-800 last:border-0">
+                        <tr key={p.id} className="border-b border-plum-800 last:border-0">
                           <td className="px-3 py-2.5 text-gray-500 text-xs">
                             {new Date(p.created_at).toLocaleDateString('en-NG')}
                           </td>
@@ -1334,7 +1334,7 @@ export default function Reports() {
                           </td>
                         </tr>
                       ))}
-                      <tr className="border-t-2 border-gray-700">
+                      <tr className="border-t-2 border-plum-700">
                         <td colSpan={3} className="px-3 py-2.5 text-white font-bold">
                           Total Expenses
                         </td>
@@ -1348,20 +1348,20 @@ export default function Reports() {
               </div>
             )}
 
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+            <div className="bg-plum-900 border border-plum-800 rounded-2xl p-5">
               <h3 className="text-white font-semibold mb-4">Till Reconciliation</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                <div className="bg-gray-800 rounded-xl p-4">
+                <div className="bg-plum-800 rounded-xl p-4">
                   <p className="text-gray-400 text-xs">Sessions</p>
                   <p className="text-white font-bold text-2xl">{report.tillSessions.length}</p>
                 </div>
-                <div className="bg-gray-800 rounded-xl p-4">
+                <div className="bg-plum-800 rounded-xl p-4">
                   <p className="text-gray-400 text-xs">Opening Float</p>
                   <p className="text-blue-400 font-bold text-xl">
                     ₦{report.totalOpeningFloat.toLocaleString()}
                   </p>
                 </div>
-                <div className="bg-gray-800 rounded-xl p-4">
+                <div className="bg-plum-800 rounded-xl p-4">
                   <p className="text-gray-400 text-xs">Closing Float</p>
                   <p className="text-green-400 font-bold text-xl">
                     ₦{report.totalClosingFloat.toLocaleString()}
@@ -1383,7 +1383,7 @@ export default function Reports() {
                 return (
                   <div className="bg-white text-black rounded-2xl overflow-hidden border border-gray-200">
                     <div className="bg-gray-50 border-b border-gray-200 px-6 py-3 flex items-center justify-between">
-                      <span className="font-bold text-gray-800">Z-Report — End of Day</span>
+                      <span className="font-bold text-plum-800">Z-Report — End of Day</span>
                       <button
                         onClick={() => {
                           const W = 40
@@ -1629,7 +1629,7 @@ export default function Reports() {
                 )
               })()}
 
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5 text-center">
+            <div className="bg-plum-900 border border-plum-800 rounded-2xl p-5 text-center">
               <p className="text-gray-500 text-xs">
                 Beeshop's Place · {report.period} Report · Generated {report.generatedAt}
               </p>

@@ -240,7 +240,7 @@ export default function ZoneMenuView() {
   if (loading) {
     return (
       <div className="min-h-full bg-black flex items-center justify-center p-6">
-        <RefreshCw size={20} className="text-amber-500 animate-spin" />
+        <RefreshCw size={20} className="text-brand-500 animate-spin" />
         <span className="text-gray-400 text-sm ml-3">Loading…</span>
       </div>
     )
@@ -255,7 +255,7 @@ export default function ZoneMenuView() {
           <p className="text-gray-500 text-sm mb-4">{error || 'Invalid link.'}</p>
           <button
             onClick={load}
-            className="bg-amber-500 text-black font-bold px-5 py-2.5 rounded-xl inline-flex items-center gap-2"
+            className="bg-brand-500 text-black font-bold px-5 py-2.5 rounded-xl inline-flex items-center gap-2"
           >
             <RefreshCw size={15} /> Refresh
           </button>
@@ -270,12 +270,12 @@ export default function ZoneMenuView() {
       <div className="bg-zinc-900 border-b border-zinc-800 px-4 py-3 sticky top-0 z-30">
         <div className="max-w-xl mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-brand-500 flex items-center justify-center shrink-0">
               <UtensilsCrossed size={17} className="text-black" />
             </div>
             <div className="min-w-0">
               <h1 className="text-white font-bold text-sm leading-tight">Beeshop&apos;s Place</h1>
-              <p className="text-amber-400 text-xs font-medium truncate">{zone?.name || 'Menu'}</p>
+              <p className="text-brand-400 text-xs font-medium truncate">{zone?.name || 'Menu'}</p>
             </div>
           </div>
           <button
@@ -301,7 +301,7 @@ export default function ZoneMenuView() {
                 onClick={() => setActiveTab(tab)}
                 className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-bold border transition-colors ${
                   active
-                    ? 'bg-amber-500/15 border-amber-500/30 text-amber-300'
+                    ? 'bg-brand-500/15 border-brand-500/30 text-brand-300'
                     : 'bg-zinc-900 border-zinc-800 text-zinc-500 hover:text-white hover:border-zinc-700'
                 }`}
               >
@@ -320,7 +320,7 @@ export default function ZoneMenuView() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search items…"
-              className="w-full bg-zinc-900 border border-zinc-800 text-white rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+              className="w-full bg-zinc-900 border border-zinc-800 text-white rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:border-brand-500"
             />
           </div>
         </div>
@@ -340,9 +340,9 @@ export default function ZoneMenuView() {
               <div key={section.title}>
                 {/* Category header */}
                 <div className="flex items-center gap-3 mb-3">
-                  <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-500/25 text-amber-300 font-extrabold tracking-wider text-xs uppercase">
+                  <span className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-500/15 border border-brand-500/25 text-brand-300 font-extrabold tracking-wider text-xs uppercase">
                     {section.title}
-                    <span className="text-[10px] text-amber-500/60 font-semibold">
+                    <span className="text-[10px] text-brand-500/60 font-semibold">
                       {section.items.length}
                     </span>
                   </span>
@@ -359,7 +359,7 @@ export default function ZoneMenuView() {
                       <span className="text-white text-sm font-medium leading-tight truncate">
                         {item.name}
                       </span>
-                      <span className="text-amber-400 font-bold text-sm shrink-0 tabular-nums">
+                      <span className="text-brand-400 font-bold text-sm shrink-0 tabular-nums">
                         ₦{item.price.toLocaleString()}
                       </span>
                     </div>

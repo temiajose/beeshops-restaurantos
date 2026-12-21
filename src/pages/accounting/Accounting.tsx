@@ -408,15 +408,15 @@ export default function Accounting() {
   })()
 
   return (
-    <div className="min-h-full bg-gray-950">
+    <div className="min-h-full bg-plum-950">
       {/* Date Range Picker */}
-      <div className="bg-gray-900 border-b border-gray-800 px-4 py-3 flex items-center gap-3 flex-wrap">
+      <div className="bg-plum-900 border-b border-plum-800 px-4 py-3 flex items-center gap-3 flex-wrap">
         <div className="flex gap-1.5 flex-wrap">
           {DATE_RANGES.map((r) => (
             <button
               key={r}
               onClick={() => setDateRange(r)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${dateRange === r ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white border border-gray-700'}`}
+              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${dateRange === r ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white border border-plum-700'}`}
             >
               {r}
             </button>
@@ -428,7 +428,7 @@ export default function Accounting() {
               type="date"
               value={pickedDate}
               onChange={(e) => setPickedDate(e.target.value)}
-              className="bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-amber-500"
+              className="bg-plum-800 border border-plum-700 text-white rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-brand-500"
             />
           </div>
         )}
@@ -438,14 +438,14 @@ export default function Accounting() {
               type="date"
               value={customStart}
               onChange={(e) => setCustomStart(e.target.value)}
-              className="bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-amber-500"
+              className="bg-plum-800 border border-plum-700 text-white rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-brand-500"
             />
             <span className="text-gray-500 text-xs">to</span>
             <input
               type="date"
               value={customEnd}
               onChange={(e) => setCustomEnd(e.target.value)}
-              className="bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-amber-500"
+              className="bg-plum-800 border border-plum-700 text-white rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-brand-500"
             />
           </div>
         )}
@@ -528,12 +528,12 @@ export default function Accounting() {
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-gray-800 bg-gray-900 px-4 overflow-x-auto items-center">
+      <div className="flex border-b border-plum-800 bg-plum-900 px-4 overflow-x-auto items-center">
         {TABS.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-1.5 px-3 py-3 text-xs md:text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === tab.id ? 'border-amber-500 text-amber-500' : 'border-transparent text-gray-400 hover:text-white'}`}
+            className={`flex items-center gap-1.5 px-3 py-3 text-xs md:text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === tab.id ? 'border-brand-500 text-brand-500' : 'border-transparent text-gray-400 hover:text-white'}`}
           >
             <tab.icon size={15} />
             {tab.label}

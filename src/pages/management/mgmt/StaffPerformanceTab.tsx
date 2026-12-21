@@ -174,13 +174,13 @@ export default function StaffPerformanceTab() {
     <div className="space-y-4">
       <div className="flex items-center gap-2 flex-wrap">
         <h3 className="text-white font-bold text-lg flex items-center gap-2">
-          <Trophy size={18} className="text-amber-400" /> Staff Performance
+          <Trophy size={18} className="text-brand-400" /> Staff Performance
         </h3>
         {(['today', 'week', 'month', 'quarter'] as Period[]).map((p) => (
           <button
             key={p}
             onClick={() => setPeriod(p)}
-            className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors capitalize ${period === p ? 'bg-amber-500 text-black' : 'bg-gray-900 text-gray-400 border border-gray-800 hover:text-white'}`}
+            className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors capitalize ${period === p ? 'bg-brand-500 text-black' : 'bg-plum-900 text-gray-400 border border-plum-800 hover:text-white'}`}
           >
             {p === 'today'
               ? 'Today'
@@ -198,13 +198,13 @@ export default function StaffPerformanceTab() {
           <>
             <button
               onClick={printReport}
-              className="flex items-center gap-1 px-3 py-2 text-gray-400 hover:text-white bg-gray-900 border border-gray-800 rounded-xl text-xs ml-auto"
+              className="flex items-center gap-1 px-3 py-2 text-gray-400 hover:text-white bg-plum-900 border border-plum-800 rounded-xl text-xs ml-auto"
             >
               <Printer size={13} /> Print
             </button>
             <button
               onClick={exportCsv}
-              className="p-2 text-gray-400 hover:text-white bg-gray-900 border border-gray-800 rounded-xl"
+              className="p-2 text-gray-400 hover:text-white bg-plum-900 border border-plum-800 rounded-xl"
             >
               <Download size={14} />
             </button>
@@ -218,14 +218,14 @@ export default function StaffPerformanceTab() {
           {
             label: 'Total Revenue',
             value: `₦${totalRevenue.toLocaleString()}`,
-            color: 'text-amber-400',
+            color: 'text-brand-400',
           },
           { label: 'Total Orders', value: totalOrders, color: 'text-white' },
           { label: 'Total Items', value: totalItems, color: 'text-blue-400' },
         ].map((k) => (
           <div
             key={k.label}
-            className="bg-gray-900 border border-gray-800 rounded-xl p-3 text-center"
+            className="bg-plum-900 border border-plum-800 rounded-xl p-3 text-center"
           >
             <p className={`text-lg font-bold ${k.color}`}>{k.value}</p>
             <p className="text-gray-500 text-[9px] uppercase tracking-wider">{k.label}</p>
@@ -234,17 +234,17 @@ export default function StaffPerformanceTab() {
       </div>
 
       {loading ? (
-        <div className="text-amber-500 text-center py-8">Loading...</div>
+        <div className="text-brand-500 text-center py-8">Loading...</div>
       ) : rows.length === 0 ? (
         <div className="text-center py-12">
-          <Trophy size={32} className="text-gray-700 mx-auto mb-3" />
+          <Trophy size={32} className="text-plum-700 mx-auto mb-3" />
           <p className="text-gray-500">No sales data for {label}</p>
         </div>
       ) : (
-        <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-gray-800 text-gray-400 uppercase tracking-wider text-xs">
+              <tr className="bg-plum-800 text-gray-400 uppercase tracking-wider text-xs">
                 <th className="text-center px-2 py-2 w-10">#</th>
                 <th className="text-left px-3 py-2">Waitron</th>
                 <th className="text-right px-2 py-2">Orders</th>
@@ -260,7 +260,7 @@ export default function StaffPerformanceTab() {
                 return (
                   <tr
                     key={r.name}
-                    className={`border-t border-gray-800 ${i < 3 ? 'bg-amber-500/5' : 'hover:bg-gray-800/50'}`}
+                    className={`border-t border-plum-800 ${i < 3 ? 'bg-brand-500/5' : 'hover:bg-plum-800/50'}`}
                   >
                     <td className="text-center px-2 py-2.5">
                       {i === 0 ? (
@@ -276,7 +276,7 @@ export default function StaffPerformanceTab() {
                     <td className="text-white px-3 py-2.5 font-medium">{r.name}</td>
                     <td className="text-gray-300 text-right px-2 py-2.5">{r.orders}</td>
                     <td className="text-blue-400 text-right px-2 py-2.5">{r.items}</td>
-                    <td className="text-amber-400 text-right px-3 py-2.5 font-bold">
+                    <td className="text-brand-400 text-right px-3 py-2.5 font-bold">
                       ₦{r.revenue.toLocaleString()}
                     </td>
                     <td className="text-gray-400 text-right px-2 py-2.5 text-xs">
@@ -284,9 +284,9 @@ export default function StaffPerformanceTab() {
                     </td>
                     <td className="text-right px-2 py-2.5">
                       <div className="flex items-center justify-end gap-1.5">
-                        <div className="w-12 h-1.5 bg-gray-800 rounded-full overflow-hidden">
+                        <div className="w-12 h-1.5 bg-plum-800 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-amber-500 rounded-full"
+                            className="h-full bg-brand-500 rounded-full"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
@@ -298,12 +298,12 @@ export default function StaffPerformanceTab() {
               })}
             </tbody>
             <tfoot>
-              <tr className="border-t-2 border-gray-700 bg-gray-800/50 font-bold">
+              <tr className="border-t-2 border-plum-700 bg-plum-800/50 font-bold">
                 <td className="px-2 py-2"></td>
                 <td className="text-white px-3 py-2">TOTAL</td>
                 <td className="text-white text-right px-2 py-2">{totalOrders}</td>
                 <td className="text-blue-400 text-right px-2 py-2">{totalItems}</td>
-                <td className="text-amber-400 text-right px-3 py-2">
+                <td className="text-brand-400 text-right px-3 py-2">
                   ₦{totalRevenue.toLocaleString()}
                 </td>
                 <td className="text-gray-400 text-right px-2 py-2 text-xs">

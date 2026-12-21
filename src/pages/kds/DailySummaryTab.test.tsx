@@ -51,14 +51,14 @@ describe('DailySummaryTab', () => {
   afterEach(() => cleanup())
 
   it('excludes return_accepted items from summary totals', async () => {
-    render(<DailySummaryTab destination="bar" icon={null} color="text-amber-500" />)
+    render(<DailySummaryTab destination="bar" icon={null} color="text-brand-500" />)
 
     await waitFor(() => {
       expect(screen.queryByText(/Loading/i)).not.toBeInTheDocument()
     })
 
     // Totals should reflect only the non-return_accepted item (quantity 2)
-    const header = screen.getByText(/Total drinks served/i).parentElement
+    const header = screen.getByText(/Total drinks/i).parentElement
     expect(header).toHaveTextContent('2')
     expect(screen.getAllByText('Beer').length).toBe(1)
     expect(screen.queryByText('Whisky')).not.toBeInTheDocument()

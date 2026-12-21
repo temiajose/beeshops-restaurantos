@@ -435,11 +435,11 @@ export default function ChillerTab() {
           value={date}
           max={todayWAT()}
           onChange={(e) => setDate(e.target.value)}
-          className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+          className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
         />
         <button
           onClick={() => setDate(todayWAT())}
-          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === todayWAT() ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === todayWAT() ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
         >
           Today
         </button>
@@ -449,7 +449,7 @@ export default function ChillerTab() {
             d.setDate(d.getDate() - 1)
             setDate(d.toLocaleDateString('en-CA'))
           }}
-          className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white"
+          className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white"
         >
           Prev Day
         </button>
@@ -463,14 +463,14 @@ export default function ChillerTab() {
             placeholder="Search..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl pl-8 pr-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+            className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl pl-8 pr-3 py-2 text-sm focus:outline-none focus:border-brand-500"
           />
         </div>
         {hasEdits && (
           <button
             onClick={saveAll}
             disabled={saving}
-            className="flex items-center gap-1 bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs px-4 py-2 rounded-xl"
+            className="flex items-center gap-1 bg-brand-500 hover:bg-brand-400 text-black font-bold text-xs px-4 py-2 rounded-xl"
           >
             <Save size={13} /> {saving ? 'Saving...' : 'Save Changes'}
           </button>
@@ -484,7 +484,7 @@ export default function ChillerTab() {
         {rows.length > 0 && (
           <button
             onClick={printReport}
-            className="flex items-center gap-1 px-3 py-2 bg-gray-800 text-gray-400 hover:text-white rounded-xl text-xs ml-auto"
+            className="flex items-center gap-1 px-3 py-2 bg-plum-800 text-gray-400 hover:text-white rounded-xl text-xs ml-auto"
           >
             <Printer size={12} /> Print
           </button>
@@ -494,7 +494,7 @@ export default function ChillerTab() {
       {/* Add Item Modal */}
       {showAdd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="bg-gray-950 border border-gray-800 rounded-2xl w-full max-w-sm p-5">
+          <div className="bg-plum-950 border border-plum-800 rounded-2xl w-full max-w-sm p-5">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-white font-bold">Add Item to Chiller</h3>
               <button onClick={() => setShowAdd(false)} className="text-gray-400 hover:text-white">
@@ -510,7 +510,7 @@ export default function ChillerTab() {
                 placeholder="Item name"
                 value={newItem.name}
                 onChange={(e) => setNewItem((p) => ({ ...p, name: e.target.value }))}
-                className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
                 autoFocus
               />
               <input
@@ -518,12 +518,12 @@ export default function ChillerTab() {
                 placeholder="Opening quantity"
                 value={newItem.qty}
                 onChange={(e) => setNewItem((p) => ({ ...p, qty: e.target.value }))}
-                className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
               />
               <select
                 value={newItem.unit}
                 onChange={(e) => setNewItem((p) => ({ ...p, unit: e.target.value }))}
-                className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
               >
                 <option value="bottles">Bottles</option>
                 <option value="crates">Crates</option>
@@ -535,14 +535,14 @@ export default function ChillerTab() {
             <div className="flex gap-2 mt-4">
               <button
                 onClick={() => setShowAdd(false)}
-                className="flex-1 px-3 py-2 bg-gray-800 text-gray-300 rounded-xl text-sm"
+                className="flex-1 px-3 py-2 bg-plum-800 text-gray-300 rounded-xl text-sm"
               >
                 Cancel
               </button>
               <button
                 onClick={addItem}
                 disabled={saving}
-                className="flex-1 px-3 py-2 bg-amber-500 text-black font-bold rounded-xl text-sm hover:bg-amber-400 disabled:opacity-50"
+                className="flex-1 px-3 py-2 bg-brand-500 text-black font-bold rounded-xl text-sm hover:bg-brand-400 disabled:opacity-50"
               >
                 {saving ? 'Adding...' : 'Add Item'}
               </button>
@@ -552,20 +552,20 @@ export default function ChillerTab() {
       )}
 
       {loading ? (
-        <div className="text-center py-12 text-amber-500">Loading...</div>
+        <div className="text-center py-12 text-brand-500">Loading...</div>
       ) : rows.length === 0 ? (
         <div className="text-center py-12">
-          <Beer size={32} className="text-gray-700 mx-auto mb-3" />
+          <Beer size={32} className="text-plum-700 mx-auto mb-3" />
           <p className="text-gray-500">No chiller data for {date}</p>
         </div>
       ) : (
         <>
           {/* Sales Revenue Banner */}
           {salesStats.revenue > 0 && (
-            <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 mb-4">
+            <div className="bg-brand-500/10 border border-brand-500/30 rounded-xl p-4 mb-4">
               <div className="flex items-center justify-between mb-3">
                 <div>
-                  <p className="text-amber-400 text-xs font-bold uppercase tracking-wider">
+                  <p className="text-brand-400 text-xs font-bold uppercase tracking-wider">
                     Bar Sales Revenue
                   </p>
                   <p className="text-white text-2xl font-black mt-1">
@@ -575,12 +575,12 @@ export default function ChillerTab() {
                 </div>
               </div>
               {Object.keys(salesStats.byZone).length > 0 && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-amber-500/20">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-brand-500/20">
                   {Object.entries(salesStats.byZone)
                     .sort((a, b) => b[1] - a[1])
                     .map(([zone, rev]) => (
                       <div key={zone} className="text-center">
-                        <p className="text-amber-400 font-bold text-sm">₦{rev.toLocaleString()}</p>
+                        <p className="text-brand-400 font-bold text-sm">₦{rev.toLocaleString()}</p>
                         <p className="text-gray-500 text-[9px] uppercase tracking-wider">{zone}</p>
                       </div>
                     ))}
@@ -600,7 +600,7 @@ export default function ChillerTab() {
             ].map((k) => (
               <div
                 key={k.label}
-                className="bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-center"
+                className="bg-plum-900 border border-plum-800 rounded-xl p-2.5 text-center"
               >
                 <p className={`text-lg font-bold ${k.color}`}>{k.value}</p>
                 <p className="text-gray-500 text-[9px] uppercase tracking-wider">{k.label}</p>
@@ -609,10 +609,10 @@ export default function ChillerTab() {
           </div>
 
           {/* Table */}
-          <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+          <div className="bg-plum-900 border border-plum-800 rounded-xl overflow-hidden">
             <table className="w-full text-xs">
               <thead>
-                <tr className="bg-gray-800 text-gray-400 uppercase tracking-wider">
+                <tr className="bg-plum-800 text-gray-400 uppercase tracking-wider">
                   <th className="text-left px-3 py-2">Item</th>
                   <th className="text-right px-2 py-2">Open</th>
                   <th className="text-right px-2 py-2">Rcvd</th>
@@ -629,7 +629,7 @@ export default function ChillerTab() {
                   return (
                     <tr
                       key={row.id || row.item_name}
-                      className={`border-t border-gray-800 ${isEdited ? 'bg-amber-500/5' : 'hover:bg-gray-800/50'}`}
+                      className={`border-t border-plum-800 ${isEdited ? 'bg-brand-500/5' : 'hover:bg-plum-800/50'}`}
                     >
                       <td className="text-white px-3 py-2 font-medium">{m.item_name}</td>
                       <td className="px-1 py-1">
@@ -639,7 +639,7 @@ export default function ChillerTab() {
                           onChange={(e) =>
                             updateField(m.item_name, 'opening_qty', Number(e.target.value) || 0)
                           }
-                          className="w-14 bg-gray-800 border border-gray-700 text-white text-right rounded px-1 py-1 text-xs focus:outline-none focus:border-amber-500"
+                          className="w-14 bg-plum-800 border border-plum-700 text-white text-right rounded px-1 py-1 text-xs focus:outline-none focus:border-brand-500"
                         />
                       </td>
                       <td className="px-1 py-1">
@@ -649,7 +649,7 @@ export default function ChillerTab() {
                           onChange={(e) =>
                             updateField(m.item_name, 'received_qty', Number(e.target.value) || 0)
                           }
-                          className="w-14 bg-gray-800 border border-gray-700 text-green-400 text-right rounded px-1 py-1 text-xs focus:outline-none focus:border-green-500"
+                          className="w-14 bg-plum-800 border border-plum-700 text-green-400 text-right rounded px-1 py-1 text-xs focus:outline-none focus:border-green-500"
                         />
                       </td>
                       <td className="text-blue-400 text-right px-2 py-2 font-medium">
@@ -662,11 +662,11 @@ export default function ChillerTab() {
                           onChange={(e) =>
                             updateField(m.item_name, 'void_qty', Number(e.target.value) || 0)
                           }
-                          className="w-14 bg-gray-800 border border-gray-700 text-red-400 text-right rounded px-1 py-1 text-xs focus:outline-none focus:border-red-500"
+                          className="w-14 bg-plum-800 border border-plum-700 text-red-400 text-right rounded px-1 py-1 text-xs focus:outline-none focus:border-red-500"
                         />
                       </td>
                       <td
-                        className={`text-right px-2 py-2 font-bold ${m.sold > 0 ? 'text-amber-400' : 'text-cyan-400'}`}
+                        className={`text-right px-2 py-2 font-bold ${m.sold > 0 ? 'text-brand-400' : 'text-cyan-400'}`}
                       >
                         {m.closing}
                       </td>
@@ -676,7 +676,7 @@ export default function ChillerTab() {
                           value={m.note}
                           placeholder="–"
                           onChange={(e) => updateField(m.item_name, 'note', e.target.value)}
-                          className="w-24 bg-gray-800 border border-gray-700 text-gray-400 rounded px-1 py-1 text-xs focus:outline-none focus:border-amber-500 truncate"
+                          className="w-24 bg-plum-800 border border-plum-700 text-gray-400 rounded px-1 py-1 text-xs focus:outline-none focus:border-brand-500 truncate"
                         />
                       </td>
                     </tr>
@@ -684,7 +684,7 @@ export default function ChillerTab() {
                 })}
               </tbody>
               <tfoot>
-                <tr className="border-t-2 border-gray-700 bg-gray-800/50 font-bold text-sm">
+                <tr className="border-t-2 border-plum-700 bg-plum-800/50 font-bold text-sm">
                   <td className="text-white px-3 py-2">TOTAL</td>
                   <td className="text-white text-right px-2 py-2">{totals.opening}</td>
                   <td className="text-green-400 text-right px-2 py-2">{totals.received}</td>

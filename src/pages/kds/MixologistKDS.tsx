@@ -583,16 +583,16 @@ function MixologistKDSInner() {
   if (geoStatus === 'outside')
     return <GeofenceBlock status={geoStatus} distance={geoDist} location={geoLocation} />
 
-  if (loading) return <div className="p-6 text-amber-500">Loading...</div>
+  if (loading) return <div className="p-6 text-brand-500">Loading...</div>
 
   return (
-    <div className="flex flex-col h-full bg-gray-950">
+    <div className="flex flex-col h-full bg-plum-950">
       {promptOrder && (
         <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
+          <div className="w-full max-w-lg bg-plum-900 border border-plum-800 rounded-2xl p-4 space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs text-amber-400">Pending (Not Yet Accepted)</p>
+                <p className="text-xs text-brand-400">Pending (Not Yet Accepted)</p>
                 <p className="text-white font-semibold text-lg">
                   {promptOrder.tables?.name || promptOrder.customer_name || 'Takeaway'}
                 </p>
@@ -607,7 +607,7 @@ function MixologistKDSInner() {
               </div>
               <button
                 onClick={dismissPrompt}
-                className="p-2 rounded-xl bg-gray-800 text-gray-300 hover:text-white"
+                className="p-2 rounded-xl bg-plum-800 text-gray-300 hover:text-white"
                 title="Close"
               >
                 <X size={16} />
@@ -618,7 +618,7 @@ function MixologistKDSInner() {
               {(promptOrder.order_items || []).map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between bg-gray-800 rounded-xl px-3 py-2"
+                  className="flex items-center justify-between bg-plum-800 rounded-xl px-3 py-2"
                 >
                   <div>
                     <p className="text-white text-sm font-medium">{item.menu_items?.name}</p>
@@ -651,7 +651,7 @@ function MixologistKDSInner() {
           </div>
         </div>
       )}
-      <header className="px-4 py-3 border-b border-gray-900 flex items-center justify-between">
+      <header className="px-4 py-3 border-b border-plum-900 flex items-center justify-between">
         <div>
           <p className="text-xs text-gray-500">Mixologist KDS</p>
           <h1 className="text-white font-bold text-lg">Cocktails & Mocktails</h1>
@@ -659,20 +659,20 @@ function MixologistKDSInner() {
         <div className="flex items-center gap-2">
           <button
             onClick={fetchOrders}
-            className="p-2 bg-gray-900 border border-gray-800 rounded-xl text-gray-400 hover:text-white"
+            className="p-2 bg-plum-900 border border-plum-800 rounded-xl text-gray-400 hover:text-white"
           >
             <RefreshCw size={15} />
           </button>
           <button
             onClick={signOut}
-            className="p-2 bg-gray-900 border border-gray-800 rounded-xl text-red-400 hover:text-white"
+            className="p-2 bg-plum-900 border border-plum-800 rounded-xl text-red-400 hover:text-white"
           >
             <LogOut size={15} />
           </button>
         </div>
       </header>
 
-      <div className="flex border-b border-gray-900 px-4 gap-2">
+      <div className="flex border-b border-plum-900 px-4 gap-2">
         {[
           ['orders', 'Orders', 'Orders awaiting mixologist'],
           ['summary', 'Summary', 'Daily item summary'],
@@ -701,7 +701,7 @@ function MixologistKDSInner() {
             orders.map((order) => (
               <div
                 key={order.id}
-                className="bg-gray-900 border border-gray-800 rounded-2xl p-3 space-y-2"
+                className="bg-plum-900 border border-plum-800 rounded-2xl p-3 space-y-2"
               >
                 <div className="flex items-center justify-between">
                   <div>
@@ -746,7 +746,7 @@ function MixologistKDSInner() {
                   {order.order_items.map((item) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between bg-gray-800 rounded-xl px-3 py-2"
+                      className="flex items-center justify-between bg-plum-800 rounded-xl px-3 py-2"
                     >
                       <div>
                         <p className="text-white text-sm font-medium">{item.menu_items?.name}</p>
@@ -779,15 +779,15 @@ function MixologistKDSInner() {
           )}
 
           {returnItems.length > 0 && (
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-3">
-              <div className="flex items-center gap-2 text-amber-400 mb-2">
+            <div className="bg-plum-900 border border-plum-800 rounded-2xl p-3">
+              <div className="flex items-center gap-2 text-brand-400 mb-2">
                 <History size={14} /> Pending Returns
               </div>
               <div className="space-y-2">
                 {returnItems.map((r) => (
                   <div
                     key={r.id}
-                    className="bg-gray-800 rounded-xl p-3 flex items-center justify-between"
+                    className="bg-plum-800 rounded-xl p-3 flex items-center justify-between"
                   >
                     <div>
                       <p className="text-white text-sm font-semibold">
@@ -839,14 +839,14 @@ function MixologistKDSInner() {
                 setHistoryDate(e.target.value)
                 fetchReturnHistory(e.target.value)
               }}
-              className="bg-gray-900 border border-gray-800 text-white text-xs rounded-lg px-2 py-1"
+              className="bg-plum-900 border border-plum-800 text-white text-xs rounded-lg px-2 py-1"
             />
           </div>
           {returnHistory.length === 0 ? (
             <p className="text-gray-500 text-sm">No returns approved on this day.</p>
           ) : (
             returnHistory.map((r) => (
-              <div key={r.id} className="bg-gray-900 border border-gray-800 rounded-xl p-3">
+              <div key={r.id} className="bg-plum-900 border border-plum-800 rounded-xl p-3">
                 <p className="text-white text-sm font-semibold">
                   {r.quantity}x {r.item_name}
                 </p>
@@ -869,7 +869,7 @@ function MixologistKDSInner() {
 
       {activeTab === 'requests' && (
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
+          <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-white font-semibold text-sm">Request drinks from Bar</p>
@@ -879,7 +879,7 @@ function MixologistKDSInner() {
               </div>
               <button
                 onClick={addRequestLine}
-                className="px-3 py-1.5 text-xs rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center gap-1"
+                className="px-3 py-1.5 text-xs rounded-lg bg-brand-500/20 text-brand-400 border border-brand-500/30 flex items-center gap-1"
               >
                 <Plus size={12} /> Add line
               </button>
@@ -890,7 +890,7 @@ function MixologistKDSInner() {
                   <select
                     value={line.item}
                     onChange={(e) => updateRequestLine(line.id, 'item', e.target.value)}
-                    className="col-span-5 bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                    className="col-span-5 bg-plum-800 border border-plum-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
                   >
                     <option value="">Tap to choose a drink</option>
                     {barItems.map((b) => (
@@ -899,7 +899,7 @@ function MixologistKDSInner() {
                       </option>
                     ))}
                   </select>
-                  <div className="col-span-1 flex items-center gap-2 bg-gray-800 border border-gray-700 rounded-lg px-2 py-1">
+                  <div className="col-span-1 flex items-center gap-2 bg-plum-800 border border-plum-700 rounded-lg px-2 py-1">
                     <button
                       onClick={() =>
                         updateRequestLine(line.id, 'qty', Math.max(1, (line.qty || 1) - 1))
@@ -933,7 +933,7 @@ function MixologistKDSInner() {
             </button>
           </div>
 
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+          <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
             <div className="flex items-center gap-2 mb-3 flex-wrap">
               <History size={14} className="text-gray-400" />
               <p className="text-white text-sm font-semibold">My Requests</p>
@@ -941,7 +941,7 @@ function MixologistKDSInner() {
                 type="date"
                 value={mixoReqDate}
                 onChange={(e) => setMixoReqDate(e.target.value)}
-                className="bg-gray-800 border border-gray-700 text-white rounded-lg px-2 py-1 text-xs ml-auto"
+                className="bg-plum-800 border border-plum-700 text-white rounded-lg px-2 py-1 text-xs ml-auto"
               />
               <button
                 onClick={() =>
@@ -949,7 +949,7 @@ function MixologistKDSInner() {
                     new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' })
                   )
                 }
-                className={`px-2 py-1 rounded-lg text-xs ${mixoReqDate === new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' }) ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400'}`}
+                className={`px-2 py-1 rounded-lg text-xs ${mixoReqDate === new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' }) ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400'}`}
               >
                 Today
               </button>
@@ -959,7 +959,7 @@ function MixologistKDSInner() {
                   d.setDate(d.getDate() - 1)
                   setMixoReqDate(d.toLocaleDateString('en-CA'))
                 }}
-                className="px-2 py-1 rounded-lg text-xs bg-gray-800 text-gray-400 hover:text-white"
+                className="px-2 py-1 rounded-lg text-xs bg-plum-800 text-gray-400 hover:text-white"
               >
                 Prev
               </button>
@@ -979,7 +979,7 @@ function MixologistKDSInner() {
                   {dayFiltered.map((r) => (
                     <div
                       key={r.id}
-                      className="bg-gray-800 rounded-xl px-3 py-2 flex items-center justify-between"
+                      className="bg-plum-800 rounded-xl px-3 py-2 flex items-center justify-between"
                     >
                       <div>
                         <p className="text-white text-sm font-semibold">
@@ -1000,7 +1000,7 @@ function MixologistKDSInner() {
                             ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                             : r.status === 'rejected'
                               ? 'bg-red-500/10 text-red-400 border-red-500/30'
-                              : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                              : 'bg-brand-500/10 text-brand-400 border-brand-500/30'
                         }`}
                       >
                         {r.status}
@@ -1021,7 +1021,7 @@ function MixologistKDSInner() {
               return t >= ds2.getTime() && t < de2.getTime()
             })
             return dayFiltered2.length > 0 ? (
-              <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-2">
+              <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4 space-y-2">
                 <p className="text-white font-semibold text-sm">Summary for {mixoReqDate}</p>
                 {Object.entries(
                   dayFiltered2.reduce(
@@ -1039,7 +1039,7 @@ function MixologistKDSInner() {
                     className="flex items-center justify-between text-sm text-gray-300"
                   >
                     <span>{name}</span>
-                    <span className="text-amber-400">{qty}</span>
+                    <span className="text-brand-400">{qty}</span>
                   </div>
                 ))}
               </div>

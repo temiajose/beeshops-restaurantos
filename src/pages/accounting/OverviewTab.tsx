@@ -429,8 +429,8 @@ export default function OverviewTab({
       label: 'Gross Revenue',
       value: `₦${summary.total.toLocaleString()}`,
       icon: TrendingUp,
-      color: 'text-amber-400',
-      bg: 'bg-amber-400/10',
+      color: 'text-brand-400',
+      bg: 'bg-brand-400/10',
     },
     {
       label: 'Net Revenue',
@@ -473,7 +473,7 @@ export default function OverviewTab({
     'bg-emerald-500',
     'bg-blue-500',
     'bg-purple-500',
-    'bg-amber-500',
+    'bg-brand-500',
     'bg-cyan-500',
     'bg-pink-500',
     'bg-red-500',
@@ -488,7 +488,7 @@ export default function OverviewTab({
       {/* KPI cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {cards.map((card) => (
-          <div key={card.label} className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+          <div key={card.label} className="bg-plum-900 border border-plum-800 rounded-xl p-4">
             <div className={`inline-flex p-2 rounded-lg ${card.bg} mb-2`}>
               <card.icon size={16} className={card.color} />
             </div>
@@ -500,21 +500,21 @@ export default function OverviewTab({
 
       {/* Staff Sales Summary */}
       {waitronStats.length > 0 && (
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl p-5">
           <h3 className="text-white font-semibold mb-4 flex items-center gap-2">
-            <Users size={16} className="text-amber-400" /> Staff Sales — {dateLabel}
+            <Users size={16} className="text-brand-400" /> Staff Sales — {dateLabel}
           </h3>
           <div className="space-y-2">
             {waitronStats.map((w) => (
               <div
                 key={w.name}
-                className="flex items-center justify-between py-1.5 border-b border-gray-800 last:border-0"
+                className="flex items-center justify-between py-1.5 border-b border-plum-800 last:border-0"
               >
                 <div>
                   <span className="text-white text-sm font-medium">{w.name}</span>
                   <span className="text-gray-500 text-xs ml-2">{w.orders} orders</span>
                 </div>
-                <span className="text-amber-400 font-bold">₦{w.revenue.toLocaleString()}</span>
+                <span className="text-brand-400 font-bold">₦{w.revenue.toLocaleString()}</span>
               </div>
             ))}
           </div>
@@ -522,7 +522,7 @@ export default function OverviewTab({
       )}
 
       {/* Payment breakdown */}
-      <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
+      <div className="bg-plum-900 border border-plum-800 rounded-xl p-5">
         <h3 className="text-white font-semibold mb-4">Payment Method Breakdown</h3>
         <div className="space-y-3">
           {paymentBars.map((item) => (
@@ -534,7 +534,7 @@ export default function OverviewTab({
                   {summary.total ? Math.round((item.value / summary.total) * 100) : 0}%)
                 </span>
               </div>
-              <div className="h-2 bg-gray-800 rounded-full overflow-hidden">
+              <div className="h-2 bg-plum-800 rounded-full overflow-hidden">
                 <div
                   className={`h-full ${item.color} rounded-full transition-all`}
                   style={{ width: `${summary.total ? (item.value / summary.total) * 100 : 0}%` }}
@@ -546,9 +546,9 @@ export default function OverviewTab({
       </div>
 
       {/* ═══════════════ DAILY RECONCILIATION ═══════════════ */}
-      <div className="bg-gray-900 border border-amber-500/20 rounded-xl p-5">
+      <div className="bg-plum-900 border border-brand-500/20 rounded-xl p-5">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-amber-400 font-bold flex items-center gap-2">
+          <h3 className="text-brand-400 font-bold flex items-center gap-2">
             <DollarSign size={16} />{' '}
             {isSingleDay ? 'Daily Reconciliation' : 'Reconciliation Summary'}
           </h3>
@@ -571,14 +571,14 @@ export default function OverviewTab({
               <button
                 onClick={saveRecon}
                 disabled={saving || !canSaveThisDay}
-                className="flex items-center gap-1 bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs px-3 py-1.5 rounded-lg transition-colors"
+                className="flex items-center gap-1 bg-brand-500 hover:bg-brand-400 text-black font-bold text-xs px-3 py-1.5 rounded-lg transition-colors"
               >
                 <Save size={12} /> {saving ? 'Saving...' : 'Save'}
               </button>
             )}
             <button
               onClick={printDailySummary}
-              className="flex items-center gap-1 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs px-3 py-1.5 rounded-lg transition-colors"
+              className="flex items-center gap-1 bg-plum-800 hover:bg-plum-700 text-gray-300 text-xs px-3 py-1.5 rounded-lg transition-colors"
             >
               <Printer size={12} /> Print
             </button>
@@ -586,16 +586,16 @@ export default function OverviewTab({
         </div>
 
         {/* Daily Notes / Manifest */}
-        <div className="mb-4 bg-gray-950/40 border border-amber-500/20 rounded-xl p-4">
+        <div className="mb-4 bg-plum-950/40 border border-brand-500/20 rounded-xl p-4">
           <div className="flex items-center justify-between gap-3 mb-2">
             <h4 className="text-gray-200 text-sm font-semibold flex items-center gap-1.5">
-              <Receipt size={13} className="text-amber-400" /> Daily Notes / Manifest
+              <Receipt size={13} className="text-brand-400" /> Daily Notes / Manifest
             </h4>
             {canSaveThisDay && (
               <button
                 onClick={saveManifest}
                 disabled={manifestSaving || manifestLoading || !canSaveThisDay}
-                className="flex items-center gap-1 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs px-3 py-1.5 rounded-lg transition-colors disabled:opacity-60"
+                className="flex items-center gap-1 bg-plum-800 hover:bg-plum-700 text-gray-200 text-xs px-3 py-1.5 rounded-lg transition-colors disabled:opacity-60"
               >
                 <Save size={12} /> {manifestSaving ? 'Saving...' : 'Save Notes'}
               </button>
@@ -613,7 +613,7 @@ export default function OverviewTab({
               placeholder="Write a short explanation of what happened today (issues, shortages, notes, special events, etc.)"
               rows={4}
               disabled={!canEditThisDay}
-              className="w-full bg-gray-900 border border-gray-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+              className="w-full bg-plum-900 border border-plum-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
             />
           )}
         </div>
@@ -648,7 +648,7 @@ export default function OverviewTab({
                       }))
                     }
                     disabled={!canEditThisDay}
-                    className="flex-1 bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-emerald-500"
+                    className="flex-1 bg-plum-800 border border-plum-700 text-white rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-emerald-500"
                   />
                   <span className="text-gray-600 text-xs w-36">
                     exp POS+transfer ₦{(w.transferExpected || 0).toLocaleString()}
@@ -667,11 +667,11 @@ export default function OverviewTab({
                       }))
                     }
                     disabled={!canEditThisDay}
-                    className="flex-1 bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-purple-500"
+                    className="flex-1 bg-plum-800 border border-plum-700 text-white rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-purple-500"
                   />
                 </div>
               ))}
-              <div className="flex justify-between pt-1 border-t border-gray-700">
+              <div className="flex justify-between pt-1 border-t border-plum-700">
                 <span className="text-gray-400 text-sm font-medium">Total Cash Collected</span>
                 <span className="text-emerald-400 font-bold">
                   ₦{totalCashCollected.toLocaleString()}
@@ -724,7 +724,7 @@ export default function OverviewTab({
                     </span>
                   )}
                   {credit > 0 && (
-                    <span className="text-amber-400 text-xs shrink-0">
+                    <span className="text-brand-400 text-xs shrink-0">
                       Credit: ₦{credit.toLocaleString()}
                     </span>
                   )}
@@ -734,7 +734,7 @@ export default function OverviewTab({
           </div>
           {/* Credit debt details */}
           {creditDetails.length > 0 && (
-            <div className="mt-3 pt-2 border-t border-gray-700">
+            <div className="mt-3 pt-2 border-t border-plum-700">
               <p className="text-gray-500 text-xs uppercase tracking-wider mb-2">
                 Credit / Pay Later Details
               </p>
@@ -742,7 +742,7 @@ export default function OverviewTab({
                 {creditDetails.map((d, i) => (
                   <div
                     key={i}
-                    className="bg-gray-800 rounded-lg px-3 py-2 flex items-center justify-between"
+                    className="bg-plum-800 rounded-lg px-3 py-2 flex items-center justify-between"
                   >
                     <div>
                       <p className="text-white text-xs font-medium">{d.name}</p>
@@ -778,7 +778,7 @@ export default function OverviewTab({
         </div>
 
         {/* ═══ RECONCILIATION SUMMARY ═══ */}
-        <div className="bg-gray-800 rounded-xl p-4 space-y-2">
+        <div className="bg-plum-800 rounded-xl p-4 space-y-2">
           <h4 className="text-white font-bold text-sm mb-3">End of Day Summary</h4>
           <div className="flex justify-between text-sm">
             <span className="text-gray-400">Total Sales (POS)</span>
@@ -800,7 +800,7 @@ export default function OverviewTab({
             <span className="text-gray-400">Outstanding / Shortage (Waitrons)</span>
             <span className="text-red-400">₦{totalOutstanding.toLocaleString()}</span>
           </div>
-          <div className="border-t-2 border-gray-700 pt-2 mt-2">
+          <div className="border-t-2 border-plum-700 pt-2 mt-2">
             <div className="flex justify-between text-sm">
               <span className="text-gray-400">Total Accounted For</span>
               <span className="text-white font-bold">₦{totalReceived.toLocaleString()}</span>
@@ -835,7 +835,7 @@ export default function OverviewTab({
 
       {/* Mini trend */}
       {trendData.length > 0 && (
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl p-5">
           <h3 className="text-white font-semibold mb-4">Revenue — Last 30 Days</h3>
           <ResponsiveContainer width="100%" height={180}>
             <LineChart data={trendData}>
@@ -867,12 +867,12 @@ export default function OverviewTab({
       )}
 
       {/* Payouts summary */}
-      <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
+      <div className="bg-plum-900 border border-plum-800 rounded-xl p-5">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-white font-semibold">Expenses & Payouts</h3>
           <button
             onClick={onRecordPayout}
-            className="flex items-center gap-1.5 text-xs bg-amber-500 hover:bg-amber-400 text-black font-bold px-3 py-1.5 rounded-lg transition-colors"
+            className="flex items-center gap-1.5 text-xs bg-brand-500 hover:bg-brand-400 text-black font-bold px-3 py-1.5 rounded-lg transition-colors"
           >
             <Plus size={13} /> Record
           </button>

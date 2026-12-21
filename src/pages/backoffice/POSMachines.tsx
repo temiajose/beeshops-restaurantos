@@ -66,14 +66,14 @@ export default function POSMachines({ onBack }: Props) {
   }
 
   if (loading)
-    return <div className="flex items-center justify-center p-8 text-amber-500">Loading…</div>
+    return <div className="flex items-center justify-center p-8 text-brand-500">Loading…</div>
 
   return (
-    <div className="min-h-full bg-gray-950">
-      <div className="flex items-center gap-3 p-4 border-b border-gray-800">
+    <div className="min-h-full bg-plum-950">
+      <div className="flex items-center gap-3 p-4 border-b border-plum-800">
         <button
           onClick={onBack}
-          className="text-gray-400 hover:text-white p-2 rounded-xl hover:bg-gray-800"
+          className="text-gray-400 hover:text-white p-2 rounded-xl hover:bg-plum-800"
         >
           ←
         </button>
@@ -88,7 +88,7 @@ export default function POSMachines({ onBack }: Props) {
 
       <div className="p-4 space-y-4 max-w-lg">
         {/* Info */}
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
           <p className="text-gray-400 text-sm leading-relaxed">
             Give each POS machine a clear name (e.g.{' '}
             <span className="text-white font-medium">POS-1</span>,{' '}
@@ -101,8 +101,8 @@ export default function POSMachines({ onBack }: Props) {
 
         {/* Current machines */}
         {machines.length === 0 ? (
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl p-8 text-center">
-            <Monitor size={32} className="text-gray-700 mx-auto mb-3" />
+          <div className="bg-plum-900 border border-plum-800 rounded-2xl p-8 text-center">
+            <Monitor size={32} className="text-plum-700 mx-auto mb-3" />
             <p className="text-gray-400 text-sm font-medium">No POS machines defined yet</p>
             <p className="text-gray-600 text-xs mt-1">Add your first machine below</p>
           </div>
@@ -111,7 +111,7 @@ export default function POSMachines({ onBack }: Props) {
             {machines.map((name) => (
               <div
                 key={name}
-                className="bg-gray-900 border border-gray-800 rounded-2xl px-4 py-3 flex items-center justify-between"
+                className="bg-plum-900 border border-plum-800 rounded-2xl px-4 py-3 flex items-center justify-between"
               >
                 <div className="flex items-center gap-3">
                   <Monitor size={16} className="text-cyan-400" />
@@ -130,7 +130,7 @@ export default function POSMachines({ onBack }: Props) {
         )}
 
         {/* Add new */}
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-3">
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4 space-y-3">
           <p className="text-gray-400 text-xs font-semibold uppercase tracking-wide">Add Machine</p>
           <div className="flex gap-2">
             <input
@@ -138,12 +138,12 @@ export default function POSMachines({ onBack }: Props) {
               onChange={(e) => setNewName(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && addMachine()}
               placeholder="e.g. POS-1, Counter, Bar Terminal"
-              className="flex-1 bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-500"
+              className="flex-1 bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-500"
             />
             <button
               onClick={addMachine}
               disabled={saving || !newName.trim()}
-              className="flex items-center gap-2 bg-cyan-500 hover:bg-cyan-400 disabled:bg-gray-700 disabled:text-gray-500 text-black font-bold px-4 py-2.5 rounded-xl text-sm transition-colors"
+              className="flex items-center gap-2 bg-cyan-500 hover:bg-cyan-400 disabled:bg-plum-700 disabled:text-gray-500 text-black font-bold px-4 py-2.5 rounded-xl text-sm transition-colors"
             >
               {saving ? <Save size={14} /> : <Plus size={14} />}
               {saving ? 'Saving…' : 'Add'}

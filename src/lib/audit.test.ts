@@ -16,6 +16,9 @@ vi.mock('../lib/supabase', () => ({
   supabase: {
     from: vi.fn(() => ({ insert: mockInsert })),
   },
+  auditClient: {
+    from: vi.fn(() => ({ insert: mockInsert })),
+  },
 }))
 
 // Import audit AFTER mock is set up

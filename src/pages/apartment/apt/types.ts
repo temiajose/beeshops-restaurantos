@@ -72,10 +72,10 @@ export const STATUS_CONFIG = {
     dot: 'bg-green-400',
   },
   occupied: {
-    bg: 'bg-amber-500/15',
-    border: 'border-amber-500/30',
-    text: 'text-amber-400',
-    dot: 'bg-amber-400',
+    bg: 'bg-brand-500/15',
+    border: 'border-brand-500/30',
+    text: 'text-brand-400',
+    dot: 'bg-brand-400',
   },
   maintenance: {
     bg: 'bg-red-500/15',

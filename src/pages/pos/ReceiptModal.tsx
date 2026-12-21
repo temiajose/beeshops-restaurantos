@@ -322,28 +322,28 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
     <div className="fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50 shrink-0">
-          <h3 className="font-bold text-gray-900 text-lg">Receipt — {orderRef}</h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-700">
+          <h3 className="font-bold text-plum-900 text-lg">Receipt — {orderRef}</h3>
+          <button onClick={onClose} className="text-gray-400 hover:text-plum-700">
             <X size={20} />
           </button>
         </div>
 
         {/* Print choice — shown when opened from My Orders (not auto-print) */}
         {!autoPrint && (
-          <div className="px-6 py-4 bg-amber-50 border-b border-amber-200 shrink-0">
-            <p className="text-amber-800 text-sm font-semibold mb-3">Select which copy to print:</p>
+          <div className="px-6 py-4 bg-brand-50 border-b border-brand-200 shrink-0">
+            <p className="text-brand-800 text-sm font-semibold mb-3">Select which copy to print:</p>
             <div className="flex gap-3">
               <button
                 onClick={() => handlePrint('customer')}
                 disabled={printing}
-                className="flex-1 flex items-center justify-center gap-2 bg-black text-white font-semibold py-3 rounded-xl hover:bg-gray-800 disabled:opacity-50 transition-colors text-sm"
+                className="flex-1 flex items-center justify-center gap-2 bg-black text-white font-semibold py-3 rounded-xl hover:bg-plum-800 disabled:opacity-50 transition-colors text-sm"
               >
                 <Printer size={15} /> {printing ? 'Printing...' : 'Customer Copy'}
               </button>
               <button
                 onClick={() => handlePrint('waiter')}
                 disabled={printing}
-                className="flex-1 flex items-center justify-center gap-2 bg-amber-500 text-black font-semibold py-3 rounded-xl hover:bg-amber-400 disabled:opacity-50 transition-colors text-sm"
+                className="flex-1 flex items-center justify-center gap-2 bg-brand-500 text-black font-semibold py-3 rounded-xl hover:bg-brand-400 disabled:opacity-50 transition-colors text-sm"
               >
                 <Printer size={15} /> Waiter Copy
               </button>
@@ -354,13 +354,13 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
         <div className="flex md:hidden border-b border-gray-200 bg-gray-50 shrink-0">
           <button
             onClick={() => setActiveTab('customer')}
-            className={`flex-1 py-2.5 text-xs font-semibold transition-colors ${activeTab === 'customer' ? 'text-gray-900 border-b-2 border-gray-900' : 'text-gray-400'}`}
+            className={`flex-1 py-2.5 text-xs font-semibold transition-colors ${activeTab === 'customer' ? 'text-plum-900 border-b-2 border-plum-900' : 'text-gray-400'}`}
           >
             Customer Copy
           </button>
           <button
             onClick={() => setActiveTab('waiter')}
-            className={`flex-1 py-2.5 text-xs font-semibold transition-colors ${activeTab === 'waiter' ? 'text-gray-900 border-b-2 border-gray-900' : 'text-gray-400'}`}
+            className={`flex-1 py-2.5 text-xs font-semibold transition-colors ${activeTab === 'waiter' ? 'text-plum-900 border-b-2 border-plum-900' : 'text-gray-400'}`}
           >
             Waiter Copy
           </button>
@@ -379,13 +379,13 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                 <button
                   onClick={() => handlePrint('customer')}
                   disabled={printing}
-                  className="flex items-center gap-1 text-xs bg-black text-white px-3 py-1.5 rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50"
+                  className="flex items-center gap-1 text-xs bg-black text-white px-3 py-1.5 rounded-lg hover:bg-plum-800 transition-colors disabled:opacity-50"
                 >
                   <Printer size={12} /> {printing ? 'Printing...' : '🖨 Print Receipt'}
                 </button>
                 <button
                   onClick={() => handleDownload('customer')}
-                  className="flex items-center gap-1 text-xs bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:bg-gray-300 transition-colors"
+                  className="flex items-center gap-1 text-xs bg-gray-200 text-plum-700 px-3 py-1.5 rounded-lg hover:bg-gray-300 transition-colors"
                 >
                   <Download size={12} /> Save
                 </button>
@@ -619,13 +619,13 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
               <div className="flex gap-2">
                 <button
                   onClick={() => handlePrint('waiter')}
-                  className="flex items-center gap-1 text-xs bg-black text-white px-3 py-1.5 rounded-lg hover:bg-gray-800 transition-colors"
+                  className="flex items-center gap-1 text-xs bg-black text-white px-3 py-1.5 rounded-lg hover:bg-plum-800 transition-colors"
                 >
                   <Printer size={12} /> Print
                 </button>
                 <button
                   onClick={() => handleDownload('waiter')}
-                  className="flex items-center gap-1 text-xs bg-gray-200 text-gray-700 px-3 py-1.5 rounded-lg hover:bg-gray-300 transition-colors"
+                  className="flex items-center gap-1 text-xs bg-gray-200 text-plum-700 px-3 py-1.5 rounded-lg hover:bg-gray-300 transition-colors"
                 >
                   <Download size={12} /> Save
                 </button>
@@ -846,7 +846,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
               handlePrint('customer')
               setTimeout(onClose, 1500)
             }}
-            className="bg-amber-500 hover:bg-amber-400 text-black font-bold px-6 py-2 rounded-xl text-sm transition-colors"
+            className="bg-brand-500 hover:bg-brand-400 text-black font-bold px-6 py-2 rounded-xl text-sm transition-colors"
           >
             Print & Done
           </button>

@@ -259,7 +259,7 @@ export default function SupervisorMainStoreTab() {
       <div className="flex items-center gap-2 flex-wrap">
         <button
           onClick={() => setView('requests')}
-          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${view === 'requests' ? 'bg-amber-500 text-black' : 'bg-gray-900 text-gray-400 border border-gray-800 hover:text-white'}`}
+          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${view === 'requests' ? 'bg-brand-500 text-black' : 'bg-plum-900 text-gray-400 border border-plum-800 hover:text-white'}`}
         >
           Pending Requests
           {requests.length > 0 && (
@@ -270,7 +270,7 @@ export default function SupervisorMainStoreTab() {
         </button>
         <button
           onClick={() => setView('stock')}
-          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${view === 'stock' ? 'bg-amber-500 text-black' : 'bg-gray-900 text-gray-400 border border-gray-800 hover:text-white'}`}
+          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${view === 'stock' ? 'bg-brand-500 text-black' : 'bg-plum-900 text-gray-400 border border-plum-800 hover:text-white'}`}
         >
           Stock Levels
         </button>
@@ -278,7 +278,7 @@ export default function SupervisorMainStoreTab() {
           type="date"
           value={reqDate}
           onChange={(e) => setReqDate(e.target.value)}
-          className="bg-gray-800 border border-gray-700 text-white rounded-xl px-2 py-1.5 text-xs"
+          className="bg-plum-800 border border-plum-700 text-white rounded-xl px-2 py-1.5 text-xs"
         />
         <button
           onClick={() => {
@@ -293,8 +293,8 @@ export default function SupervisorMainStoreTab() {
               if (w.getHours() < 8) w.setDate(w.getDate() - 1)
               return w.toLocaleDateString('en-CA')
             })()
-              ? 'bg-amber-500 text-black'
-              : 'bg-gray-900 text-gray-400'
+              ? 'bg-brand-500 text-black'
+              : 'bg-plum-900 text-gray-400'
           }`}
         >
           Today
@@ -305,7 +305,7 @@ export default function SupervisorMainStoreTab() {
             d.setDate(d.getDate() - 1)
             setReqDate(d.toLocaleDateString('en-CA'))
           }}
-          className="px-2 py-1.5 rounded-xl text-xs bg-gray-900 text-gray-400 hover:text-white"
+          className="px-2 py-1.5 rounded-xl text-xs bg-plum-900 text-gray-400 hover:text-white"
         >
           Prev Day
         </button>
@@ -315,18 +315,18 @@ export default function SupervisorMainStoreTab() {
         {(outOfStock > 0 || lowStock > 0) && (
           <div className="ml-auto flex items-center gap-2 text-xs">
             {outOfStock > 0 && <span className="text-red-400 font-bold">{outOfStock} out</span>}
-            {lowStock > 0 && <span className="text-amber-400 font-bold">{lowStock} low</span>}
+            {lowStock > 0 && <span className="text-brand-400 font-bold">{lowStock} low</span>}
           </div>
         )}
       </div>
 
       {loading ? (
-        <div className="text-amber-500 text-center py-8">Loading...</div>
+        <div className="text-brand-500 text-center py-8">Loading...</div>
       ) : view === 'requests' ? (
         /* ── PENDING REQUESTS ── */
         requests.length === 0 ? (
           <div className="text-center py-12">
-            <Package size={32} className="text-gray-700 mx-auto mb-3" />
+            <Package size={32} className="text-plum-700 mx-auto mb-3" />
             <p className="text-gray-500 text-sm">No pending requests</p>
           </div>
         ) : (
@@ -352,14 +352,14 @@ export default function SupervisorMainStoreTab() {
               placeholder="Search items..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+              className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
             />
           </div>
           <div className="space-y-1.5">
             {filtered.map((item) => (
               <div
                 key={item.id}
-                className="bg-gray-900 border border-gray-800 rounded-2xl px-4 py-3 flex items-center justify-between"
+                className="bg-plum-900 border border-plum-800 rounded-2xl px-4 py-3 flex items-center justify-between"
               >
                 <div>
                   <p className="text-white text-sm font-semibold">{item.item_name}</p>
@@ -370,7 +370,7 @@ export default function SupervisorMainStoreTab() {
                 <div className="flex items-center gap-3">
                   <div className="text-right">
                     <p
-                      className={`text-lg font-bold ${item.current_stock <= 0 ? 'text-red-400' : item.current_stock <= item.minimum_stock ? 'text-amber-400' : 'text-white'}`}
+                      className={`text-lg font-bold ${item.current_stock <= 0 ? 'text-red-400' : item.current_stock <= item.minimum_stock ? 'text-brand-400' : 'text-white'}`}
                     >
                       {item.current_stock}
                     </p>
@@ -400,7 +400,7 @@ export default function SupervisorMainStoreTab() {
       {/* Restock Modal */}
       {restockItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="bg-gray-950 border border-gray-800 rounded-2xl w-full max-w-sm p-5">
+          <div className="bg-plum-950 border border-plum-800 rounded-2xl w-full max-w-sm p-5">
             <h3 className="text-white font-bold mb-1">Restock {restockItem.item_name}</h3>
             <p className="text-gray-500 text-xs mb-4">
               Current: {restockItem.current_stock} {restockItem.unit}
@@ -411,7 +411,7 @@ export default function SupervisorMainStoreTab() {
                 placeholder="Quantity to add"
                 value={restockForm.quantity}
                 onChange={(e) => setRestockForm((f) => ({ ...f, quantity: e.target.value }))}
-                className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
                 autoFocus
               />
               <input
@@ -421,27 +421,27 @@ export default function SupervisorMainStoreTab() {
                 onChange={(e) =>
                   setRestockForm((f) => ({ ...f, cost_price_per_unit: e.target.value }))
                 }
-                className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
               />
               <input
                 type="text"
                 placeholder="Supplier (optional)"
                 value={restockForm.supplier_name}
                 onChange={(e) => setRestockForm((f) => ({ ...f, supplier_name: e.target.value }))}
-                className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
               />
               <input
                 type="text"
                 placeholder="Notes (optional)"
                 value={restockForm.notes}
                 onChange={(e) => setRestockForm((f) => ({ ...f, notes: e.target.value }))}
-                className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
               />
             </div>
             <div className="flex gap-2 mt-4">
               <button
                 onClick={() => setRestockItem(null)}
-                className="flex-1 px-3 py-2 bg-gray-800 text-gray-300 rounded-xl text-sm"
+                className="flex-1 px-3 py-2 bg-plum-800 text-gray-300 rounded-xl text-sm"
               >
                 Cancel
               </button>
@@ -475,7 +475,7 @@ function RequestCard({
   const [rejectReason, setRejectReason] = useState('')
 
   return (
-    <div className="bg-gray-900 border border-amber-500/30 rounded-2xl p-4">
+    <div className="bg-plum-900 border border-brand-500/30 rounded-2xl p-4">
       <div className="flex items-start justify-between mb-2">
         <div>
           <p className="text-white text-sm font-bold">
@@ -486,7 +486,7 @@ function RequestCard({
           </p>
           {req.reason && <p className="text-gray-500 text-xs italic mt-1">{req.reason}</p>}
         </div>
-        <Clock size={14} className="text-amber-400 shrink-0 mt-1" />
+        <Clock size={14} className="text-brand-400 shrink-0 mt-1" />
       </div>
       {showReject ? (
         <div className="flex gap-2 mt-2">
@@ -495,7 +495,7 @@ function RequestCard({
             placeholder="Reason for rejection"
             value={rejectReason}
             onChange={(e) => setRejectReason(e.target.value)}
-            className="flex-1 bg-gray-800 border border-gray-700 text-white rounded-lg px-2 py-1.5 text-xs"
+            className="flex-1 bg-plum-800 border border-plum-700 text-white rounded-lg px-2 py-1.5 text-xs"
             autoFocus
           />
           <button
@@ -510,7 +510,7 @@ function RequestCard({
           </button>
           <button
             onClick={() => setShowReject(false)}
-            className="px-2 py-1.5 bg-gray-800 text-gray-400 rounded-lg text-xs"
+            className="px-2 py-1.5 bg-plum-800 text-gray-400 rounded-lg text-xs"
           >
             Cancel
           </button>

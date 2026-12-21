@@ -190,20 +190,20 @@ export default function GamesMasterPage() {
   const todayCount = sales.length
 
   const inp =
-    'w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500'
+    'w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500'
 
   if (geoStatus === 'outside')
     return <GeofenceBlock status={geoStatus} distance={geoDist} location={geoLocation} />
   if (loading)
     return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-        <div className="text-amber-500">Loading...</div>
+      <div className="min-h-screen bg-plum-950 flex items-center justify-center">
+        <div className="text-brand-500">Loading...</div>
       </div>
     )
 
   return (
-    <div className="min-h-screen bg-gray-950 flex flex-col">
-      <nav className="bg-gray-900 border-b border-gray-800 px-4 py-3 flex items-center justify-between">
+    <div className="min-h-screen bg-plum-950 flex flex-col">
+      <nav className="bg-plum-900 border-b border-plum-800 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center">
             <Gamepad2 size={18} className="text-white" />
@@ -226,7 +226,7 @@ export default function GamesMasterPage() {
         </div>
       </nav>
 
-      <div className="flex border-b border-gray-800 bg-gray-900">
+      <div className="flex border-b border-plum-800 bg-plum-900">
         {(
           [
             ['sell', 'Record Sale'],
@@ -250,11 +250,11 @@ export default function GamesMasterPage() {
           value={date}
           max={todayWAT()}
           onChange={(e) => setDate(e.target.value)}
-          className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm"
+          className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm"
         />
         <button
           onClick={() => setDate(todayWAT())}
-          className={`px-3 py-2 rounded-xl text-xs font-medium ${date === todayWAT() ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400'}`}
+          className={`px-3 py-2 rounded-xl text-xs font-medium ${date === todayWAT() ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400'}`}
         >
           Today
         </button>
@@ -264,7 +264,7 @@ export default function GamesMasterPage() {
             d.setDate(d.getDate() - 1)
             setDate(d.toLocaleDateString('en-CA'))
           }}
-          className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white"
+          className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white"
         >
           Prev Day
         </button>
@@ -340,7 +340,7 @@ export default function GamesMasterPage() {
                   <button
                     key={id}
                     onClick={() => setPaymentMethod(id)}
-                    className={`flex flex-col items-center gap-1 py-2.5 rounded-xl border-2 text-xs font-medium transition-all ${paymentMethod === id ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400' : 'border-gray-700 bg-gray-800 text-gray-500'}`}
+                    className={`flex flex-col items-center gap-1 py-2.5 rounded-xl border-2 text-xs font-medium transition-all ${paymentMethod === id ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400' : 'border-plum-700 bg-plum-800 text-gray-500'}`}
                   >
                     <Icon size={16} />
                     {label}
@@ -365,7 +365,7 @@ export default function GamesMasterPage() {
             <button
               onClick={handleSale}
               disabled={!selectedGame || processing}
-              className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-gray-700 disabled:text-gray-500 text-black font-bold rounded-xl py-3 text-sm transition-colors"
+              className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:bg-plum-700 disabled:text-gray-500 text-black font-bold rounded-xl py-3 text-sm transition-colors"
             >
               {processing ? 'Recording...' : 'Record Sale'}
             </button>
@@ -376,12 +376,12 @@ export default function GamesMasterPage() {
           <div className="space-y-2">
             {sales.length === 0 ? (
               <div className="text-center py-16">
-                <Gamepad2 size={32} className="text-gray-700 mx-auto mb-3" />
+                <Gamepad2 size={32} className="text-plum-700 mx-auto mb-3" />
                 <p className="text-gray-500">No games sold today</p>
               </div>
             ) : (
               sales.map((sale) => (
-                <div key={sale.id} className="bg-gray-900 border border-gray-800 rounded-xl p-3">
+                <div key={sale.id} className="bg-plum-900 border border-plum-800 rounded-xl p-3">
                   <div className="flex items-center justify-between mb-1">
                     <p className="text-white text-sm font-semibold">
                       {sale.quantity}x {sale.game_name}
@@ -421,7 +421,7 @@ export default function GamesMasterPage() {
 
         {tab === 'config' && isManager && (
           <div className="space-y-4">
-            <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 space-y-3">
+            <div className="bg-plum-900 border border-plum-800 rounded-xl p-4 space-y-3">
               <p className="text-white font-semibold text-sm">Add Game Type</p>
               <input
                 value={configForm.name}
@@ -466,7 +466,7 @@ export default function GamesMasterPage() {
               {gameTypes.map((g) => (
                 <div
                   key={g.id}
-                  className="bg-gray-900 border border-gray-800 rounded-xl p-3 flex items-center justify-between"
+                  className="bg-plum-900 border border-plum-800 rounded-xl p-3 flex items-center justify-between"
                 >
                   <div>
                     <p className="text-white text-sm font-semibold">{g.name}</p>

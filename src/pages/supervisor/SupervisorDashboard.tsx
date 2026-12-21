@@ -71,24 +71,24 @@ function elapsed(ts: string) {
   return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`
 }
 function urgencyBorder(ts: string, hasPending: boolean) {
-  if (!hasPending) return 'border-gray-700 bg-gray-900'
+  if (!hasPending) return 'border-plum-700 bg-plum-900'
   const m = Math.floor((Date.now() - new Date(ts).getTime()) / 60000)
   if (m >= 20) return 'border-red-500 bg-red-500/5'
-  if (m >= 10) return 'border-amber-500 bg-amber-500/5'
-  return 'border-gray-700 bg-gray-900'
+  if (m >= 10) return 'border-brand-500 bg-brand-500/5'
+  return 'border-plum-700 bg-plum-900'
 }
 function urgencyText(ts: string, hasPending: boolean) {
   if (!hasPending) return 'text-gray-400'
   const m = Math.floor((Date.now() - new Date(ts).getTime()) / 60000)
   if (m >= 20) return 'text-red-400 font-bold'
-  if (m >= 10) return 'text-amber-400 font-bold'
+  if (m >= 10) return 'text-brand-400 font-bold'
   return 'text-gray-400'
 }
 const ROLE_ICON: Record<string, React.ReactNode> = {
   kitchen: <ChefHat size={13} className="text-orange-400" />,
   bar: <Wine size={13} className="text-blue-400" />,
   griller: <Flame size={13} className="text-red-400" />,
-  waitron: <Users size={13} className="text-amber-400" />,
+  waitron: <Users size={13} className="text-brand-400" />,
 }
 
 const SUPERVISOR_TIPS = [
@@ -268,15 +268,15 @@ function SupervisorDashboardInner() {
     return <GeofenceBlock status={geoStatus} distance={geoDist} location={geoLocation} />
   if (loading)
     return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-        <div className="text-amber-500">Loading…</div>
+      <div className="min-h-screen bg-plum-950 flex items-center justify-center">
+        <div className="text-brand-500">Loading…</div>
       </div>
     )
 
   return (
-    <div className="min-h-screen bg-gray-950 flex flex-col max-w-2xl mx-auto">
+    <div className="min-h-screen bg-plum-950 flex flex-col max-w-2xl mx-auto">
       {/* Header */}
-      <header className="bg-gray-900 border-b border-gray-800 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
+      <header className="bg-plum-900 border-b border-plum-800 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-purple-500 flex items-center justify-center">
             <Users size={18} className="text-white" />
@@ -294,9 +294,9 @@ function SupervisorDashboardInner() {
             </div>
           )}
           {calls.length > 0 && (
-            <div className="flex items-center gap-1 bg-amber-500/20 border border-amber-500/30 rounded-xl px-2 py-1">
-              <Bell size={11} className="text-amber-400" />
-              <span className="text-amber-400 text-xs font-bold">{calls.length}</span>
+            <div className="flex items-center gap-1 bg-brand-500/20 border border-brand-500/30 rounded-xl px-2 py-1">
+              <Bell size={11} className="text-brand-400" />
+              <span className="text-brand-400 text-xs font-bold">{calls.length}</span>
             </div>
           )}
           <HelpTooltip storageKey="supervisor" tips={SUPERVISOR_TIPS} />
@@ -310,18 +310,18 @@ function SupervisorDashboardInner() {
       </header>
 
       {/* KPI strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-gray-800 border-b border-gray-800">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-plum-800 border-b border-plum-800">
         {[
           { label: 'Open', value: orders.length, color: 'text-white' },
           {
             label: 'Pending',
             value: pendingItems,
-            color: pendingItems > 0 ? 'text-amber-400' : 'text-green-400',
+            color: pendingItems > 0 ? 'text-brand-400' : 'text-green-400',
           },
           { label: 'Cooking', value: preparingItems, color: 'text-blue-400' },
           { label: 'On Shift', value: shifts.length, color: 'text-purple-400' },
         ].map((k) => (
-          <div key={k.label} className="bg-gray-950 py-3 text-center">
+          <div key={k.label} className="bg-plum-950 py-3 text-center">
             <p className={`text-xl font-black ${k.color}`}>{k.value}</p>
             <p className="text-gray-600 text-[10px] mt-0.5">{k.label}</p>
           </div>
@@ -329,18 +329,18 @@ function SupervisorDashboardInner() {
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-gray-800 bg-gray-900 sticky top-[61px] z-10 overflow-x-auto">
+      <div className="flex border-b border-plum-800 bg-plum-900 sticky top-[61px] z-10 overflow-x-auto">
         {TABS.map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`flex-1 min-w-[64px] flex flex-col items-center py-2.5 gap-0.5 relative transition-colors ${tab === t.id ? 'text-amber-400 border-b-2 border-amber-500' : 'text-gray-500'}`}
+            className={`flex-1 min-w-[64px] flex flex-col items-center py-2.5 gap-0.5 relative transition-colors ${tab === t.id ? 'text-brand-400 border-b-2 border-brand-500' : 'text-gray-500'}`}
           >
             <t.icon size={15} />
             <span className="text-[10px] font-medium">{t.label}</span>
             {t.badge > 0 && (
               <span
-                className={`absolute top-1 right-1/4 text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center ${t.badgeRed ? 'bg-red-500 text-white' : 'bg-amber-500 text-black'}`}
+                className={`absolute top-1 right-1/4 text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center ${t.badgeRed ? 'bg-red-500 text-white' : 'bg-brand-500 text-black'}`}
               >
                 {t.badge > 9 ? '9+' : t.badge}
               </span>
@@ -358,7 +358,7 @@ function SupervisorDashboardInner() {
                 <button
                   key={z}
                   onClick={() => setZoneFilter(z)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${zoneFilter === z ? 'bg-amber-500 text-black' : 'bg-gray-900 border border-gray-800 text-gray-400 hover:text-white'}`}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${zoneFilter === z ? 'bg-brand-500 text-black' : 'bg-plum-900 border border-plum-800 text-gray-400 hover:text-white'}`}
                 >
                   {z}
                 </button>
@@ -419,12 +419,12 @@ function SupervisorDashboardInner() {
                     </div>
                     <div className="flex gap-2 text-xs flex-wrap">
                       {pending.length > 0 && (
-                        <span className="bg-gray-700 text-gray-300 rounded-lg px-2 py-0.5">
+                        <span className="bg-plum-700 text-gray-300 rounded-lg px-2 py-0.5">
                           {pending.length} pending
                         </span>
                       )}
                       {preparing.length > 0 && (
-                        <span className="bg-amber-500/20 text-amber-400 rounded-lg px-2 py-0.5">
+                        <span className="bg-brand-500/20 text-brand-400 rounded-lg px-2 py-0.5">
                           {preparing.length} cooking
                         </span>
                       )}
@@ -451,10 +451,10 @@ function SupervisorDashboardInner() {
             shifts.map((s) => (
               <div
                 key={s.id}
-                className="bg-gray-900 border border-gray-800 rounded-2xl px-4 py-3 flex items-center justify-between"
+                className="bg-plum-900 border border-plum-800 rounded-2xl px-4 py-3 flex items-center justify-between"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-gray-800 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-plum-800 flex items-center justify-center">
                     {ROLE_ICON[s.role] || <Users size={13} className="text-gray-400" />}
                   </div>
                   <div>
@@ -480,7 +480,7 @@ function SupervisorDashboardInner() {
             calls.map((call) => (
               <div
                 key={call.id}
-                className="bg-gray-900 border border-amber-500/30 rounded-2xl px-4 py-3 flex items-center justify-between"
+                className="bg-plum-900 border border-brand-500/30 rounded-2xl px-4 py-3 flex items-center justify-between"
               >
                 <div>
                   <p className="text-white font-bold">{call.table_name}</p>
@@ -489,8 +489,8 @@ function SupervisorDashboardInner() {
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-amber-400 text-xs font-bold">{elapsed(call.created_at)} ago</p>
-                  <span className="text-xs bg-amber-500/20 text-amber-400 rounded-lg px-2 py-0.5">
+                  <p className="text-brand-400 text-xs font-bold">{elapsed(call.created_at)} ago</p>
+                  <span className="text-xs bg-brand-500/20 text-brand-400 rounded-lg px-2 py-0.5">
                     Pending
                   </span>
                 </div>
@@ -515,7 +515,7 @@ function SupervisorDashboardInner() {
               {voids.map((v) => (
                 <div
                   key={v.id}
-                  className="bg-gray-900 border border-gray-800 rounded-2xl px-4 py-3 flex items-center justify-between"
+                  className="bg-plum-900 border border-plum-800 rounded-2xl px-4 py-3 flex items-center justify-between"
                 >
                   <div>
                     <p className="text-white text-sm font-semibold">{v.menu_item_name}</p>

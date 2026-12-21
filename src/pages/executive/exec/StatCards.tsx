@@ -22,8 +22,8 @@ export default function StatCards({ stats, onLowStockClick }: Props) {
       label: 'Open Orders',
       value: stats.openOrders.toString(),
       icon: ShoppingBag,
-      color: 'text-amber-400',
-      bg: 'bg-amber-400/10',
+      color: 'text-brand-400',
+      bg: 'bg-brand-400/10',
       onClick: () => navigate('/management?tab=orders'),
     },
     {
@@ -66,7 +66,7 @@ export default function StatCards({ stats, onLowStockClick }: Props) {
           key={c.label}
           onClick={c.onClick}
           disabled={!c.onClick}
-          className={`bg-gray-900 rounded-2xl p-4 md:p-5 border text-left transition-colors ${c.onClick ? 'cursor-pointer hover:bg-gray-800/80' : ''} ${c.label === 'Low Stock Items' && stats.lowStock > 0 ? 'border-red-500/30 hover:border-red-500/60' : 'border-gray-800'}`}
+          className={`bg-plum-900 rounded-2xl p-4 md:p-5 border text-left transition-colors ${c.onClick ? 'cursor-pointer hover:bg-plum-800/80' : ''} ${c.label === 'Low Stock Items' && stats.lowStock > 0 ? 'border-red-500/30 hover:border-red-500/60' : 'border-plum-800'}`}
         >
           <div className={`inline-flex p-2 rounded-lg ${c.bg} mb-3`}>
             <c.icon size={18} className={c.color} />

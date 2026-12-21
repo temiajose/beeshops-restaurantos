@@ -123,15 +123,15 @@ function CustomerOrderCard({
   }
 
   return (
-    <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl overflow-hidden">
+    <div className="bg-brand-500/10 border border-brand-500/30 rounded-2xl overflow-hidden">
       <button
         onClick={() => setExpanded((e) => !e)}
         className="w-full flex items-center justify-between px-4 py-3"
       >
         <div className="flex items-center gap-2">
-          <ShoppingCart size={15} className="text-amber-400" />
+          <ShoppingCart size={15} className="text-brand-400" />
           <span className="text-white font-bold text-sm">{order.table_name}</span>
-          <span className="text-amber-400 text-xs">
+          <span className="text-brand-400 text-xs">
             {order.items?.length} item{order.items?.length !== 1 ? 's' : ''} · ₦
             {order.total_amount?.toLocaleString()}
           </span>
@@ -148,7 +148,7 @@ function CustomerOrderCard({
         </div>
       </button>
       {expanded && (
-        <div className="border-t border-amber-500/20 px-4 pb-4">
+        <div className="border-t border-brand-500/20 px-4 pb-4">
           <div className="py-2 space-y-1">
             {order.items?.map((item, i) => (
               <div key={i} className="flex items-center justify-between text-xs">
@@ -165,7 +165,7 @@ function CustomerOrderCard({
                 value={declineReason}
                 onChange={(e) => setDeclineReason(e.target.value)}
                 placeholder="Reason for declining (optional)"
-                className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-red-500"
+                className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-red-500"
               />
             </div>
           )}
@@ -175,13 +175,13 @@ function CustomerOrderCard({
                 <button
                   onClick={accept}
                   disabled={accepting}
-                  className="flex-1 bg-green-500 hover:bg-green-400 disabled:bg-gray-700 text-black font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 text-sm transition-colors"
+                  className="flex-1 bg-green-500 hover:bg-green-400 disabled:bg-plum-700 text-black font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 text-sm transition-colors"
                 >
                   <Check size={14} /> {accepting ? 'Accepting...' : 'Accept'}
                 </button>
                 <button
                   onClick={() => setShowDecline(true)}
-                  className="flex-1 bg-gray-800 hover:bg-red-500/10 border border-gray-700 hover:border-red-500/30 text-gray-400 hover:text-red-400 font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 text-sm transition-colors"
+                  className="flex-1 bg-plum-800 hover:bg-red-500/10 border border-plum-700 hover:border-red-500/30 text-gray-400 hover:text-red-400 font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 text-sm transition-colors"
                 >
                   <X size={14} /> Decline
                 </button>
@@ -191,13 +191,13 @@ function CustomerOrderCard({
                 <button
                   onClick={decline}
                   disabled={declining}
-                  className="flex-1 bg-red-500 hover:bg-red-400 disabled:bg-gray-700 text-white font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 text-sm transition-colors"
+                  className="flex-1 bg-red-500 hover:bg-red-400 disabled:bg-plum-700 text-white font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 text-sm transition-colors"
                 >
                   <X size={14} /> {declining ? 'Declining...' : 'Confirm Decline'}
                 </button>
                 <button
                   onClick={() => setShowDecline(false)}
-                  className="px-4 bg-gray-800 text-gray-400 rounded-xl text-sm"
+                  className="px-4 bg-plum-800 text-gray-400 rounded-xl text-sm"
                 >
                   Back
                 </button>
@@ -275,10 +275,10 @@ export default function CustomerOrderAlerts({ profile, assignedTableIds }: Props
   if (!pendingOrders.length) return null
 
   return (
-    <div className="px-4 py-3 space-y-3 border-b border-amber-500/20 bg-amber-500/5">
+    <div className="px-4 py-3 space-y-3 border-b border-brand-500/20 bg-brand-500/5">
       <div className="flex items-center gap-2">
-        <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-        <span className="text-amber-400 text-xs font-bold uppercase tracking-wide">
+        <span className="w-2 h-2 rounded-full bg-brand-400 animate-pulse" />
+        <span className="text-brand-400 text-xs font-bold uppercase tracking-wide">
           {pendingOrders.length} Customer Order{pendingOrders.length !== 1 ? 's' : ''} Awaiting
           Approval
         </span>

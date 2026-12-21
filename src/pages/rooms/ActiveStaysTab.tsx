@@ -18,7 +18,7 @@ export default function ActiveStaysTab({ stays }: Props) {
           return (
             <div
               key={stay.id}
-              className={`bg-gray-900 border rounded-xl p-5 ${isOverstay ? 'border-red-500/30' : 'border-gray-800'}`}
+              className={`bg-plum-900 border rounded-xl p-5 ${isOverstay ? 'border-red-500/30' : 'border-plum-800'}`}
             >
               <div className="flex items-start justify-between mb-4">
                 <div>
@@ -30,7 +30,7 @@ export default function ActiveStaysTab({ stays }: Props) {
                       </span>
                     )}
                   </div>
-                  <p className="text-amber-400 font-semibold">{stay.guest_name}</p>
+                  <p className="text-brand-400 font-semibold">{stay.guest_name}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-white font-bold text-xl">
@@ -69,14 +69,14 @@ export default function ActiveStaysTab({ stays }: Props) {
                   { label: 'ID Type', value: stay.id_type },
                   { label: 'ID Number', value: stay.id_number },
                 ].map((f) => (
-                  <div key={f.label} className="bg-gray-800 rounded-lg px-3 py-2">
+                  <div key={f.label} className="bg-plum-800 rounded-lg px-3 py-2">
                     <p className="text-gray-500">{f.label}</p>
                     <p className="text-white font-medium">{f.value || '—'}</p>
                   </div>
                 ))}
               </div>
               <div
-                className={`text-sm font-medium ${isOverstay ? 'text-red-400' : hoursLeft < 6 ? 'text-amber-400' : 'text-green-400'}`}
+                className={`text-sm font-medium ${isOverstay ? 'text-red-400' : hoursLeft < 6 ? 'text-brand-400' : 'text-green-400'}`}
               >
                 {isOverstay
                   ? `⚠️ ${Math.abs(hoursLeft)} hours overdue`

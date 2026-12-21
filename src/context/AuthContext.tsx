@@ -10,7 +10,6 @@ import {
 import { supabase } from '../lib/supabase'
 import { audit } from '../lib/audit'
 import { setAuditPerformer } from '../lib/auditContext'
-import { getCachedProfileById } from '../lib/offlineAuth'
 import type { Profile } from '../types'
 import type { User } from '@supabase/supabase-js'
 
@@ -63,7 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut()
     setUser(null)
     setProfile(null)
-    if (reason === 'timeout') window.location.href = '/login?reason=timeout'
+    window.location.href = '/login?reason=' + reason
   }, [])
 
   const resetTimer = useCallback(() => {
@@ -121,22 +120,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (!(hoursSince < 12 && parsed.id)) {
             localStorage.removeItem('pin_session')
             return false
-          }
-
-          // Offline mode: hydrate profile from cached credentials (device-trust),
-          // so POS/KDS can operate without internet.
-          if (!navigator.onLine) {
-            const cached = await getCachedProfileById(parsed.id)
-            if (cancelled) return true
-            if (!cached) {
-              localStorage.removeItem('pin_session')
-              return false
-            }
-            setProfile(cached)
-            setAuditPerformer(cached)
-            setUser({ id: cached.id, pin_session: true } as unknown as User)
-            setLoading(false)
-            return true
           }
 
           const { data: freshProfile, error } = await supabase
@@ -224,16 +207,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             try {
               const parsed = JSON.parse(pinSession) as { id: string; logged_in_at: string }
               if (!parsed?.id) return
-              if (!navigator.onLine) {
-                const cached = await getCachedProfileById(parsed.id)
-                if (cached) {
-                  setProfile(cached)
-                  setAuditPerformer(cached)
-                  setUser({ id: cached.id, pin_session: true } as unknown as User)
-                  setLoading(false)
-                }
-                return
-              }
               const { data: freshProfile } = await supabase
                 .from('profiles')
                 .select('*')

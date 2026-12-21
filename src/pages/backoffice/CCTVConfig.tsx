@@ -273,17 +273,17 @@ export default function CCTVConfig({ onBack }: Props) {
   }
 
   const inp =
-    'w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500'
+    'w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500'
 
   if (loading)
     return (
-      <div className="min-h-full bg-gray-950 flex items-center justify-center">
-        <Loader2 className="animate-spin text-amber-500" size={24} />
+      <div className="min-h-full bg-plum-950 flex items-center justify-center">
+        <Loader2 className="animate-spin text-brand-500" size={24} />
       </div>
     )
 
   return (
-    <div className="min-h-full bg-gray-950 p-6">
+    <div className="min-h-full bg-plum-950 p-6">
       <button
         onClick={onBack}
         className="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors"
@@ -305,7 +305,7 @@ export default function CCTVConfig({ onBack }: Props) {
         </div>
 
         {/* Global Settings */}
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 mb-6 space-y-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl p-5 mb-6 space-y-4">
           <div className="flex items-center justify-between">
             <p className="text-white font-semibold text-sm">Detection Settings</p>
             <button
@@ -369,7 +369,7 @@ export default function CCTVConfig({ onBack }: Props) {
               setEditingCam(null)
               setShowAdd(true)
             }}
-            className="flex items-center gap-1 text-amber-400 hover:text-amber-300 text-sm font-medium"
+            className="flex items-center gap-1 text-brand-400 hover:text-brand-300 text-sm font-medium"
           >
             <Plus size={14} /> Add Camera
           </button>
@@ -377,8 +377,8 @@ export default function CCTVConfig({ onBack }: Props) {
 
         {/* Camera list */}
         {cameras.length === 0 && !showAdd && (
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-8 text-center mb-4">
-            <Camera size={32} className="text-gray-700 mx-auto mb-3" />
+          <div className="bg-plum-900 border border-plum-800 rounded-xl p-8 text-center mb-4">
+            <Camera size={32} className="text-plum-700 mx-auto mb-3" />
             <p className="text-gray-500">No cameras configured</p>
             <p className="text-gray-600 text-xs mt-1">
               Add your CCTV cameras — the Pi will start processing automatically
@@ -390,13 +390,13 @@ export default function CCTVConfig({ onBack }: Props) {
           {cameras.map((cam) => (
             <div
               key={cam.id}
-              className={`bg-gray-900 border rounded-xl p-4 ${cam.enabled ? 'border-gray-800' : 'border-red-500/30 opacity-60'}`}
+              className={`bg-plum-900 border rounded-xl p-4 ${cam.enabled ? 'border-plum-800' : 'border-red-500/30 opacity-60'}`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
                     <p className="text-white text-sm font-semibold">{cam.name}</p>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-800 text-gray-400">
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-plum-800 text-gray-400">
                       {ZONES.find((z) => z.id === cam.zone)?.label || cam.zone}
                     </span>
                     {cam.enabled ? (
@@ -446,8 +446,8 @@ export default function CCTVConfig({ onBack }: Props) {
 
         {/* Add/Edit Camera Form */}
         {showAdd && (
-          <div className="bg-gray-900 border border-amber-500/30 rounded-xl p-5 space-y-4 mb-4">
-            <p className="text-amber-400 font-semibold text-sm">
+          <div className="bg-plum-900 border border-brand-500/30 rounded-xl p-5 space-y-4 mb-4">
+            <p className="text-brand-400 font-semibold text-sm">
               {editingCam ? 'Edit Camera' : 'New Camera'}
             </p>
             <div className="grid grid-cols-2 gap-3">
@@ -503,7 +503,7 @@ export default function CCTVConfig({ onBack }: Props) {
                         <button
                           key={dt.id}
                           onClick={() => toggleDetection(dt.id)}
-                          className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left text-xs transition-colors ${form.detection_types.includes(dt.id) ? 'bg-violet-500/20 border border-violet-500/30 text-violet-300' : 'bg-gray-800 border border-gray-700 text-gray-400'}`}
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-left text-xs transition-colors ${form.detection_types.includes(dt.id) ? 'bg-violet-500/20 border border-violet-500/30 text-violet-300' : 'bg-plum-800 border border-plum-700 text-gray-400'}`}
                         >
                           <div className="flex-1 mr-2">
                             <p className="font-medium">{dt.label}</p>
@@ -536,7 +536,7 @@ export default function CCTVConfig({ onBack }: Props) {
               <button
                 onClick={handleAddCamera}
                 disabled={saving}
-                className="flex-1 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-black font-bold rounded-xl py-2.5 text-sm"
+                className="flex-1 bg-brand-500 hover:bg-brand-400 disabled:opacity-50 text-black font-bold rounded-xl py-2.5 text-sm"
               >
                 {saving ? 'Saving...' : editingCam ? 'Update Camera' : 'Add Camera'}
               </button>
@@ -545,7 +545,7 @@ export default function CCTVConfig({ onBack }: Props) {
                   setShowAdd(false)
                   setEditingCam(null)
                 }}
-                className="flex-1 bg-gray-800 text-gray-300 rounded-xl py-2.5 text-sm"
+                className="flex-1 bg-plum-800 text-gray-300 rounded-xl py-2.5 text-sm"
               >
                 Cancel
               </button>
@@ -554,7 +554,7 @@ export default function CCTVConfig({ onBack }: Props) {
         )}
 
         {/* Info */}
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl p-4">
           <p className="text-gray-300 text-sm font-medium mb-2">How it works</p>
           <ul className="text-gray-500 text-xs space-y-1.5">
             <li>

@@ -27,7 +27,16 @@ export default async function handler(req, res) {
     },
   })
 
-  const result = await response.json()
+  let result
+  try {
+    result = await response.json()
+  } catch {
+    result = { error: `stock-alerts returned non-JSON (${response.status})` }
+  }
+  if (!response.ok) {
+    console.error('[stock-check cron] stock-alerts failed', response.status, result)
+    result = { error: `stock-alerts ${response.status}`, detail: result }
+  }
 
   let returns = null
   try {
@@ -38,5 +47,5 @@ export default async function handler(req, res) {
   }
 
   console.log('[stock-check cron]', { stock: result, returns })
-  return res.status(200).json({ stock: result, returns })
+  return res.status(response.ok ? 200 : 502).json({ stock: result, returns })
 }

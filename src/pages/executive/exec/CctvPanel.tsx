@@ -22,14 +22,14 @@ export default function CctvPanel({ cvData, onResolve }: Props) {
 
       {/* Occupancy strip */}
       <div className="grid grid-cols-3 gap-3 mb-4">
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
           <div className="inline-flex p-2 rounded-lg bg-purple-400/10 mb-2">
             <Activity size={16} className="text-purple-400" />
           </div>
           <p className="text-gray-400 text-xs">Live Occupancy</p>
           <p className="text-white text-2xl font-bold mt-0.5">{occupancy}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
           <div
             className={`inline-flex p-2 rounded-lg mb-2 ${todayAlerts.length > 0 ? 'bg-red-400/10' : 'bg-gray-400/10'}`}
           >
@@ -45,9 +45,9 @@ export default function CctvPanel({ cvData, onResolve }: Props) {
             {todayAlerts.length}
           </p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
-          <div className="inline-flex p-2 rounded-lg bg-amber-400/10 mb-2">
-            <Eye size={16} className="text-amber-400" />
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
+          <div className="inline-flex p-2 rounded-lg bg-brand-400/10 mb-2">
+            <Eye size={16} className="text-brand-400" />
           </div>
           <p className="text-gray-400 text-xs">Cameras</p>
           <p className="text-white text-2xl font-bold mt-0.5">9</p>
@@ -56,7 +56,7 @@ export default function CctvPanel({ cvData, onResolve }: Props) {
 
       {/* Active alerts */}
       {todayAlerts.length > 0 && (
-        <div className="bg-gray-900 border border-red-500/20 rounded-2xl p-4 mb-4">
+        <div className="bg-plum-900 border border-red-500/20 rounded-2xl p-4 mb-4">
           <p className="text-red-400 font-semibold text-sm mb-3 flex items-center gap-2">
             <AlertTriangle size={14} /> Active Alerts
           </p>
@@ -66,7 +66,7 @@ export default function CctvPanel({ cvData, onResolve }: Props) {
               return (
                 <div
                   key={i}
-                  className="flex items-start justify-between gap-3 bg-gray-800 rounded-xl px-3 py-2.5"
+                  className="flex items-start justify-between gap-3 bg-plum-800 rounded-xl px-3 py-2.5"
                 >
                   <div className="flex-1 min-w-0">
                     <p className="text-white text-xs font-medium">
@@ -102,7 +102,7 @@ export default function CctvPanel({ cvData, onResolve }: Props) {
 
       {/* Zone activity */}
       {zoneHeatmaps.length > 0 && (
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4 mb-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4 mb-4">
           <p className="text-white font-semibold text-sm mb-3">Zone Activity Today</p>
           <div className="space-y-2">
             {zoneHeatmaps.map((zone, i) => {
@@ -127,7 +127,7 @@ export default function CctvPanel({ cvData, onResolve }: Props) {
 
       {/* Till anomalies */}
       {tillEvents.length > 0 && (
-        <div className="bg-gray-900 border border-orange-500/20 rounded-2xl p-4 mb-4">
+        <div className="bg-plum-900 border border-orange-500/20 rounded-2xl p-4 mb-4">
           <p className="text-orange-400 font-semibold text-sm mb-3">Till Anomalies</p>
           <div className="space-y-2">
             {tillEvents.slice(0, 3).map((e, i) => {
@@ -135,7 +135,7 @@ export default function CctvPanel({ cvData, onResolve }: Props) {
               return (
                 <div
                   key={i}
-                  className="flex items-center justify-between bg-gray-800 rounded-xl px-3 py-2"
+                  className="flex items-center justify-between bg-plum-800 rounded-xl px-3 py-2"
                 >
                   <p className="text-white text-xs">{ev.alert_type?.replace(/_/g, ' ')}</p>
                   <p className="text-gray-500 text-xs">
@@ -153,15 +153,15 @@ export default function CctvPanel({ cvData, onResolve }: Props) {
 
       {/* Shelf alerts */}
       {shelfAlerts.length > 0 && (
-        <div className="bg-gray-900 border border-amber-500/20 rounded-2xl p-4">
-          <p className="text-amber-400 font-semibold text-sm mb-3">Bar Shelf Alerts</p>
+        <div className="bg-plum-900 border border-brand-500/20 rounded-2xl p-4">
+          <p className="text-brand-400 font-semibold text-sm mb-3">Bar Shelf Alerts</p>
           <div className="space-y-2">
             {shelfAlerts.slice(0, 5).map((e, i) => {
               const ev = e as Record<string, string>
               return (
                 <div
                   key={i}
-                  className="flex items-center justify-between bg-gray-800 rounded-xl px-3 py-2"
+                  className="flex items-center justify-between bg-plum-800 rounded-xl px-3 py-2"
                 >
                   <p className="text-white text-xs capitalize">
                     {ev.drink_name?.replace(/_/g, ' ')}
@@ -185,8 +185,8 @@ export default function CctvPanel({ cvData, onResolve }: Props) {
       )}
 
       {noData && (
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-8 text-center">
-          <Camera size={32} className="text-gray-700 mx-auto mb-3" />
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl p-8 text-center">
+          <Camera size={32} className="text-plum-700 mx-auto mb-3" />
           <p className="text-gray-500 text-sm">
             No CV data yet — start the CV modules on your server
           </p>

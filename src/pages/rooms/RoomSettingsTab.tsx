@@ -13,7 +13,7 @@ export default function RoomSettingsTab({ rooms, onEditRoom }: Props) {
       {rooms.map((room) => (
         <div
           key={room.id}
-          className="bg-gray-900 border border-gray-800 rounded-xl p-4 flex items-center justify-between"
+          className="bg-plum-900 border border-plum-800 rounded-xl p-4 flex items-center justify-between"
         >
           <div>
             <p className="text-white font-semibold">{room.name}</p>
@@ -28,7 +28,7 @@ export default function RoomSettingsTab({ rooms, onEditRoom }: Props) {
           </div>
           <div className="flex items-center gap-4">
             <div className="text-right">
-              <p className="text-amber-400 font-bold">
+              <p className="text-brand-400 font-bold">
                 ₦{room.rate_per_night?.toLocaleString() || 0}
               </p>
               <p className="text-gray-600 text-xs">per night</p>

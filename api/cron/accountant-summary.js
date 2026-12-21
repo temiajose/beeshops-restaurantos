@@ -93,7 +93,7 @@ export default async function handler(req, res) {
       supabase.from('attendance').select('*').eq('date', dateStr),
       supabase.from('settings').select('value').eq('id', `recon_${dateKey}`).single(),
       supabase.from('settings').select('value').eq('id', `manifest_${dateKey}`).single(),
-      supabase.from('debtors').select('*').gt('balance', 0),
+      supabase.from('debtors').select('*').gt('current_balance', 0),
     ])
 
     // Parse reconciliation if saved
@@ -170,7 +170,7 @@ export default async function handler(req, res) {
     const shortfall = totalRevenue - totalReceived - totalDebts - totalOutstanding - totalPayouts
 
     // Debtors
-    const totalDebtorBalance = (debtors || []).reduce((s, d) => s + (d.balance || 0), 0)
+    const totalDebtorBalance = (debtors || []).reduce((s, d) => s + (d.current_balance || 0), 0)
 
     const reconSaved = !!reconData?.value
 

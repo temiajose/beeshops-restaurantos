@@ -54,7 +54,7 @@ export default function RevenueTab({ stays, serviceOrders, rooms }: Props) {
       label: 'This Month',
       value: fmtShort(monthRevenue),
       sub: `${thisMonthStays.length} bookings`,
-      color: 'text-amber-400',
+      color: 'text-brand-400',
     },
     {
       label: 'All Time',
@@ -87,7 +87,7 @@ export default function RevenueTab({ stays, serviceOrders, rooms }: Props) {
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3">
         {cards.map((c) => (
-          <div key={c.label} className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+          <div key={c.label} className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
             <p className="text-gray-500 text-xs uppercase tracking-wide mb-1">{c.label}</p>
             <p className={`text-xl font-black ${c.color}`}>{c.value}</p>
             <p className="text-gray-600 text-xs mt-0.5">{c.sub}</p>
@@ -96,19 +96,19 @@ export default function RevenueTab({ stays, serviceOrders, rooms }: Props) {
       </div>
 
       {/* Bar chart */}
-      <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+      <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
         <p className="text-gray-400 text-xs font-semibold uppercase tracking-wider mb-4">
           Monthly Revenue (6 months)
         </p>
         <div className="flex items-end gap-2 h-28">
           {monthlyRevenue.map(({ label, rev }) => (
             <div key={label} className="flex-1 flex flex-col items-center gap-1">
-              <p className="text-amber-400 text-[9px] font-bold">
+              <p className="text-brand-400 text-[9px] font-bold">
                 {rev > 0 ? fmtShort(rev).replace('₦', '') : ''}
               </p>
-              <div className="w-full bg-gray-800 rounded-t-lg relative" style={{ height: 72 }}>
+              <div className="w-full bg-plum-800 rounded-t-lg relative" style={{ height: 72 }}>
                 <div
-                  className="absolute bottom-0 w-full bg-amber-500 rounded-t-lg transition-all duration-500"
+                  className="absolute bottom-0 w-full bg-brand-500 rounded-t-lg transition-all duration-500"
                   style={{ height: `${Math.round((rev / maxMonthRev) * 100)}%` }}
                 />
               </div>
@@ -119,14 +119,14 @@ export default function RevenueTab({ stays, serviceOrders, rooms }: Props) {
       </div>
 
       {/* Recent stays */}
-      <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
-        <p className="text-white font-semibold text-sm px-4 py-3 border-b border-gray-800">
+      <div className="bg-plum-900 border border-plum-800 rounded-2xl overflow-hidden">
+        <p className="text-white font-semibold text-sm px-4 py-3 border-b border-plum-800">
           Recent Stays
         </p>
         {stays.slice(0, 15).map((stay, i) => (
           <div
             key={stay.id}
-            className={`flex items-center justify-between px-4 py-3 ${i !== 0 ? 'border-t border-gray-800/60' : ''}`}
+            className={`flex items-center justify-between px-4 py-3 ${i !== 0 ? 'border-t border-plum-800/60' : ''}`}
           >
             <div>
               <p className="text-white text-sm font-medium">{stay.guest_name}</p>
@@ -135,9 +135,9 @@ export default function RevenueTab({ stays, serviceOrders, rooms }: Props) {
               </p>
             </div>
             <div className="text-right">
-              <p className="text-amber-400 font-bold text-sm">{fmtShort(stay.amount_paid)}</p>
+              <p className="text-brand-400 font-bold text-sm">{fmtShort(stay.amount_paid)}</p>
               <span
-                className={`text-[10px] px-2 py-0.5 rounded-full ${stay.status === 'active' ? 'bg-amber-500/20 text-amber-400' : 'bg-green-500/20 text-green-400'}`}
+                className={`text-[10px] px-2 py-0.5 rounded-full ${stay.status === 'active' ? 'bg-brand-500/20 text-brand-400' : 'bg-green-500/20 text-green-400'}`}
               >
                 {stay.status === 'active' ? 'Active' : 'Checked Out'}
               </span>

@@ -76,16 +76,16 @@ const URGENCY_STYLES: Record<
   { border: string; header: string; flame: string; time: string }
 > = {
   normal: {
-    border: 'border-gray-700',
-    header: 'bg-gray-800',
+    border: 'border-plum-700',
+    header: 'bg-plum-800',
     flame: 'text-orange-400',
     time: 'text-gray-400',
   },
   warning: {
-    border: 'border-amber-500/50',
-    header: 'bg-amber-500/10',
-    flame: 'text-amber-400',
-    time: 'text-amber-400',
+    border: 'border-brand-500/50',
+    header: 'bg-brand-500/10',
+    flame: 'text-brand-400',
+    time: 'text-brand-400',
   },
   critical: {
     border: 'border-red-500/50',
@@ -651,16 +651,16 @@ function GrillerKDSInner() {
     return <GeofenceBlock status={geoStatus} distance={geoDist} location={geoLocation} />
   if (loading)
     return (
-      <div className="min-h-full bg-gray-950 flex items-center justify-center">
+      <div className="min-h-full bg-plum-950 flex items-center justify-center">
         <div className="text-orange-400 animate-pulse">Loading Grill Station...</div>
       </div>
     )
 
   return (
-    <div className="min-h-full bg-gray-950 flex flex-col">
+    <div className="min-h-full bg-plum-950 flex flex-col">
       <audio ref={audioRef} preload="auto" />
 
-      <nav className="bg-gray-900 border-b border-orange-500/30 px-4 py-3">
+      <nav className="bg-plum-900 border-b border-orange-500/30 px-4 py-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-orange-500 flex items-center justify-center">
@@ -689,10 +689,10 @@ function GrillerKDSInner() {
         </div>
       </nav>
 
-      <div className="bg-gray-900 border-b border-gray-800 px-4 py-2 flex items-center gap-4">
+      <div className="bg-plum-900 border-b border-plum-800 px-4 py-2 flex items-center gap-4">
         {[
           { color: 'bg-gray-500', label: 'Normal (<10 min)' },
-          { color: 'bg-amber-500', label: 'Getting late (10-20 min)' },
+          { color: 'bg-brand-500', label: 'Getting late (10-20 min)' },
           { color: 'bg-red-500', label: 'Urgent (20+ min)' },
         ].map((s, i) => (
           <div key={i} className="flex items-center gap-1.5">
@@ -703,7 +703,7 @@ function GrillerKDSInner() {
       </div>
 
       {/* Tab bar */}
-      <div className="flex border-b border-gray-800 bg-gray-900">
+      <div className="flex border-b border-plum-800 bg-plum-900">
         <button
           onClick={() => setActiveTab('orders')}
           className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${activeTab === 'orders' ? 'border-orange-500 text-orange-400' : 'border-transparent text-gray-400 hover:text-white'}`}
@@ -748,7 +748,7 @@ function GrillerKDSInner() {
         <div className="flex-1 p-4 overflow-y-auto">
           {returnItems.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center py-16">
-              <div className="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mb-4">
+              <div className="w-16 h-16 bg-plum-800 rounded-full flex items-center justify-center mb-4">
                 <RotateCcw size={28} className="text-gray-600" />
               </div>
               <p className="text-gray-400 font-medium">No pending return requests</p>
@@ -759,7 +759,7 @@ function GrillerKDSInner() {
           ) : (
             <div className="space-y-3 max-w-lg mx-auto">
               {returnItems.map((item) => (
-                <div key={item.id} className="bg-gray-900 border border-red-500/30 rounded-2xl p-4">
+                <div key={item.id} className="bg-plum-900 border border-red-500/30 rounded-2xl p-4">
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div>
                       <p className="text-white font-bold text-sm">
@@ -767,7 +767,7 @@ function GrillerKDSInner() {
                       </p>
                       <p className="text-gray-400 text-xs mt-0.5">Table: {item.tableName}</p>
                       {(item as unknown as { return_reason?: string }).return_reason && (
-                        <p className="text-amber-400 text-xs mt-1 italic">
+                        <p className="text-brand-400 text-xs mt-1 italic">
                           Reason: &quot;
                           {(item as unknown as { return_reason?: string }).return_reason}&quot;
                         </p>
@@ -808,7 +808,7 @@ function GrillerKDSInner() {
                   setHistoryDate(e.target.value)
                   fetchReturnHistory(e.target.value)
                 }}
-                className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-orange-500"
+                className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-orange-500"
               />
               <button
                 onClick={() => {
@@ -816,7 +816,7 @@ function GrillerKDSInner() {
                   setHistoryDate(d)
                   fetchReturnHistory(d)
                 }}
-                className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${historyDate === new Date().toISOString().slice(0, 10) ? 'bg-orange-500 text-white' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+                className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${historyDate === new Date().toISOString().slice(0, 10) ? 'bg-orange-500 text-white' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
               >
                 Today
               </button>
@@ -828,7 +828,7 @@ function GrillerKDSInner() {
                   setHistoryDate(ds)
                   fetchReturnHistory(ds)
                 }}
-                className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white transition-colors"
+                className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white transition-colors"
               >
                 Prev Day
               </button>
@@ -836,7 +836,7 @@ function GrillerKDSInner() {
           </div>
           {returnHistory.length === 0 ? (
             <div className="flex flex-col items-center justify-center text-center py-12">
-              <div className="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mb-4">
+              <div className="w-16 h-16 bg-plum-800 rounded-full flex items-center justify-center mb-4">
                 <History size={28} className="text-gray-600" />
               </div>
               <p className="text-gray-400 font-medium">
@@ -862,12 +862,12 @@ function GrillerKDSInner() {
               {returnHistory.map((r) => (
                 <div
                   key={r.id}
-                  className={`bg-gray-900 border rounded-xl p-3 ${
+                  className={`bg-plum-900 border rounded-xl p-3 ${
                     r.status === 'accepted' || r.status === 'bar_accepted'
                       ? 'border-green-500/20'
                       : r.status === 'rejected'
                         ? 'border-red-500/20'
-                        : 'border-amber-500/20'
+                        : 'border-brand-500/20'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2 mb-1">
@@ -886,7 +886,7 @@ function GrillerKDSInner() {
                             ? 'bg-green-500/20 text-green-400'
                             : r.status === 'rejected'
                               ? 'bg-red-500/20 text-red-400'
-                              : 'bg-amber-500/20 text-amber-400'
+                              : 'bg-brand-500/20 text-brand-400'
                         }`}
                       >
                         {r.status === 'bar_accepted' ? 'grill accepted' : r.status}
@@ -932,8 +932,8 @@ function GrillerKDSInner() {
         <div className="flex-1 p-4 overflow-auto">
           {tickets.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center py-20">
-              <div className="w-20 h-20 bg-gray-900 rounded-full flex items-center justify-center mb-4 border border-gray-800">
-                <Flame size={36} className="text-gray-700" />
+              <div className="w-20 h-20 bg-plum-900 rounded-full flex items-center justify-center mb-4 border border-plum-800">
+                <Flame size={36} className="text-plum-700" />
               </div>
               <p className="text-white font-bold text-lg">Grill is clear</p>
               <p className="text-gray-500 text-sm mt-1">No active grill tickets</p>
@@ -972,13 +972,13 @@ function GrillerKDSInner() {
                       </div>
                     </div>
 
-                    <div className="px-3 py-1 border-b border-dashed border-gray-700">
+                    <div className="px-3 py-1 border-b border-dashed border-plum-700">
                       <p className="text-gray-600 text-xs text-center tracking-widest">
                         — GRILL ORDER —
                       </p>
                     </div>
 
-                    <div className="bg-gray-950 divide-y divide-gray-800/50">
+                    <div className="bg-plum-950 divide-y divide-plum-800/50">
                       {ticket.items.map((item) => (
                         <div
                           key={item.id}
@@ -990,7 +990,7 @@ function GrillerKDSInner() {
                               <span className="text-white text-sm">{item.menu_items?.name}</span>
                             </div>
                             {item.notes && (
-                              <p className="text-amber-400 text-xs mt-0.5">⚠ {item.notes}</p>
+                              <p className="text-brand-400 text-xs mt-0.5">⚠ {item.notes}</p>
                             )}
                           </div>
                           <div className="shrink-0">
@@ -1002,7 +1002,7 @@ function GrillerKDSInner() {
                               <button
                                 onClick={() => markItemReady(item, ticket)}
                                 disabled={completing[item.id]}
-                                className="bg-orange-500 hover:bg-orange-400 disabled:bg-gray-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1"
+                                className="bg-orange-500 hover:bg-orange-400 disabled:bg-plum-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition-colors flex items-center gap-1"
                               >
                                 {completing[item.id] ? (
                                   <RefreshCw size={11} className="animate-spin" />
@@ -1017,17 +1017,17 @@ function GrillerKDSInner() {
                       ))}
                     </div>
 
-                    <div className="px-3 py-1 border-t border-dashed border-gray-700 bg-gray-950">
+                    <div className="px-3 py-1 border-t border-dashed border-plum-700 bg-plum-950">
                       <p className="text-gray-600 text-xs text-center tracking-widest">
                         ————————————
                       </p>
                     </div>
 
-                    <div className="bg-gray-900 px-3 py-2 space-y-2">
+                    <div className="bg-plum-900 px-3 py-2 space-y-2">
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           onClick={() => printOrderTicket(ticket)}
-                          className="flex items-center justify-center gap-1 text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 px-2 py-1.5 rounded-lg transition-colors"
+                          className="flex items-center justify-center gap-1 text-xs bg-plum-800 hover:bg-plum-700 text-gray-300 px-2 py-1.5 rounded-lg transition-colors"
                         >
                           <Printer size={11} /> Print
                         </button>

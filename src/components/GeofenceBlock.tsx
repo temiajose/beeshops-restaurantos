@@ -22,18 +22,18 @@ const MSG_MAP = {
     subtitle: 'Could not determine your location. Please ensure GPS is enabled.',
     detail: 'Try refreshing the page.',
     icon: AlertTriangle,
-    color: 'text-amber-400',
-    bg: 'bg-amber-500/10',
-    border: 'border-amber-500/20',
+    color: 'text-brand-400',
+    bg: 'bg-brand-500/10',
+    border: 'border-brand-500/20',
   },
   denied: {
     title: 'Location access denied',
     subtitle: 'Please allow location access in your browser settings to use this app.',
     detail: 'Settings → Privacy → Location → Allow',
     icon: AlertTriangle,
-    color: 'text-amber-400',
-    bg: 'bg-amber-500/10',
-    border: 'border-amber-500/20',
+    color: 'text-brand-400',
+    bg: 'bg-brand-500/10',
+    border: 'border-brand-500/20',
   },
   unavailable: {
     title: 'Location unavailable',
@@ -49,9 +49,9 @@ const MSG_MAP = {
     subtitle: 'Please wait while we verify you are on-site.',
     detail: null,
     icon: RefreshCw,
-    color: 'text-amber-400',
-    bg: 'bg-amber-500/10',
-    border: 'border-amber-500/20',
+    color: 'text-brand-400',
+    bg: 'bg-brand-500/10',
+    border: 'border-brand-500/20',
   },
   inside: {
     title: '',
@@ -68,7 +68,7 @@ export default function GeofenceBlock({ status, distance }: Props) {
   const msg = MSG_MAP[status] ?? MSG_MAP.checking
   const Icon = msg.icon
   return (
-    <div className="min-h-screen bg-gray-950 flex items-center justify-center p-6">
+    <div className="min-h-screen bg-plum-950 flex items-center justify-center p-6">
       <div className={`max-w-sm w-full ${msg.bg} border ${msg.border} rounded-2xl p-8 text-center`}>
         <div
           className={`w-16 h-16 rounded-full ${msg.bg} border ${msg.border} flex items-center justify-center mx-auto mb-5`}
@@ -78,7 +78,7 @@ export default function GeofenceBlock({ status, distance }: Props) {
             className={`${msg.color} ${status === 'checking' ? 'animate-spin' : ''}`}
           />
         </div>
-        <div className="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center mx-auto mb-4">
+        <div className="w-10 h-10 rounded-xl bg-brand-500 flex items-center justify-center mx-auto mb-4">
           <span className="text-black font-bold text-lg">B</span>
         </div>
         <h2 className={`text-lg font-bold ${msg.color} mb-2`}>{msg.title}</h2>
@@ -93,7 +93,7 @@ export default function GeofenceBlock({ status, distance }: Props) {
         {status !== 'checking' && (
           <button
             onClick={() => window.location.reload()}
-            className="mt-6 flex items-center gap-2 mx-auto bg-gray-800 hover:bg-gray-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition-colors"
+            className="mt-6 flex items-center gap-2 mx-auto bg-plum-800 hover:bg-plum-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition-colors"
           >
             <RefreshCw size={14} /> Try Again
           </button>

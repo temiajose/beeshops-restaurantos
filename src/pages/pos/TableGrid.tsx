@@ -318,15 +318,15 @@ export default function TableGrid({
       const zoneNames = visibleCategories.filter((c) => c !== 'All')
       return (
         <div className="flex flex-col h-full">
-          <div className="flex gap-2 p-4 overflow-x-auto border-b border-gray-800">
+          <div className="flex gap-2 p-4 overflow-x-auto border-b border-plum-800">
             {visibleCategories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   activeCategory === cat
-                    ? 'bg-amber-500 text-black'
-                    : 'bg-gray-800 text-gray-400 hover:text-white'
+                    ? 'bg-brand-500 text-black'
+                    : 'bg-plum-800 text-gray-400 hover:text-white'
                 }`}
               >
                 {cat}
@@ -364,15 +364,15 @@ export default function TableGrid({
     return (
       <div className="flex flex-col h-full">
         {visibleCategories.length > 1 && (
-          <div className="flex gap-2 p-4 overflow-x-auto border-b border-gray-800">
+          <div className="flex gap-2 p-4 overflow-x-auto border-b border-plum-800">
             {visibleCategories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   activeCategory === cat
-                    ? 'bg-amber-500 text-black'
-                    : 'bg-gray-800 text-gray-400 hover:text-white'
+                    ? 'bg-brand-500 text-black'
+                    : 'bg-plum-800 text-gray-400 hover:text-white'
                 }`}
               >
                 {cat}
@@ -403,10 +403,10 @@ export default function TableGrid({
         dot: 'bg-blue-500',
       },
       'VIP Lounge': {
-        bg: 'bg-amber-500/10',
-        border: 'border-amber-500/30',
-        text: 'text-amber-400',
-        dot: 'bg-amber-500',
+        bg: 'bg-brand-500/10',
+        border: 'border-brand-500/30',
+        text: 'text-brand-400',
+        dot: 'bg-brand-500',
       },
       'The Nook': {
         bg: 'bg-purple-500/10',
@@ -418,7 +418,7 @@ export default function TableGrid({
   const occupiedColors: Record<string, string> = {
     Outdoor: 'bg-green-500',
     Indoor: 'bg-blue-500',
-    'VIP Lounge': 'bg-amber-500',
+    'VIP Lounge': 'bg-brand-500',
     'The Nook': 'bg-purple-500',
   }
   const fallbackZones = visibleCategories.filter((c) => c !== 'All')
@@ -430,15 +430,15 @@ export default function TableGrid({
   return (
     <div className="flex flex-col h-full">
       {visibleCategories.length > 1 && (
-        <div className="flex gap-2 p-4 overflow-x-auto border-b border-gray-800">
+        <div className="flex gap-2 p-4 overflow-x-auto border-b border-plum-800">
           {visibleCategories.map((cat) => (
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
               className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                 activeCategory === cat
-                  ? 'bg-amber-500 text-black'
-                  : 'bg-gray-800 text-gray-400 hover:text-white'
+                  ? 'bg-brand-500 text-black'
+                  : 'bg-plum-800 text-gray-400 hover:text-white'
               }`}
             >
               {cat}
@@ -492,7 +492,7 @@ export default function TableGrid({
                       className={`
                         relative p-3 rounded-xl border-2 transition-all text-left
                         ${!isClickable ? 'opacity-30 cursor-not-allowed grayscale' : ''}
-                        ${isSelected ? 'ring-2 ring-amber-500 ring-offset-2 ring-offset-gray-950' : ''}
+                        ${isSelected ? 'ring-2 ring-brand-500 ring-offset-2 ring-offset-plum-950' : ''}
                         ${
                           isOccupied
                             ? `${occupiedColor} border-transparent text-white`

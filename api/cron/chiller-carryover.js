@@ -47,6 +47,12 @@ export default async function handler(req, res) {
         .select('menu_item_id, category_id, units_per_sale'),
     ])
 
+    if (soldRes.error || zonePriceRes.error) {
+      throw new Error(
+        `chiller data read failed: ${soldRes.error?.message || zonePriceRes.error?.message}`
+      )
+    }
+
     // Build { menu_item_id: { category_id: units_per_sale } } map for zone-aware deduction.
     const zoneUnits = {}
     for (const row of (zonePriceRes.data || [])) {
@@ -74,19 +80,25 @@ export default async function handler(req, res) {
     }
 
     // Step 2: Update yesterday's entries with correct sold/closing
-    const { data: yEntries } = await supabase
+    const { data: yEntries, error: yErr } = await supabase
       .from('bar_chiller_stock')
       .select('id, item_name, opening_qty, received_qty, void_qty')
       .eq('date', yesterday)
+    if (yErr) throw new Error(`yesterday stock read failed: ${yErr.message}`)
 
     let updated = 0
+    const failed = []
     for (const e of (yEntries || [])) {
       const posSold = soldMap[e.item_name] || 0
       const closing = Math.max(0, e.opening_qty + e.received_qty - posSold - e.void_qty)
-      await supabase.from('bar_chiller_stock')
+      const { error } = await supabase.from('bar_chiller_stock')
         .update({ sold_qty: posSold, closing_qty: closing, updated_at: new Date().toISOString() })
         .eq('id', e.id)
-      updated++
+      if (error) failed.push(`${e.item_name}: ${error.message}`)
+      else updated++
+    }
+    if (failed.length) {
+      console.error('[chiller-carryover] Update failures:', failed)
     }
 
     // Step 3: Check if today already has entries

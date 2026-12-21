@@ -46,7 +46,7 @@ const ZONE_COLORS: Record<string, string> = {
   indoor: 'bg-blue-500/20 border-blue-500/30 text-blue-400',
   outdoor: 'bg-green-500/20 border-green-500/30 text-green-400',
   vip: 'bg-purple-500/20 border-purple-500/30 text-purple-400',
-  nook: 'bg-amber-500/20 border-amber-500/30 text-amber-400',
+  nook: 'bg-brand-500/20 border-brand-500/30 text-brand-400',
   bar: 'bg-cyan-500/20 border-cyan-500/30 text-cyan-400',
   entrance: 'bg-orange-500/20 border-orange-500/30 text-orange-400',
 }
@@ -54,7 +54,7 @@ const ZONE_COLORS: Record<string, string> = {
 const ALERT_COLORS: Record<string, string> = {
   crowd: 'bg-red-500/20 border-red-500/30 text-red-400',
   altercation: 'bg-red-600/20 border-red-600/30 text-red-300',
-  unattended_zone: 'bg-amber-500/20 border-amber-500/30 text-amber-400',
+  unattended_zone: 'bg-brand-500/20 border-brand-500/30 text-brand-400',
   license_plate: 'bg-blue-500/20 border-blue-500/30 text-blue-400',
 }
 
@@ -162,9 +162,9 @@ export default function CVDashboard() {
     type.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
 
   return (
-    <div className="min-h-full bg-gray-950">
+    <div className="min-h-full bg-plum-950">
       {/* Header */}
-      <div className="bg-gray-900 border-b border-gray-800 px-4 py-3 flex items-center justify-between">
+      <div className="bg-plum-900 border-b border-plum-800 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button onClick={() => navigate(-1)} className="text-gray-400 hover:text-white">
             <ArrowLeft size={20} />
@@ -184,7 +184,7 @@ export default function CVDashboard() {
           </span>
           <button
             onClick={fetchData}
-            className="text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-gray-800"
+            className="text-gray-400 hover:text-white p-1.5 rounded-lg hover:bg-plum-800"
           >
             <RefreshCw size={14} />
           </button>
@@ -193,10 +193,10 @@ export default function CVDashboard() {
 
       <div className="p-4 space-y-4">
         {/* Total occupancy banner */}
-        <div className="bg-gradient-to-r from-amber-500/20 to-amber-600/10 border border-amber-500/30 rounded-2xl p-4 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-brand-500/20 to-brand-600/10 border border-brand-500/30 rounded-2xl p-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-amber-500/20 rounded-xl flex items-center justify-center">
-              <Users size={20} className="text-amber-400" />
+            <div className="w-10 h-10 bg-brand-500/20 rounded-xl flex items-center justify-center">
+              <Users size={20} className="text-brand-400" />
             </div>
             <div>
               <p className="text-gray-400 text-xs">Total Venue Occupancy</p>
@@ -215,9 +215,9 @@ export default function CVDashboard() {
             <MapPin size={12} /> Zone Occupancy
           </p>
           {loading ? (
-            <div className="text-amber-500 text-center py-8">Loading...</div>
+            <div className="text-brand-500 text-center py-8">Loading...</div>
           ) : zoneStats.length === 0 ? (
-            <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 text-center">
+            <div className="bg-plum-900 border border-plum-800 rounded-2xl p-6 text-center">
               <Camera size={32} className="text-gray-600 mx-auto mb-3" />
               <p className="text-gray-400 text-sm font-medium">No camera data yet</p>
               <p className="text-gray-600 text-xs mt-1">
@@ -229,7 +229,7 @@ export default function CVDashboard() {
               {zoneStats.map((zone) => (
                 <div
                   key={zone.zone}
-                  className={`rounded-2xl border p-4 ${ZONE_COLORS[zone.zone] || 'bg-gray-800 border-gray-700 text-gray-400'}`}
+                  className={`rounded-2xl border p-4 ${ZONE_COLORS[zone.zone] || 'bg-plum-800 border-plum-700 text-gray-400'}`}
                 >
                   <div className="flex items-start justify-between mb-2">
                     <p className="text-xs font-medium capitalize">{zone.zone}</p>
@@ -264,7 +264,7 @@ export default function CVDashboard() {
               {alerts.map((alert) => (
                 <div
                   key={alert.id}
-                  className={`rounded-xl border p-3 ${ALERT_COLORS[alert.alert_type] || 'bg-gray-800 border-gray-700 text-gray-400'}`}
+                  className={`rounded-xl border p-3 ${ALERT_COLORS[alert.alert_type] || 'bg-plum-800 border-plum-700 text-gray-400'}`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2 flex-1">
@@ -299,7 +299,7 @@ export default function CVDashboard() {
         </div>
 
         {/* Quick stats footer */}
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
           <p className="text-gray-400 text-xs uppercase tracking-wide mb-3 flex items-center gap-2">
             <Zap size={12} /> System Status
           </p>

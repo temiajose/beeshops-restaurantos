@@ -88,18 +88,18 @@ function getElapsed(createdAt: string): string {
 function getUrgencyColor(createdAt: string): string {
   const mins = Math.floor((Date.now() - new Date(createdAt).getTime()) / 60000)
   if (mins >= 15) return 'border-red-500 bg-red-500/5'
-  if (mins >= 7) return 'border-amber-500 bg-amber-500/5'
-  return 'border-gray-700 bg-gray-900'
+  if (mins >= 7) return 'border-brand-500 bg-brand-500/5'
+  return 'border-plum-700 bg-plum-900'
 }
 function getTimerColor(createdAt: string): string {
   const mins = Math.floor((Date.now() - new Date(createdAt).getTime()) / 60000)
   if (mins >= 15) return 'text-red-400 font-bold'
-  if (mins >= 7) return 'text-amber-400 font-bold'
+  if (mins >= 7) return 'text-brand-400 font-bold'
   return 'text-gray-400'
 }
 function getStatusColor(status: string): string {
   if (status === 'ready') return 'bg-green-500/20 text-green-400 cursor-default'
-  return 'bg-gray-700 text-gray-400'
+  return 'bg-plum-700 text-gray-400'
 }
 function getNextStatus(status: string): string | null {
   if (status === 'pending') return 'ready'
@@ -649,16 +649,16 @@ function BarKDSInner() {
     return <GeofenceBlock status={geoStatus} distance={geoDist} location={geoLocation} />
   if (loading)
     return (
-      <div className="min-h-full bg-gray-950 flex items-center justify-center">
-        <div className="text-amber-500">Loading Bar Display...</div>
+      <div className="min-h-full bg-plum-950 flex items-center justify-center">
+        <div className="text-brand-500">Loading Bar Display...</div>
       </div>
     )
 
   return (
-    <div className="min-h-full bg-gray-950 flex flex-col">
-      <nav className="bg-gray-900 border-b border-gray-800 px-4 py-3 flex items-center justify-between">
+    <div className="min-h-full bg-plum-950 flex flex-col">
+      <nav className="bg-plum-900 border-b border-plum-800 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-brand-500 flex items-center justify-center">
             <Beer size={18} className="text-black" />
           </div>
           <div>
@@ -681,14 +681,14 @@ function BarKDSInner() {
       </nav>
 
       {/* Tabs */}
-      <div className="flex border-b border-gray-800 bg-gray-900">
+      <div className="flex border-b border-plum-800 bg-plum-900">
         <button
           onClick={() => setActiveTab('orders')}
-          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${activeTab === 'orders' ? 'border-amber-500 text-amber-500' : 'border-transparent text-gray-400 hover:text-white'}`}
+          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${activeTab === 'orders' ? 'border-brand-500 text-brand-500' : 'border-transparent text-gray-400 hover:text-white'}`}
         >
           <Beer size={14} /> Orders
           {orders.length > 0 && (
-            <span className="bg-amber-500 text-black text-xs font-bold px-1.5 py-0.5 rounded-full">
+            <span className="bg-brand-500 text-black text-xs font-bold px-1.5 py-0.5 rounded-full">
               {orders.length}
             </span>
           )}
@@ -715,7 +715,7 @@ function BarKDSInner() {
         </button>
         <button
           onClick={() => setActiveTab('summary')}
-          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${activeTab === 'summary' ? 'border-amber-500 text-amber-500' : 'border-transparent text-gray-400 hover:text-white'}`}
+          className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${activeTab === 'summary' ? 'border-brand-500 text-brand-500' : 'border-transparent text-gray-400 hover:text-white'}`}
         >
           <BarChart2 size={14} /> Summary
         </button>
@@ -792,7 +792,7 @@ function BarKDSInner() {
             fallback={
               <div className="flex-1 overflow-y-auto p-4">
                 <div className="max-w-3xl mx-auto">
-                  <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+                  <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
                     <p className="text-gray-500 text-sm">Loading waitron issue log...</p>
                   </div>
                 </div>
@@ -824,7 +824,7 @@ function BarKDSInner() {
                   setHistoryDate(e.target.value)
                   fetchReturnHistory(e.target.value)
                 }}
-                className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
               />
               <button
                 onClick={() => {
@@ -832,7 +832,7 @@ function BarKDSInner() {
                   setHistoryDate(d)
                   fetchReturnHistory(d)
                 }}
-                className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${historyDate === new Date().toISOString().slice(0, 10) ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+                className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${historyDate === new Date().toISOString().slice(0, 10) ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
               >
                 Today
               </button>
@@ -844,7 +844,7 @@ function BarKDSInner() {
                   setHistoryDate(ds)
                   fetchReturnHistory(ds)
                 }}
-                className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white transition-colors"
+                className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white transition-colors"
               >
                 Prev Day
               </button>
@@ -852,7 +852,7 @@ function BarKDSInner() {
           </div>
           {returnHistory.length === 0 ? (
             <div className="flex flex-col items-center justify-center text-center py-12">
-              <div className="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mb-4">
+              <div className="w-16 h-16 bg-plum-800 rounded-full flex items-center justify-center mb-4">
                 <History size={28} className="text-gray-600" />
               </div>
               <p className="text-gray-400 font-medium">
@@ -879,12 +879,12 @@ function BarKDSInner() {
               {returnHistory.map((r) => (
                 <div
                   key={r.id}
-                  className={`bg-gray-900 border rounded-xl p-3 ${
+                  className={`bg-plum-900 border rounded-xl p-3 ${
                     r.status === 'accepted'
                       ? 'border-green-500/20'
                       : r.status === 'rejected'
                         ? 'border-red-500/20'
-                        : 'border-amber-500/20'
+                        : 'border-brand-500/20'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2 mb-1">
@@ -903,7 +903,7 @@ function BarKDSInner() {
                             ? 'bg-green-500/20 text-green-400'
                             : r.status === 'rejected'
                               ? 'bg-red-500/20 text-red-400'
-                              : 'bg-amber-500/20 text-amber-400'
+                              : 'bg-brand-500/20 text-brand-400'
                         }`}
                       >
                         {r.status}
@@ -958,7 +958,7 @@ function BarKDSInner() {
                   type="date"
                   value={mixoDateState}
                   onChange={(e) => setMixoDateState(e.target.value)}
-                  className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                  className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
                 />
                 <button
                   onClick={() =>
@@ -966,7 +966,7 @@ function BarKDSInner() {
                       new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' })
                     )
                   }
-                  className={`px-3 py-2 rounded-xl text-xs font-medium ${mixoDateState === new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' }) ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400'}`}
+                  className={`px-3 py-2 rounded-xl text-xs font-medium ${mixoDateState === new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' }) ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400'}`}
                 >
                   Today
                 </button>
@@ -976,7 +976,7 @@ function BarKDSInner() {
                     d.setDate(d.getDate() - 1)
                     setMixoDateState(d.toLocaleDateString('en-CA'))
                   }}
-                  className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white"
+                  className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white"
                 >
                   Prev Day
                 </button>
@@ -990,7 +990,7 @@ function BarKDSInner() {
                   {filtered.map((r) => (
                     <div
                       key={r.id}
-                      className="bg-gray-900 border border-gray-800 rounded-2xl p-3 flex items-center justify-between gap-3"
+                      className="bg-plum-900 border border-plum-800 rounded-2xl p-3 flex items-center justify-between gap-3"
                     >
                       <div>
                         <p className="text-white font-semibold text-sm">
@@ -1012,7 +1012,7 @@ function BarKDSInner() {
                               ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                               : r.status === 'rejected'
                                 ? 'bg-red-500/10 text-red-400 border-red-500/30'
-                                : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                                : 'bg-brand-500/10 text-brand-400 border-brand-500/30'
                           }`}
                         >
                           {r.status}
@@ -1039,7 +1039,7 @@ function BarKDSInner() {
                       )}
                     </div>
                   ))}
-                  <div className="bg-gray-900 border border-gray-800 rounded-2xl p-3">
+                  <div className="bg-plum-900 border border-plum-800 rounded-2xl p-3">
                     <p className="text-white font-semibold text-sm mb-2">
                       Summary for {mixoDateState}
                     </p>
@@ -1073,8 +1073,8 @@ function BarKDSInner() {
       {activeTab === 'summary' && (
         <DailySummaryTab
           destination="bar"
-          icon={<Beer size={24} className="text-amber-400" />}
-          color="text-amber-400"
+          icon={<Beer size={24} className="text-brand-400" />}
+          color="text-brand-400"
         />
       )}
 
@@ -1083,7 +1083,7 @@ function BarKDSInner() {
         <div className="flex-1 p-4 overflow-y-auto">
           {returnItems.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center py-16">
-              <div className="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mb-4">
+              <div className="w-16 h-16 bg-plum-800 rounded-full flex items-center justify-center mb-4">
                 <RotateCcw size={28} className="text-gray-600" />
               </div>
               <p className="text-gray-400 font-medium">No pending return requests</p>
@@ -1094,7 +1094,7 @@ function BarKDSInner() {
           ) : (
             <div className="space-y-3 max-w-lg mx-auto">
               {returnItems.map((item) => (
-                <div key={item.id} className="bg-gray-900 border border-red-500/30 rounded-2xl p-4">
+                <div key={item.id} className="bg-plum-900 border border-red-500/30 rounded-2xl p-4">
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div>
                       <p className="text-white font-bold text-sm">
@@ -1102,7 +1102,7 @@ function BarKDSInner() {
                       </p>
                       <p className="text-gray-400 text-xs mt-0.5">Table: {item.tableName}</p>
                       {item.return_reason && (
-                        <p className="text-amber-400 text-xs mt-1 italic">
+                        <p className="text-brand-400 text-xs mt-1 italic">
                           Reason: "{item.return_reason}"
                         </p>
                       )}
@@ -1141,7 +1141,7 @@ function BarKDSInner() {
         <div className="flex-1 p-4 overflow-y-auto">
           {orders.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center">
-              <div className="w-20 h-20 bg-gray-800 rounded-full flex items-center justify-center mb-4">
+              <div className="w-20 h-20 bg-plum-800 rounded-full flex items-center justify-center mb-4">
                 <Beer size={32} className="text-gray-600" />
               </div>
               <p className="text-gray-400 text-lg font-medium">No pending bar orders</p>
@@ -1186,18 +1186,18 @@ function BarKDSInner() {
                     </p>
                   )}
                   {order.notes && (
-                    <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
-                      <p className="text-amber-400 text-xs">📝 {order.notes}</p>
+                    <div className="bg-brand-500/10 border border-brand-500/20 rounded-lg px-3 py-2">
+                      <p className="text-brand-400 text-xs">📝 {order.notes}</p>
                     </div>
                   )}
                   <div className="flex flex-col gap-2 flex-1">
                     {order.order_items.map((item) => (
                       <div
                         key={item.id}
-                        className="flex items-center justify-between bg-gray-800 rounded-xl px-3 py-2"
+                        className="flex items-center justify-between bg-plum-800 rounded-xl px-3 py-2"
                       >
                         <div className="flex items-center gap-2">
-                          <span className="text-amber-400 font-bold text-lg w-6">
+                          <span className="text-brand-400 font-bold text-lg w-6">
                             {item.quantity}x
                           </span>
                           <span className="text-white text-sm">{item.menu_items?.name}</span>
@@ -1216,7 +1216,7 @@ function BarKDSInner() {
                     <div className="flex gap-2">
                       <button
                         onClick={() => markAllReady(order)}
-                        className="flex-1 bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-xl py-2.5 flex items-center justify-center gap-2 transition-colors"
+                        className="flex-1 bg-brand-500 hover:bg-brand-400 text-black font-bold rounded-xl py-2.5 flex items-center justify-center gap-2 transition-colors"
                       >
                         <CheckCircle size={16} /> All Ready
                       </button>

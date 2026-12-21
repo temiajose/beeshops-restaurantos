@@ -115,14 +115,14 @@ export default function RavePricing({ onBack }: Props) {
 
   if (loading)
     return (
-      <div className="min-h-full bg-gray-950 flex items-center justify-center">
-        <div className="text-amber-500">Loading...</div>
+      <div className="min-h-full bg-plum-950 flex items-center justify-center">
+        <div className="text-brand-500">Loading...</div>
       </div>
     )
 
   return (
-    <div className="min-h-full bg-gray-950">
-      <div className="bg-gray-900 border-b border-gray-800 px-6 py-4 flex items-center justify-between">
+    <div className="min-h-full bg-plum-950">
+      <div className="bg-plum-900 border-b border-plum-800 px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button onClick={onBack} className="text-gray-400 hover:text-white">
             <ArrowLeft size={20} />
@@ -140,14 +140,14 @@ export default function RavePricing({ onBack }: Props) {
           <button
             onClick={clearAll}
             disabled={saving}
-            className="flex items-center gap-2 bg-gray-800 hover:bg-gray-700 text-gray-300 font-medium px-4 py-2 rounded-xl text-sm transition-colors"
+            className="flex items-center gap-2 bg-plum-800 hover:bg-plum-700 text-gray-300 font-medium px-4 py-2 rounded-xl text-sm transition-colors"
           >
             Clear All
           </button>
           <button
             onClick={saveAll}
             disabled={saving}
-            className="flex items-center gap-2 bg-pink-600 hover:bg-pink-500 disabled:bg-gray-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition-colors"
+            className="flex items-center gap-2 bg-pink-600 hover:bg-pink-500 disabled:bg-plum-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition-colors"
           >
             <Save size={16} /> {saving ? 'Saving...' : 'Save All Rave Prices'}
           </button>
@@ -158,14 +158,14 @@ export default function RavePricing({ onBack }: Props) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search items…"
-          className="w-full bg-gray-900 border border-gray-800 text-white text-sm rounded-xl px-4 py-2.5 mb-3 focus:outline-none focus:border-pink-500"
+          className="w-full bg-plum-900 border border-plum-800 text-white text-sm rounded-xl px-4 py-2.5 mb-3 focus:outline-none focus:border-pink-500"
         />
         <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
           {menuCategories.map((cat) => (
             <button
               key={cat}
               onClick={() => setFilterCat(cat)}
-              className={`px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${filterCat === cat ? 'bg-pink-600 text-white' : 'bg-gray-900 border border-gray-800 text-gray-400 hover:text-white'}`}
+              className={`px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${filterCat === cat ? 'bg-pink-600 text-white' : 'bg-plum-900 border border-plum-800 text-gray-400 hover:text-white'}`}
             >
               {cat}
             </button>
@@ -174,11 +174,11 @@ export default function RavePricing({ onBack }: Props) {
         {filtered.length === 0 ? (
           <div className="text-center py-12 text-gray-500">No menu items found</div>
         ) : (
-          <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
+          <div className="bg-plum-900 border border-plum-800 rounded-2xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-gray-800">
+                  <tr className="border-b border-plum-800">
                     <th className="text-left text-gray-400 text-xs uppercase tracking-wide px-4 py-3 font-medium">
                       Item
                     </th>
@@ -194,13 +194,13 @@ export default function RavePricing({ onBack }: Props) {
                   {filtered.map((item, idx) => (
                     <tr
                       key={item.id}
-                      className={`border-b border-gray-800 last:border-0 ${idx % 2 === 0 ? '' : 'bg-gray-800/30'}`}
+                      className={`border-b border-plum-800 last:border-0 ${idx % 2 === 0 ? '' : 'bg-plum-800/30'}`}
                     >
                       <td className="px-4 py-3">
                         <p className="text-white text-sm font-medium">{item.name}</p>
                         <p className="text-gray-500 text-xs">{item.menu_categories?.name}</p>
                       </td>
-                      <td className="px-4 py-3 text-amber-400 text-sm font-bold">
+                      <td className="px-4 py-3 text-brand-400 text-sm font-bold">
                         ₦{item.price.toLocaleString()}
                       </td>
                       <td className="px-4 py-3">
@@ -209,7 +209,7 @@ export default function RavePricing({ onBack }: Props) {
                           value={item.rave_price ?? ''}
                           onChange={(e) => setRavePrice(item.id, e.target.value)}
                           placeholder="—"
-                          className="w-28 bg-gray-800 border border-gray-700 text-white rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-pink-500 placeholder-gray-600"
+                          className="w-28 bg-plum-800 border border-plum-700 text-white rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-pink-500 placeholder-gray-600"
                         />
                       </td>
                     </tr>

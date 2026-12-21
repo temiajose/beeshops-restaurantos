@@ -81,9 +81,9 @@ const statusConfig = {
   },
   partial: {
     label: 'Partial',
-    color: 'text-amber-400',
-    bg: 'bg-amber-500/10',
-    border: 'border-amber-500/20',
+    color: 'text-brand-400',
+    bg: 'bg-brand-500/10',
+    border: 'border-brand-500/20',
   },
   paid: {
     label: 'Paid',
@@ -387,14 +387,14 @@ export default function Debtors({ onBack, embedded = false }: Props) {
   if (loading)
     return (
       <div className="flex items-center justify-center py-20">
-        <div className="text-amber-500 animate-pulse">Loading debtors...</div>
+        <div className="text-brand-500 animate-pulse">Loading debtors...</div>
       </div>
     )
 
   return (
-    <div className="min-h-full bg-gray-950">
+    <div className="min-h-full bg-plum-950">
       {!embedded && (
-        <div className="bg-gray-900 border-b border-gray-800 px-6 py-4 flex items-center justify-between">
+        <div className="bg-plum-900 border-b border-plum-800 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button onClick={onBack} className="text-gray-400 hover:text-white">
               <ArrowLeft size={20} />
@@ -409,7 +409,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
           {canEdit && (
             <button
               onClick={() => setShowAddModal(true)}
-              className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-black font-bold px-4 py-2 rounded-xl text-sm"
+              className="flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-bold px-4 py-2 rounded-xl text-sm"
             >
               <Plus size={16} /> Add Debtor
             </button>
@@ -419,7 +419,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4">
         {(['outstanding', 'partial', 'paid'] as const).map((s) => (
-          <div key={s} className="bg-gray-900 border border-gray-800 rounded-xl p-3 text-center">
+          <div key={s} className="bg-plum-900 border border-plum-800 rounded-xl p-3 text-center">
             <p className={`text-2xl font-bold ${statusConfig[s].color}`}>
               {filtered.filter((d) => d.status === s).length}
             </p>
@@ -438,7 +438,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
           {embedded && canEdit && (
             <button
               onClick={() => setShowAddModal(true)}
-              className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-black font-bold px-3 py-1.5 rounded-xl text-sm"
+              className="flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-bold px-3 py-1.5 rounded-xl text-sm"
             >
               <Plus size={14} /> Add
             </button>
@@ -450,7 +450,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name or phone..."
-            className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+            className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:border-brand-500"
           />
         </div>
         {/* Month filter */}
@@ -459,7 +459,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
             <button
               key={m}
               onClick={() => setOutstandingMonth(m)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium capitalize transition-colors ${outstandingMonth === m ? 'bg-amber-500 text-black' : 'bg-gray-900 border border-gray-800 text-gray-400'}`}
+              className={`px-3 py-1.5 rounded-xl text-xs font-medium capitalize transition-colors ${outstandingMonth === m ? 'bg-brand-500 text-black' : 'bg-plum-900 border border-plum-800 text-gray-400'}`}
             >
               {m === 'current' ? 'This Month' : m === 'previous' ? 'Prev Month' : 'Custom'}
             </button>
@@ -468,7 +468,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
             <div className="flex items-center gap-1">
               <button
                 onClick={() => navigateMonth(-1)}
-                className="p-1 rounded-lg bg-gray-800 text-gray-400 hover:text-white"
+                className="p-1 rounded-lg bg-plum-800 text-gray-400 hover:text-white"
               >
                 <ChevronLeft size={14} />
               </button>
@@ -477,7 +477,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
               </span>
               <button
                 onClick={() => navigateMonth(1)}
-                className="p-1 rounded-lg bg-gray-800 text-gray-400 hover:text-white"
+                className="p-1 rounded-lg bg-plum-800 text-gray-400 hover:text-white"
               >
                 <ChevronRight size={14} />
               </button>
@@ -489,7 +489,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
             <button
               key={s}
               onClick={() => setFilterStatus(s)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium capitalize transition-colors ${filterStatus === s ? 'bg-amber-500 text-black' : 'bg-gray-900 border border-gray-800 text-gray-400'}`}
+              className={`px-3 py-1.5 rounded-xl text-xs font-medium capitalize transition-colors ${filterStatus === s ? 'bg-brand-500 text-black' : 'bg-plum-900 border border-plum-800 text-gray-400'}`}
             >
               {s}
             </button>
@@ -513,7 +513,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
             return (
               <div
                 key={debtor.id}
-                className={`bg-gray-900 border rounded-2xl overflow-hidden ${overdue ? 'border-red-500/40' : 'border-gray-800'}`}
+                className={`bg-plum-900 border rounded-2xl overflow-hidden ${overdue ? 'border-red-500/40' : 'border-plum-800'}`}
               >
                 <div
                   className="p-4 cursor-pointer"
@@ -532,7 +532,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
                           </span>
                         )}
                         {debtor.debt_type && (
-                          <span className="text-xs px-2 py-0.5 rounded-lg bg-gray-800 text-gray-400">
+                          <span className="text-xs px-2 py-0.5 rounded-lg bg-plum-800 text-gray-400">
                             {debtTypeLabels[debtor.debt_type] || debtor.debt_type}
                           </span>
                         )}
@@ -571,9 +571,9 @@ export default function Debtors({ onBack, embedded = false }: Props) {
                         <span>Paid: ₦{(debtor.amount_paid || 0).toLocaleString()}</span>
                         <span>{pct}%</span>
                       </div>
-                      <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
+                      <div className="h-1.5 bg-plum-800 rounded-full overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all ${pct === 100 ? 'bg-green-500' : pct > 0 ? 'bg-amber-500' : 'bg-red-500'}`}
+                          className={`h-full rounded-full transition-all ${pct === 100 ? 'bg-green-500' : pct > 0 ? 'bg-brand-500' : 'bg-red-500'}`}
                           style={{ width: pct + '%' }}
                         />
                       </div>
@@ -599,22 +599,22 @@ export default function Debtors({ onBack, embedded = false }: Props) {
                   </div>
                 </div>
                 {isExpanded && (
-                  <div className="border-t border-gray-800">
+                  <div className="border-t border-plum-800">
                     {debtor.status !== 'paid' && canPay && (
-                      <div className="px-4 py-3 flex gap-2 border-b border-gray-800 flex-wrap">
+                      <div className="px-4 py-3 flex gap-2 border-b border-plum-800 flex-wrap">
                         <button
                           onClick={() => {
                             setShowPaymentModal(debtor)
                             setPayForm(blankPay)
                           }}
-                          className="flex-1 bg-amber-500 hover:bg-amber-400 text-black font-bold py-2 rounded-xl text-sm flex items-center justify-center gap-2 min-w-[120px]"
+                          className="flex-1 bg-brand-500 hover:bg-brand-400 text-black font-bold py-2 rounded-xl text-sm flex items-center justify-center gap-2 min-w-[120px]"
                         >
                           <Banknote size={15} /> Record Payment
                         </button>
                         <button
                           onClick={() => sendStatement(debtor.id, 'manual')}
                           disabled={sendingStatement === debtor.id}
-                          className="flex-1 bg-gray-800 hover:bg-gray-700 disabled:opacity-50 text-white font-bold py-2 rounded-xl text-sm flex items-center justify-center gap-2 min-w-[120px] transition-colors"
+                          className="flex-1 bg-plum-800 hover:bg-plum-700 disabled:opacity-50 text-white font-bold py-2 rounded-xl text-sm flex items-center justify-center gap-2 min-w-[120px] transition-colors"
                         >
                           {sendingStatement === debtor.id ? (
                             <>
@@ -637,7 +637,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
                       </div>
                     )}
                     {(debtor.notes || (debtor as any).order_id) && (
-                      <div className="px-4 py-3 border-b border-gray-800">
+                      <div className="px-4 py-3 border-b border-plum-800">
                         {debtor.notes && (
                           <p className="text-gray-500 text-xs flex items-start gap-2">
                             <FileText size={12} className="mt-0.5 shrink-0" />
@@ -645,7 +645,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
                           </p>
                         )}
                         {(debtor as any).order_id && debtorItems[(debtor as any).order_id] && (
-                          <p className="text-amber-400 text-xs mt-1">
+                          <p className="text-brand-400 text-xs mt-1">
                             Items: {debtorItems[(debtor as any).order_id].join(', ')}
                           </p>
                         )}
@@ -662,7 +662,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
                           {debtorPayments.map((pmt) => (
                             <div
                               key={pmt.id}
-                              className="flex items-center justify-between bg-gray-800 rounded-xl px-3 py-2"
+                              className="flex items-center justify-between bg-plum-800 rounded-xl px-3 py-2"
                             >
                               <div>
                                 <p className="text-white text-sm font-medium">
@@ -695,8 +695,8 @@ export default function Debtors({ onBack, embedded = false }: Props) {
 
       {showAddModal && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-900 rounded-2xl w-full max-w-md border border-gray-800 max-h-screen overflow-y-auto">
-            <div className="flex items-center justify-between p-5 border-b border-gray-800">
+          <div className="bg-plum-900 rounded-2xl w-full max-w-md border border-plum-800 max-h-screen overflow-y-auto">
+            <div className="flex items-center justify-between p-5 border-b border-plum-800">
               <h3 className="text-white font-bold">Add Debtor</h3>
               <button
                 onClick={() => setShowAddModal(false)}
@@ -713,7 +713,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
                 <input
                   value={form.name}
                   onChange={(e) => f({ name: e.target.value })}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500"
                   placeholder="Full name"
                 />
               </div>
@@ -724,7 +724,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
                 <input
                   value={form.phone}
                   onChange={(e) => f({ phone: e.target.value })}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500"
                   placeholder="08xxxxxxxxx"
                 />
               </div>
@@ -737,7 +737,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
                     <button
                       key={val}
                       onClick={() => f({ debt_type: val })}
-                      className={`py-2.5 rounded-xl text-xs font-medium border-2 transition-all ${form.debt_type === val ? 'border-amber-500 bg-amber-500/10 text-amber-400' : 'border-gray-700 bg-gray-800 text-gray-400'}`}
+                      className={`py-2.5 rounded-xl text-xs font-medium border-2 transition-all ${form.debt_type === val ? 'border-brand-500 bg-brand-500/10 text-brand-400' : 'border-plum-700 bg-plum-800 text-gray-400'}`}
                     >
                       {label}
                     </button>
@@ -752,7 +752,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
                   type="number"
                   value={form.credit_limit}
                   onChange={(e) => f({ credit_limit: e.target.value })}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500"
                   placeholder="0"
                 />
               </div>
@@ -764,7 +764,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
                   type="date"
                   value={form.due_date}
                   onChange={(e) => f({ due_date: e.target.value })}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500"
                 />
               </div>
               <div>
@@ -775,14 +775,14 @@ export default function Debtors({ onBack, embedded = false }: Props) {
                   value={form.notes}
                   onChange={(e) => f({ notes: e.target.value })}
                   rows={2}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500 resize-none text-sm"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 resize-none text-sm"
                   placeholder="Any additional notes..."
                 />
               </div>
               <button
                 onClick={saveDebtor}
                 disabled={saving}
-                className="w-full bg-amber-500 hover:bg-amber-400 disabled:bg-gray-700 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2"
+                className="w-full bg-brand-500 hover:bg-brand-400 disabled:bg-plum-700 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2"
               >
                 <Save size={16} />
                 {saving ? 'Saving...' : 'Save Debtor'}
@@ -794,8 +794,8 @@ export default function Debtors({ onBack, embedded = false }: Props) {
 
       {showPaymentModal && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-          <div className="bg-gray-900 rounded-2xl w-full max-w-sm border border-gray-800">
-            <div className="flex items-center justify-between p-5 border-b border-gray-800">
+          <div className="bg-plum-900 rounded-2xl w-full max-w-sm border border-plum-800">
+            <div className="flex items-center justify-between p-5 border-b border-plum-800">
               <div>
                 <h3 className="text-white font-bold">Record Payment</h3>
                 <p className="text-gray-400 text-xs mt-0.5">
@@ -819,7 +819,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
                   type="number"
                   value={payForm.amount}
                   onChange={(e) => pf({ amount: e.target.value })}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500"
                   placeholder="0"
                 />
               </div>
@@ -838,7 +838,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
                     <button
                       key={val}
                       onClick={() => pf({ payment_method: val })}
-                      className={`py-2.5 rounded-xl text-xs font-medium border-2 transition-all ${payForm.payment_method === val ? 'border-amber-500 bg-amber-500/10 text-amber-400' : 'border-gray-700 bg-gray-800 text-gray-400'}`}
+                      className={`py-2.5 rounded-xl text-xs font-medium border-2 transition-all ${payForm.payment_method === val ? 'border-brand-500 bg-brand-500/10 text-brand-400' : 'border-plum-700 bg-plum-800 text-gray-400'}`}
                     >
                       {label}
                     </button>
@@ -853,7 +853,7 @@ export default function Debtors({ onBack, embedded = false }: Props) {
                   <input
                     value={payForm.payment_reference}
                     onChange={(e) => pf({ payment_reference: e.target.value })}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500"
                     placeholder="Transaction reference"
                   />
                 </div>
@@ -865,14 +865,14 @@ export default function Debtors({ onBack, embedded = false }: Props) {
                 <input
                   value={payForm.notes}
                   onChange={(e) => pf({ notes: e.target.value })}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500"
                   placeholder="Optional"
                 />
               </div>
               <button
                 onClick={() => recordPayment(showPaymentModal)}
                 disabled={saving}
-                className="w-full bg-amber-500 hover:bg-amber-400 disabled:bg-gray-700 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2"
+                className="w-full bg-brand-500 hover:bg-brand-400 disabled:bg-plum-700 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2"
               >
                 <CreditCard size={16} />
                 {saving ? 'Saving...' : 'Confirm Payment'}

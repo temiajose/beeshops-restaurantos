@@ -194,7 +194,7 @@ export default function PrinterConfig({ onBack }: Props) {
   }
 
   return (
-    <div className="min-h-full bg-gray-950 p-6">
+    <div className="min-h-full bg-plum-950 p-6">
       <button
         onClick={onBack}
         className="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors"
@@ -214,8 +214,8 @@ export default function PrinterConfig({ onBack }: Props) {
         </div>
 
         {/* Receipt Printer */}
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 space-y-5">
-          <div className="bg-gray-800/50 rounded-lg p-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl p-5 space-y-5">
+          <div className="bg-plum-800/50 rounded-lg p-4">
             <p className="text-gray-300 text-sm font-medium mb-2">Receipt Printer</p>
             <ul className="text-gray-400 text-xs space-y-1.5">
               <li>• Receipts always print via browser print dialog (guaranteed)</li>
@@ -238,7 +238,7 @@ export default function PrinterConfig({ onBack }: Props) {
               value={serverUrl}
               onChange={(e) => setServerUrl(e.target.value)}
               placeholder="http://192.168.1.100:6543"
-              className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-amber-500 placeholder-gray-600"
+              className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-500 placeholder-gray-600"
             />
             <p className="text-gray-500 text-xs mt-1.5">
               The URL of your local print server (including port). Example:
@@ -250,7 +250,7 @@ export default function PrinterConfig({ onBack }: Props) {
             <button
               onClick={handleTest}
               disabled={testing || !serverUrl.trim()}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-800 border border-gray-700 text-white rounded-xl text-sm hover:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-plum-800 border border-plum-700 text-white rounded-xl text-sm hover:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {testing ? <Loader2 size={14} className="animate-spin" /> : <Wifi size={14} />}
               {testing ? 'Testing...' : 'Test Connection'}
@@ -271,7 +271,7 @@ export default function PrinterConfig({ onBack }: Props) {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-black font-semibold rounded-xl py-2.5 text-sm transition-colors disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-semibold rounded-xl py-2.5 text-sm transition-colors disabled:opacity-50"
           >
             <Save size={14} />
             {saving ? 'Saving...' : 'Save Receipt Printer'}
@@ -279,8 +279,8 @@ export default function PrinterConfig({ onBack }: Props) {
         </div>
 
         {/* Station Printers */}
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 space-y-5">
-          <div className="bg-gray-800/50 rounded-lg p-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl p-5 space-y-5">
+          <div className="bg-plum-800/50 rounded-lg p-4">
             <p className="text-gray-300 text-sm font-medium mb-2">Station Printers</p>
             <ul className="text-gray-400 text-xs space-y-1.5">
               <li>
@@ -313,14 +313,14 @@ export default function PrinterConfig({ onBack }: Props) {
                   setStationUrls((prev) => ({ ...prev, [station.key]: e.target.value }))
                 }
                 placeholder={`http://192.168.1.${station.key === 'kitchen' ? '101' : '102'}:6543`}
-                className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-amber-500 placeholder-gray-600"
+                className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-500 placeholder-gray-600"
               />
 
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => handleStationTest(station)}
                   disabled={stationTesting[station.key] || !stationUrls[station.key]?.trim()}
-                  className="flex items-center gap-2 px-3 py-1.5 bg-gray-800 border border-gray-700 text-white rounded-lg text-xs hover:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="flex items-center gap-2 px-3 py-1.5 bg-plum-800 border border-plum-700 text-white rounded-lg text-xs hover:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {stationTesting[station.key] ? (
                     <Loader2 size={12} className="animate-spin" />
@@ -359,7 +359,7 @@ export default function PrinterConfig({ onBack }: Props) {
           <button
             onClick={handleStationsSave}
             disabled={stationSaving}
-            className="w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-black font-semibold rounded-xl py-2.5 text-sm transition-colors disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-semibold rounded-xl py-2.5 text-sm transition-colors disabled:opacity-50"
           >
             <Save size={14} />
             {stationSaving ? 'Saving...' : 'Save Station Printers'}
@@ -367,8 +367,8 @@ export default function PrinterConfig({ onBack }: Props) {
         </div>
 
         {/* Station Modes */}
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 space-y-4">
-          <div className="bg-gray-800/50 rounded-lg p-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl p-5 space-y-4">
+          <div className="bg-plum-800/50 rounded-lg p-4">
             <p className="text-gray-300 text-sm font-medium mb-2">Station Output Modes</p>
             <ul className="text-gray-400 text-xs space-y-1.5">
               <li>
@@ -414,8 +414,8 @@ export default function PrinterConfig({ onBack }: Props) {
                     onClick={() => setStationModes((prev) => ({ ...prev, [station.key]: mode }))}
                     className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-medium border-2 transition-all ${
                       stationModes[station.key] === mode
-                        ? 'border-amber-500 bg-amber-500/10 text-amber-400'
-                        : 'border-gray-700 bg-gray-800 text-gray-500'
+                        ? 'border-brand-500 bg-brand-500/10 text-brand-400'
+                        : 'border-plum-700 bg-plum-800 text-gray-500'
                     }`}
                   >
                     {mode === 'display' && <Monitor size={12} />}
@@ -444,8 +444,8 @@ export default function PrinterConfig({ onBack }: Props) {
                       onClick={() => setPrintCopies((prev) => ({ ...prev, [station.key]: n }))}
                       className={`w-8 h-8 rounded-lg text-xs font-bold transition-all ${
                         printCopies[station.key] === n
-                          ? 'bg-amber-500 text-black'
-                          : 'bg-gray-800 text-gray-400 hover:text-white'
+                          ? 'bg-brand-500 text-black'
+                          : 'bg-plum-800 text-gray-400 hover:text-white'
                       }`}
                     >
                       {n}
@@ -486,7 +486,7 @@ export default function PrinterConfig({ onBack }: Props) {
               }
             }}
             disabled={modesSaving}
-            className="w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-black font-semibold rounded-xl py-2.5 text-sm transition-colors disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-semibold rounded-xl py-2.5 text-sm transition-colors disabled:opacity-50"
           >
             <Save size={14} />
             {modesSaving ? 'Saving...' : 'Save Station Modes'}
@@ -494,7 +494,7 @@ export default function PrinterConfig({ onBack }: Props) {
         </div>
 
         {/* One-click print server installer */}
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 space-y-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl p-5 space-y-4">
           <div>
             <p className="text-gray-300 text-sm font-medium mb-1">Print Server Installer</p>
             <p className="text-gray-500 text-xs">
@@ -514,7 +514,7 @@ export default function PrinterConfig({ onBack }: Props) {
           ].map((printer) => {
             const stateKey = `installer_ip_${printer.label}`
             return (
-              <div key={printer.label} className="bg-gray-800 rounded-xl p-4 space-y-3">
+              <div key={printer.label} className="bg-plum-800 rounded-xl p-4 space-y-3">
                 <div>
                   <p className="text-white text-sm font-medium">{printer.label}</p>
                   <p className="text-gray-500 text-[10px]">{printer.desc}</p>
@@ -524,7 +524,7 @@ export default function PrinterConfig({ onBack }: Props) {
                   type="text"
                   defaultValue={printer.defaultIp}
                   placeholder="Printer IP (e.g. 192.168.0.134)"
-                  className="w-full bg-gray-900 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500 font-mono"
+                  className="w-full bg-plum-900 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500 font-mono"
                 />
                 <button
                   onClick={() => {
@@ -735,7 +735,7 @@ http.createServer(async (req, res) => {
             )
           })}
 
-          <div className="bg-gray-800/50 rounded-lg p-3 space-y-1.5 text-gray-500 text-xs">
+          <div className="bg-plum-800/50 rounded-lg p-3 space-y-1.5 text-gray-500 text-xs">
             <p className="text-gray-400 font-medium">Instructions:</p>
             <ol className="list-decimal list-inside space-y-0.5">
               <li>Enter the printer IP for each POS computer above</li>
@@ -748,7 +748,7 @@ http.createServer(async (req, res) => {
             </ol>
             <p className="text-gray-600 mt-2">
               Requires{' '}
-              <a href="https://nodejs.org" target="_blank" className="text-amber-400 underline">
+              <a href="https://nodejs.org" target="_blank" className="text-brand-400 underline">
                 Node.js
               </a>{' '}
               installed on the POS computer.

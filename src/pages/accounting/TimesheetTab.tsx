@@ -59,11 +59,11 @@ export default function TimesheetTab() {
           value={date}
           max={todayStr()}
           onChange={(e) => setDate(e.target.value)}
-          className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+          className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
         />
         <button
           onClick={() => setDate(todayStr())}
-          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === todayStr() ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === todayStr() ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
         >
           Today
         </button>
@@ -73,7 +73,7 @@ export default function TimesheetTab() {
             d.setDate(d.getDate() - 1)
             setDate(d.toISOString().slice(0, 10))
           }}
-          className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white transition-colors"
+          className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white transition-colors"
         >
           Prev Day
         </button>
@@ -94,19 +94,19 @@ export default function TimesheetTab() {
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-amber-500">Loading...</div>
+        <div className="text-center py-12 text-brand-500">Loading...</div>
       ) : entries.length === 0 ? (
         <div className="text-center py-12">
-          <Clock size={32} className="text-gray-700 mx-auto mb-3" />
+          <Clock size={32} className="text-plum-700 mx-auto mb-3" />
           <p className="text-gray-500">
             No attendance records for {date === todayStr() ? 'today' : date}
           </p>
         </div>
       ) : (
-        <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl overflow-hidden">
           <table className="w-full text-xs">
             <thead>
-              <tr className="bg-gray-800 text-gray-400 uppercase tracking-wider">
+              <tr className="bg-plum-800 text-gray-400 uppercase tracking-wider">
                 <th className="text-left px-3 py-2">Staff</th>
                 <th className="text-left px-2 py-2">Role</th>
                 <th className="text-left px-2 py-2">Clock In</th>
@@ -126,7 +126,7 @@ export default function TimesheetTab() {
                 return (
                   <tr
                     key={e.id}
-                    className={`border-t border-gray-800/50 ${isActive ? 'bg-green-500/5' : ''}`}
+                    className={`border-t border-plum-800/50 ${isActive ? 'bg-green-500/5' : ''}`}
                   >
                     <td className="px-3 py-2.5 text-white font-medium">{e.staff_name}</td>
                     <td className="px-2 py-2.5 text-gray-500 capitalize">
@@ -142,7 +142,7 @@ export default function TimesheetTab() {
                         <span className="text-gray-300">{fmtTime(e.clock_out!)}</span>
                       )}
                     </td>
-                    <td className="px-2 py-2.5 text-right text-amber-400 font-medium">{hours}h</td>
+                    <td className="px-2 py-2.5 text-right text-brand-400 font-medium">{hours}h</td>
                     <td className="px-3 py-2.5 text-gray-500 text-[10px]">
                       {e.pos_machine || '—'}
                     </td>
@@ -151,11 +151,11 @@ export default function TimesheetTab() {
               })}
             </tbody>
             <tfoot>
-              <tr className="border-t-2 border-gray-700 bg-gray-800/50 text-sm font-bold">
+              <tr className="border-t-2 border-plum-700 bg-plum-800/50 text-sm font-bold">
                 <td className="px-3 py-2 text-white" colSpan={4}>
                   TOTAL
                 </td>
-                <td className="px-2 py-2 text-right text-amber-400">{totalHours}h</td>
+                <td className="px-2 py-2 text-right text-brand-400">{totalHours}h</td>
                 <td className="px-3 py-2"></td>
               </tr>
             </tfoot>

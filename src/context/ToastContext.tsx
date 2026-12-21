@@ -24,7 +24,7 @@ const ToastContext = createContext<ToastContextValue | null>(null)
 const STYLES: Record<ToastVariant, { border: string; bg: string; icon: string }> = {
   success: { border: 'border-green-500/50', bg: 'bg-green-500/10', icon: 'text-green-400' },
   error: { border: 'border-red-500/50', bg: 'bg-red-500/10', icon: 'text-red-400' },
-  warning: { border: 'border-amber-500/50', bg: 'bg-amber-500/10', icon: 'text-amber-400' },
+  warning: { border: 'border-brand-500/50', bg: 'bg-brand-500/10', icon: 'text-brand-400' },
   info: { border: 'border-blue-500/50', bg: 'bg-blue-500/10', icon: 'text-blue-400' },
 }
 

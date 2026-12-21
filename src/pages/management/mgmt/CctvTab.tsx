@@ -27,14 +27,14 @@ export default function CctvTab({ occupancy, alerts, shelfAlerts, onResolve }: P
     <div className="space-y-4">
       {/* Occupancy + alert count */}
       <div className="grid grid-cols-2 gap-3">
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
           <div className="inline-flex p-2 rounded-lg bg-purple-400/10 mb-2">
             <Activity size={16} className="text-purple-400" />
           </div>
           <p className="text-gray-400 text-xs">Live Occupancy</p>
           <p className="text-white text-2xl font-bold mt-0.5">{occupancy}</p>
         </div>
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
           <div
             className={`inline-flex p-2 rounded-lg mb-2 ${alerts.length > 0 ? 'bg-red-400/10' : 'bg-gray-400/10'}`}
           >
@@ -50,7 +50,7 @@ export default function CctvTab({ occupancy, alerts, shelfAlerts, onResolve }: P
       </div>
 
       {/* Active alerts */}
-      <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+      <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
         <p className="text-white font-semibold text-sm mb-3 flex items-center gap-2">
           <Camera size={14} className="text-purple-400" /> Active Alerts
         </p>
@@ -59,7 +59,7 @@ export default function CctvTab({ occupancy, alerts, shelfAlerts, onResolve }: P
         ) : (
           <div className="space-y-2">
             {alerts.map((alert) => (
-              <div key={alert.id} className="bg-gray-800 rounded-xl px-3 py-2.5">
+              <div key={alert.id} className="bg-plum-800 rounded-xl px-3 py-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
                     <p className="text-white text-xs font-medium">
@@ -100,7 +100,7 @@ export default function CctvTab({ occupancy, alerts, shelfAlerts, onResolve }: P
       </div>
 
       {/* Shelf alerts */}
-      <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+      <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
         <p className="text-white font-semibold text-sm mb-3">Bar Shelf Stock</p>
         {shelfAlerts.length === 0 ? (
           <p className="text-gray-500 text-sm text-center py-4">No shelf alerts today</p>
@@ -109,7 +109,7 @@ export default function CctvTab({ occupancy, alerts, shelfAlerts, onResolve }: P
             {shelfAlerts.map((e, i) => (
               <div
                 key={i}
-                className="flex items-center justify-between bg-gray-800 rounded-xl px-3 py-2"
+                className="flex items-center justify-between bg-plum-800 rounded-xl px-3 py-2"
               >
                 <div>
                   <p className="text-white text-xs capitalize">

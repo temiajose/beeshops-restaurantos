@@ -42,19 +42,19 @@ export default function CalendarTab({
         <div className="flex items-center gap-2">
           <button
             onClick={onPrev}
-            className="p-2 bg-gray-800 hover:bg-gray-700 rounded-xl text-gray-400"
+            className="p-2 bg-plum-800 hover:bg-plum-700 rounded-xl text-gray-400"
           >
             <ChevronLeft size={15} />
           </button>
           <button
             onClick={onToday}
-            className="text-xs bg-amber-500/10 border border-amber-500/30 text-amber-400 rounded-xl px-3 py-2"
+            className="text-xs bg-brand-500/10 border border-brand-500/30 text-brand-400 rounded-xl px-3 py-2"
           >
             Today
           </button>
           <button
             onClick={onNext}
-            className="p-2 bg-gray-800 hover:bg-gray-700 rounded-xl text-gray-400"
+            className="p-2 bg-plum-800 hover:bg-plum-700 rounded-xl text-gray-400"
           >
             <ChevronRight size={15} />
           </button>
@@ -63,7 +63,7 @@ export default function CalendarTab({
       <div className="flex items-center gap-4 mb-3 text-xs">
         {[
           { dot: 'bg-green-400', label: 'Available' },
-          { dot: 'bg-amber-400', label: 'Occupied' },
+          { dot: 'bg-brand-400', label: 'Occupied' },
           { dot: 'bg-blue-400', label: 'Reserved' },
         ].map((l) => (
           <div key={l.label} className="flex items-center gap-1.5">
@@ -84,7 +84,7 @@ export default function CalendarTab({
               return (
                 <div
                   key={d.toISOString()}
-                  className={`text-center py-1 rounded-lg text-xs ${isToday ? 'bg-amber-500 text-black font-bold' : 'text-gray-500'}`}
+                  className={`text-center py-1 rounded-lg text-xs ${isToday ? 'bg-brand-500 text-black font-bold' : 'text-gray-500'}`}
                 >
                   <p className="font-semibold">{d.getDate()}</p>
                   <p className="text-[9px]">{d.toLocaleDateString('en', { weekday: 'short' })}</p>
@@ -110,7 +110,7 @@ export default function CalendarTab({
                   <div
                     key={d.toISOString()}
                     title={stay ? stay.guest_name : 'Available'}
-                    className={`h-8 rounded border ${type === 'occupied' ? 'bg-amber-500/30 border-amber-500/40' : type === 'reserved' ? 'bg-blue-500/30 border-blue-500/40' : 'bg-green-500/20 border-green-500/20'} cursor-default`}
+                    className={`h-8 rounded border ${type === 'occupied' ? 'bg-brand-500/30 border-brand-500/40' : type === 'reserved' ? 'bg-blue-500/30 border-blue-500/40' : 'bg-green-500/20 border-green-500/20'} cursor-default`}
                   />
                 )
               })}

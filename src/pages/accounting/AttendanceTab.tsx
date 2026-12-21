@@ -97,26 +97,26 @@ export default function AttendanceTab() {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h3 className="text-white font-semibold text-sm flex items-center gap-2">
-            <Clock size={14} className="text-amber-400" /> Weekly Attendance
+            <Clock size={14} className="text-brand-400" /> Weekly Attendance
           </h3>
           <p className="text-gray-500 text-xs mt-0.5">{weekLabel}</p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={prevWeek}
-            className="text-gray-400 hover:text-white p-1.5 bg-gray-800 rounded-lg"
+            className="text-gray-400 hover:text-white p-1.5 bg-plum-800 rounded-lg"
           >
             <ChevronLeft size={16} />
           </button>
           <button
             onClick={thisWeek}
-            className="text-gray-400 hover:text-white text-xs px-3 py-1.5 bg-gray-800 rounded-lg"
+            className="text-gray-400 hover:text-white text-xs px-3 py-1.5 bg-plum-800 rounded-lg"
           >
             This Week
           </button>
           <button
             onClick={nextWeek}
-            className="text-gray-400 hover:text-white p-1.5 bg-gray-800 rounded-lg"
+            className="text-gray-400 hover:text-white p-1.5 bg-plum-800 rounded-lg"
           >
             <ChevronRight size={16} />
           </button>
@@ -124,12 +124,12 @@ export default function AttendanceTab() {
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-amber-500">Loading...</div>
+        <div className="text-center py-12 text-brand-500">Loading...</div>
       ) : (
-        <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden overflow-x-auto">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl overflow-hidden overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="bg-gray-800">
+              <tr className="bg-plum-800">
                 <th className="text-left px-3 py-2.5 text-gray-400 min-w-[150px]">Staff</th>
                 <th className="text-left px-1 py-2.5 text-gray-500 text-[10px] min-w-[60px]">
                   Role
@@ -155,7 +155,7 @@ export default function AttendanceTab() {
                   0
                 )
                 return (
-                  <tr key={staff.id} className="border-t border-gray-800/50 hover:bg-gray-800/30">
+                  <tr key={staff.id} className="border-t border-plum-800/50 hover:bg-plum-800/30">
                     <td className="px-3 py-2 text-white font-medium truncate max-w-[170px]">
                       {staff.name}
                     </td>
@@ -169,7 +169,7 @@ export default function AttendanceTab() {
                       return (
                         <td key={d} className="text-center px-1 py-2">
                           {isFuture ? (
-                            <span className="text-gray-700">·</span>
+                            <span className="text-plum-700">·</span>
                           ) : (
                             <div>
                               <span
@@ -189,7 +189,7 @@ export default function AttendanceTab() {
                     })}
                     <td className="text-center px-2 py-2">
                       <span
-                        className={`text-xs font-bold ${daysWorked >= 5 ? 'text-green-400' : daysWorked >= 3 ? 'text-amber-400' : 'text-red-400'}`}
+                        className={`text-xs font-bold ${daysWorked >= 5 ? 'text-green-400' : daysWorked >= 3 ? 'text-brand-400' : 'text-red-400'}`}
                       >
                         {daysWorked}/7
                       </span>

@@ -9,8 +9,8 @@ interface Props {
 export default function StayDetailModal({ stay, onClose }: Props) {
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-      <div className="bg-gray-900 rounded-2xl w-full max-w-sm border border-gray-800">
-        <div className="flex items-center justify-between p-5 border-b border-gray-800">
+      <div className="bg-plum-900 rounded-2xl w-full max-w-sm border border-plum-800">
+        <div className="flex items-center justify-between p-5 border-b border-plum-800">
           <h3 className="text-white font-bold">Guest Details</h3>
           <button onClick={onClose} className="text-gray-400 hover:text-white">
             <X size={20} />
@@ -38,14 +38,14 @@ export default function StayDetailModal({ stay, onClose }: Props) {
           ).map(([label, value]) => (
             <div
               key={label}
-              className="flex justify-between py-1 border-b border-gray-800 last:border-0"
+              className="flex justify-between py-1 border-b border-plum-800 last:border-0"
             >
               <span className="text-gray-500">{label}</span>
               <span className="text-white font-medium text-right">{value}</span>
             </div>
           ))}
           {stay.notes && (
-            <div className="bg-gray-800 rounded-xl p-3 text-xs text-gray-400">📝 {stay.notes}</div>
+            <div className="bg-plum-800 rounded-xl p-3 text-xs text-gray-400">📝 {stay.notes}</div>
           )}
         </div>
       </div>

@@ -202,7 +202,7 @@ async function sendDailyReport(res) {
     supabase.from('till_sessions').select('*, profiles(full_name)').gte('opened_at', start).lte('opened_at', end),
     supabase.from('payouts').select('*').gte('created_at', start).lte('created_at', end),
     supabase.from('attendance').select('*').eq('date', dateStr),
-    supabase.from('debtors').select('*').gt('balance', 0),
+    supabase.from('debtors').select('*').gt('current_balance', 0),
     supabase.from('inventory').select('*').eq('is_active', true),
     supabase.from('room_stays').select('*').gte('created_at', start).lte('created_at', end),
     supabase.from('reservations').select('*').gte('created_at', start).lte('created_at', end),
@@ -236,9 +236,9 @@ async function sendDailyReport(res) {
   const clockedIn   = (attendance || []).length
   const openShifts  = (attendance || []).filter(a => !a.clock_out).length
 
-  const totalDebt  = (debtors || []).reduce((s, d) => s + (d.balance || 0), 0)
+  const totalDebt  = (debtors || []).reduce((s, d) => s + (d.current_balance || 0), 0)
   const newDebtors = (debtors || []).filter(d => new Date(d.created_at) >= new Date(start) && new Date(d.created_at) <= new Date(end))
-  const newDebtAmt = newDebtors.reduce((s, d) => s + (d.balance || 0), 0)
+  const newDebtAmt = newDebtors.reduce((s, d) => s + (d.current_balance || 0), 0)
   const overdue    = (debtors || []).filter(d => {
     const ref = d.last_payment_date ? new Date(d.last_payment_date) : new Date(d.created_at)
     return (Date.now() - ref.getTime()) / 86400000 > 30
@@ -282,13 +282,12 @@ async function sendDailyReport(res) {
 async function sendWeeklyReport(res) {
   const { start, end, label, short } = getWeekWindowWAT()
 
-  const [orders, orderItems, returnsLog, payouts, attendance, debtors, inventory, roomStays, reservations] = await Promise.all([
+  const [orders, orderItems, returnsLog, payouts, debtors, inventory, roomStays, reservations] = await Promise.all([
     supabase.from('orders').select('*, profiles(full_name), tables(name, table_categories(name)), covers, order_items(total_price, return_requested, return_accepted, status)').gte('created_at', start).lte('created_at', end),
     supabase.from('order_items').select('*, menu_items(name, menu_categories(name))').gte('created_at', start).lte('created_at', end).neq('status', 'cancelled'),
     supabase.from('returns_log').select('*').gte('requested_at', start).lte('requested_at', end),
     supabase.from('payouts').select('*').gte('created_at', start).lte('created_at', end),
-    supabase.from('attendance').select('*'),
-    supabase.from('debtors').select('*').gt('balance', 0),
+    supabase.from('debtors').select('*').gt('current_balance', 0),
     supabase.from('inventory').select('*').eq('is_active', true),
     supabase.from('room_stays').select('*').gte('created_at', start).lte('created_at', end),
     supabase.from('reservations').select('*').gte('created_at', start).lte('created_at', end),
@@ -309,7 +308,7 @@ async function sendWeeklyReport(res) {
   const acceptedReturns = (returnsLog?.data || []).filter(r => ['accepted','bar_accepted','kitchen_accepted','griller_accepted'].includes(r.status))
   const totalReturnVal  = acceptedReturns.reduce((s, r) => s + (r.item_total || 0), 0)
 
-  const totalDebt  = (debtors?.data || []).reduce((s, d) => s + (d.balance || 0), 0)
+  const totalDebt  = (debtors?.data || []).reduce((s, d) => s + (d.current_balance || 0), 0)
   const overdue    = (debtors?.data || []).filter(d => {
     const ref = d.last_payment_date ? new Date(d.last_payment_date) : new Date(d.created_at)
     return (Date.now() - ref.getTime()) / 86400000 > 30
@@ -434,7 +433,7 @@ function buildDailyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookR
     ${newDebtors.length > 0 ? `<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:12px 16px;margin-top:10px;"><span style="color:#ea580c;font-weight:700;font-size:12px;">⚠️ ${newDebtors.length} new credit account(s) today — ${fmt(newDebtAmt)} added.</span></div>` : ''}
     ${overdue.length > 0 ? `<div style="margin-top:10px;">${buildTable(
       [{ label: 'Name' }, { label: 'Phone' }, { label: 'Balance', right: true }],
-      overdue.slice(0,5).map(d => [d.name||'—', d.phone||'—', fmt(d.balance)])
+      overdue.slice(0,5).map(d => [d.name||'—', d.phone||'—', fmt(d.current_balance)])
     )}</div>` : ''}
   `, '#ef4444')}
 
@@ -516,7 +515,7 @@ function buildWeeklyHtml({ label, short, grandTotal, totalRev, roomRevenue, nook
     ${kpiRow([kpiBox('Total Outstanding', fmt(totalDebt), '#dc2626'), kpiBox('Active Accounts', (debtors?.data || debtors || []).length), kpiBox('Overdue 30+ days', overdue.length, overdue.length > 0 ? '#dc2626' : '#059669')])}
     ${overdue.length > 0 ? `<div style="margin-top:10px;">${buildTable(
       [{ label: 'Name' }, { label: 'Phone' }, { label: 'Balance', right: true }],
-      overdue.slice(0, 5).map(d => [d.name||'—', d.phone||'—', fmt(d.balance)])
+      overdue.slice(0, 5).map(d => [d.name||'—', d.phone||'—', fmt(d.current_balance)])
     )}</div>` : ''}
   `, '#ef4444') : ''}
 

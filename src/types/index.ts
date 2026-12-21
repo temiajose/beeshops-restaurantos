@@ -259,11 +259,6 @@ export interface GeofenceResult {
   location: { lat: number; lng: number } | null
 }
 
-export interface SyncStatus {
-  status: 'online' | 'offline' | 'syncing' | 'partial'
-  pending: number
-}
-
 // ─── Audit helper params ──────────────────────────────────────────────────
 
 export interface AuditParams {

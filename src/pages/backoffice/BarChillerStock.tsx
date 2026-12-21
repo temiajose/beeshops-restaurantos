@@ -72,19 +72,19 @@ function Stepper({
       <div className="flex items-center gap-1">
         <button
           onClick={() => onChange(Math.max(0, value - 1))}
-          className="w-9 h-9 rounded-lg bg-gray-700 hover:bg-gray-600 active:scale-95 flex items-center justify-center text-white transition-all"
+          className="w-9 h-9 rounded-lg bg-plum-700 hover:bg-gray-600 active:scale-95 flex items-center justify-center text-white transition-all"
         >
           <Minus size={16} />
         </button>
         <button
           onClick={() => setShowPicker(!showPicker)}
-          className={`w-12 h-9 rounded-lg bg-gray-800 border border-gray-700 flex items-center justify-center text-sm font-bold ${color} hover:border-amber-500 transition-colors`}
+          className={`w-12 h-9 rounded-lg bg-plum-800 border border-plum-700 flex items-center justify-center text-sm font-bold ${color} hover:border-brand-500 transition-colors`}
         >
           {value}
         </button>
         <button
           onClick={() => onChange(value + 1)}
-          className="w-9 h-9 rounded-lg bg-gray-700 hover:bg-gray-600 active:scale-95 flex items-center justify-center text-white transition-all"
+          className="w-9 h-9 rounded-lg bg-plum-700 hover:bg-gray-600 active:scale-95 flex items-center justify-center text-white transition-all"
         >
           <Plus size={16} />
         </button>
@@ -98,7 +98,7 @@ function Stepper({
           }}
           onBlur={() => setShowPicker(false)}
           autoFocus
-          className="w-20 bg-gray-800 border border-amber-500 text-white rounded-lg px-2 py-1 text-sm text-center focus:outline-none"
+          className="w-20 bg-plum-800 border border-brand-500 text-white rounded-lg px-2 py-1 text-sm text-center focus:outline-none"
         >
           {Array.from({ length: 501 }, (_, i) => (
             <option key={i} value={i}>
@@ -408,7 +408,6 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
 
   useVisibilityInterval(
     async () => {
-      if (!navigator.onLine) return
       for (const [name, entry] of Object.entries(stockData)) {
         if (!entry.id) continue
         const posSold = soldMap[name] || 0
@@ -615,10 +614,10 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
   }))
 
   return (
-    <div className="min-h-full bg-gray-950">
+    <div className="min-h-full bg-plum-950">
       {/* Header */}
       {!embedded && (
-        <div className="bg-gray-900 border-b border-gray-800 px-4 py-3 flex items-center gap-3">
+        <div className="bg-plum-900 border-b border-plum-800 px-4 py-3 flex items-center gap-3">
           <button onClick={onBack} className="text-gray-400 hover:text-white">
             <ArrowLeft size={20} />
           </button>
@@ -630,12 +629,12 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search drink…"
-            className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500 w-48"
+            className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500 w-48"
           />
           {isManager && (
             <button
               onClick={handleAddItem}
-              className="flex items-center gap-1 text-sm bg-gray-800 border border-gray-700 text-white px-3 py-2 rounded-xl hover:border-amber-500"
+              className="flex items-center gap-1 text-sm bg-plum-800 border border-plum-700 text-white px-3 py-2 rounded-xl hover:border-brand-500"
             >
               <PlusCircle size={16} /> Add Item
             </button>
@@ -645,7 +644,7 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
             value={date}
             max={todayStr()}
             onChange={(e) => setDate(e.target.value)}
-            className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+            className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
           />
         </div>
       )}
@@ -657,7 +656,7 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
             value={date}
             max={todayStr()}
             onChange={(e) => setDate(e.target.value)}
-            className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+            className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
           />
           <button onClick={() => loadEntries(date)} className="text-gray-400 hover:text-white p-2">
             <RefreshCw size={16} />
@@ -673,12 +672,12 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
             { label: 'Received', value: totalReceived, color: 'text-green-400' },
             { label: 'Sold (POS)', value: totalSold, color: 'text-blue-400' },
             { label: 'Void', value: totalVoid, color: 'text-red-400' },
-            { label: 'Pending', value: totalPendingVoid, color: 'text-amber-400' },
+            { label: 'Pending', value: totalPendingVoid, color: 'text-brand-400' },
             { label: 'Closing', value: totalClosing, color: 'text-cyan-400' },
           ].map(({ label, value, color }) => (
             <div
               key={label}
-              className="bg-gray-900 border border-gray-800 rounded-xl p-2.5 text-center"
+              className="bg-plum-900 border border-plum-800 rounded-xl p-2.5 text-center"
             >
               <p className={`text-lg font-bold ${color}`}>{value}</p>
               <p className="text-gray-500 text-[9px] uppercase tracking-wider">{label}</p>
@@ -691,7 +690,7 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
           <button
             onClick={handleSaveAll}
             disabled={saving}
-            className="w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-black font-bold rounded-xl py-3 text-sm mb-4 transition-colors sticky top-0 z-10"
+            className="w-full flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-400 disabled:opacity-50 text-black font-bold rounded-xl py-3 text-sm mb-4 transition-colors sticky top-0 z-10"
           >
             <Save size={16} /> {saving ? 'Saving...' : 'Save All Changes'}
           </button>
@@ -699,10 +698,10 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
 
         {/* Drink list */}
         {loading ? (
-          <div className="text-center py-16 text-amber-500">Loading drinks...</div>
+          <div className="text-center py-16 text-brand-500">Loading drinks...</div>
         ) : drinks.length === 0 ? (
           <div className="text-center py-16">
-            <Beer size={32} className="text-gray-700 mx-auto mb-3" />
+            <Beer size={32} className="text-plum-700 mx-auto mb-3" />
             <p className="text-gray-500">No bar drinks found in menu</p>
           </div>
         ) : (
@@ -725,18 +724,18 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
               return (
                 <div
                   key={drink.name}
-                  className={`bg-gray-900 border rounded-xl overflow-hidden ${
+                  className={`bg-plum-900 border rounded-xl overflow-hidden ${
                     hasActivity && variance > 2
                       ? 'border-red-500/40'
                       : hasActivity && variance > 0.5
-                        ? 'border-amber-500/30'
-                        : 'border-gray-800'
+                        ? 'border-brand-500/30'
+                        : 'border-plum-800'
                   }`}
                 >
                   {/* Collapsed row — item name + key numbers + expand */}
                   <button
                     onClick={() => setExpanded(isExpanded ? null : drink.name)}
-                    className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-gray-800/50 transition-colors"
+                    className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-plum-800/50 transition-colors"
                   >
                     <div className="flex-1 min-w-0">
                       <p className="text-white text-sm font-semibold truncate">{drink.name}</p>
@@ -759,14 +758,14 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
 
                   {/* Expanded — stepper controls */}
                   {isExpanded && (
-                    <div className="px-4 pb-4 pt-2 border-t border-gray-800 space-y-4">
+                    <div className="px-4 pb-4 pt-2 border-t border-plum-800 space-y-4">
                       {/* Steppers row */}
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 justify-items-center">
                         <div className="flex flex-col items-center gap-1">
                           <span className="text-gray-500 text-[9px] uppercase tracking-wider">
                             Opening
                           </span>
-                          <div className="w-12 h-9 rounded-lg bg-gray-800 border border-gray-700 flex items-center justify-center text-sm font-bold text-white">
+                          <div className="w-12 h-9 rounded-lg bg-plum-800 border border-plum-700 flex items-center justify-center text-sm font-bold text-white">
                             {drink.opening_qty}
                           </div>
                           <span className="text-gray-600 text-[8px]">auto from yesterday</span>
@@ -783,7 +782,7 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
                             <span className="text-gray-500 text-[9px] uppercase tracking-wider">
                               Received
                             </span>
-                            <div className="w-12 h-9 rounded-lg bg-gray-800 border border-gray-700 flex items-center justify-center text-sm font-bold text-green-400">
+                            <div className="w-12 h-9 rounded-lg bg-plum-800 border border-plum-700 flex items-center justify-center text-sm font-bold text-green-400">
                               {drink.received_qty}
                             </div>
                             <span className="text-gray-600 text-[8px]">from store</span>
@@ -799,7 +798,7 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
                           <span className="text-gray-500 text-[9px] uppercase tracking-wider">
                             Closing
                           </span>
-                          <div className="w-12 h-9 rounded-lg bg-gray-800 border border-gray-700 flex items-center justify-center text-sm font-bold text-cyan-400">
+                          <div className="w-12 h-9 rounded-lg bg-plum-800 border border-plum-700 flex items-center justify-center text-sm font-bold text-cyan-400">
                             {effectiveClosing}
                           </div>
                           <span className="text-gray-600 text-[8px]">auto-computed</span>
@@ -807,7 +806,7 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
                       </div>
 
                       {/* Sold (auto) */}
-                      <div className="flex items-center justify-between bg-gray-800 rounded-lg px-3 py-2">
+                      <div className="flex items-center justify-between bg-plum-800 rounded-lg px-3 py-2">
                         <span className="text-gray-400 text-xs">Sold (from POS)</span>
                         <span className="text-blue-400 text-sm font-bold">{sold}</span>
                       </div>
@@ -828,7 +827,7 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
                       )}
 
                       {/* Formula breakdown */}
-                      <div className="flex items-center justify-between bg-gray-800 rounded-lg px-3 py-2">
+                      <div className="flex items-center justify-between bg-plum-800 rounded-lg px-3 py-2">
                         <span className="text-gray-400 text-xs">
                           Closing = Open + Rcvd − Sold − Void
                         </span>
@@ -839,12 +838,12 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
                       </div>
 
                       {pendingVoid > 0 && (
-                        <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
-                          <p className="text-amber-400 text-xs font-medium">
+                        <div className="bg-brand-500/10 border border-brand-500/20 rounded-lg px-3 py-2">
+                          <p className="text-brand-400 text-xs font-medium">
                             {pendingVoid} pending void{pendingVoid > 1 ? 's' : ''} awaiting
                             management approval
                           </p>
-                          <p className="text-amber-400/70 text-xs mt-0.5">
+                          <p className="text-brand-400/70 text-xs mt-0.5">
                             Stock stays in chiller until management approves the void.
                           </p>
                         </div>
@@ -853,7 +852,7 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
                       {isManager && (
                         <button
                           onClick={() => handleDelete(drink.name)}
-                          className="w-full flex items-center justify-center gap-2 bg-gray-800 border border-red-600/40 text-red-300 rounded-lg py-2 text-xs hover:bg-red-900/20 transition-colors"
+                          className="w-full flex items-center justify-center gap-2 bg-plum-800 border border-red-600/40 text-red-300 rounded-lg py-2 text-xs hover:bg-red-900/20 transition-colors"
                         >
                           <Trash2 size={14} /> Delete entry
                         </button>
@@ -875,8 +874,8 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
                               }}
                               className={`px-2.5 py-1 rounded-lg text-xs transition-colors ${
                                 (stockData[drink.name]?.note || '').includes(preset)
-                                  ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                                  : 'bg-gray-800 text-gray-400 hover:text-white'
+                                  ? 'bg-brand-500/20 text-brand-400 border border-brand-500/30'
+                                  : 'bg-plum-800 text-gray-400 hover:text-white'
                               }`}
                             >
                               {preset}
@@ -884,8 +883,8 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
                           ))}
                         </div>
                         {stockData[drink.name]?.note && (
-                          <div className="flex items-center justify-between bg-gray-800 rounded-lg px-3 py-2">
-                            <span className="text-amber-400 text-xs italic flex-1">
+                          <div className="flex items-center justify-between bg-plum-800 rounded-lg px-3 py-2">
+                            <span className="text-brand-400 text-xs italic flex-1">
                               {stockData[drink.name].note}
                             </span>
                             <button

@@ -245,19 +245,19 @@ export default function BarIssueLogTab() {
             value={date}
             max={todayWAT()}
             onChange={(e) => setDate(e.target.value)}
-            className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+            className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
           />
-          <div className="bg-gray-900 border border-gray-800 rounded-xl px-4 py-2">
-            <p className="text-amber-400 text-lg font-bold">{totalIssuedQty}</p>
+          <div className="bg-plum-900 border border-plum-800 rounded-xl px-4 py-2">
+            <p className="text-brand-400 text-lg font-bold">{totalIssuedQty}</p>
             <p className="text-gray-500 text-[10px] uppercase tracking-wider">qty issued</p>
           </div>
-          <div className="bg-gray-900 border border-gray-800 rounded-xl px-4 py-2">
+          <div className="bg-plum-900 border border-plum-800 rounded-xl px-4 py-2">
             <p className="text-red-400 text-lg font-bold">{totalReturnedQty}</p>
             <p className="text-gray-500 text-[10px] uppercase tracking-wider">qty returned</p>
           </div>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl p-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl p-4">
           <div className="mb-4">
             <p className="text-white text-sm font-semibold">Waitron Issue Log</p>
             <p className="text-gray-500 text-xs">
@@ -266,8 +266,8 @@ export default function BarIssueLogTab() {
           </div>
 
           {!issueLogAvailable ? (
-            <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
-              <p className="text-amber-400 text-xs font-medium">
+            <div className="bg-brand-500/10 border border-brand-500/20 rounded-lg px-3 py-2">
+              <p className="text-brand-400 text-xs font-medium">
                 `bar_issue_log` is not in the database yet.
               </p>
             </div>
@@ -290,7 +290,7 @@ export default function BarIssueLogTab() {
                 return (
                   <div
                     key={waitronName}
-                    className="bg-gray-800/60 border border-gray-800 rounded-xl"
+                    className="bg-plum-800/60 border border-plum-800 rounded-xl"
                   >
                     <button
                       onClick={() =>
@@ -321,7 +321,7 @@ export default function BarIssueLogTab() {
                       </div>
                     </button>
                     {isOpen && (
-                      <div className="divide-y divide-gray-800 border-t border-gray-800">
+                      <div className="divide-y divide-plum-800 border-t border-plum-800">
                         {entries.map((entry) => (
                           <div key={entry.id} className="px-3 py-2">
                             <div className="flex items-start justify-between gap-3">
@@ -348,7 +348,7 @@ export default function BarIssueLogTab() {
                               <div className="text-right shrink-0">
                                 <p
                                   className={`text-sm font-bold ${
-                                    entry.kind === 'returned' ? 'text-red-400' : 'text-amber-400'
+                                    entry.kind === 'returned' ? 'text-red-400' : 'text-brand-400'
                                   }`}
                                 >
                                   ₦{(entry.total_price || 0).toLocaleString()}

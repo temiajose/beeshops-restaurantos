@@ -3,7 +3,6 @@ import { supabase } from '../../lib/supabase'
 import { audit } from '../../lib/audit'
 import { useAuth } from '../../context/AuthContext'
 import { sendPushToStaff } from '../../hooks/usePushNotifications'
-import { offlineUpdateNoReturn } from '../../lib/offlineWrite'
 import {
   X,
   Banknote,
@@ -15,6 +14,7 @@ import {
   Printer,
 } from 'lucide-react'
 import ReceiptModal from './ReceiptModal'
+import BrandLogo from '../../components/BrandLogo'
 import type { Table, Profile, ItemDestination } from '../../types'
 import { useToast } from '../../context/ToastContext'
 import { buildOrderTicketHTML, type TicketItem } from '../../lib/orderTicket'
@@ -893,82 +893,68 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
       toast.warning('Insufficient Cash', 'Cash tendered is less than amount due')
       return
     }
-    const newPayment: SplitPayment = {
-      person: currentSplitPerson + 1,
-      total: personTotal,
-      method: splitPayMethod,
-      items: getPersonItems(currentSplitPerson).map((i) => i.menu_items?.name || 'Item'),
-      change: splitPayMethod === 'cash' ? parseFloat(splitCash) - personTotal : 0,
-    }
-    const updatedPayments = [...splitPayments, newPayment]
-    setSplitPayments(updatedPayments)
-    setSplitCash('')
-    const paidPeople = updatedPayments.map((p) => p.person)
-    const allPeople = Array.from({ length: numPeople }, (_, i) => i + 1)
-    if (allPeople.every((p) => paidPeople.includes(p))) {
-      const primaryMethod = updatedPayments[0].method
-      if (!navigator.onLine) {
-        const closedAt = new Date().toISOString()
-        await offlineUpdateNoReturn('orders', order.id, {
-          status: 'paid',
-          payment_method: primaryMethod,
-          closed_at: closedAt,
-          total_amount: total,
-          notes:
-            (order.notes || '') +
-            ' [Split: ' +
-            updatedPayments.map((p) => 'P' + p.person + '=' + p.method).join(', ') +
-            ']',
-        } as any)
-        // Do not auto-deliver station items on payment.
-        // Stations (kitchen/grill/bar/mixologist/etc) control readiness, and waitron can mark served.
-        await offlineUpdateNoReturn('tables', table.id, {
-          status: 'available',
-          assigned_staff: null,
-        } as any)
+    if (processing) return
+    setProcessing(true)
+    try {
+      const newPayment: SplitPayment = {
+        person: currentSplitPerson + 1,
+        total: personTotal,
+        method: splitPayMethod,
+        items: getPersonItems(currentSplitPerson).map((i) => i.menu_items?.name || 'Item'),
+        change: splitPayMethod === 'cash' ? parseFloat(splitCash) - personTotal : 0,
+      }
+      const updatedPayments = [...splitPayments, newPayment]
+      const paidPeople = updatedPayments.map((p) => p.person)
+      const allPeople = Array.from({ length: numPeople }, (_, i) => i + 1)
+      if (allPeople.every((p) => paidPeople.includes(p))) {
+        const primaryMethod = updatedPayments[0].method
+        const { error: splitErr } = await supabase
+          .from('orders')
+          .update({
+            status: 'paid',
+            payment_method: primaryMethod,
+            closed_at: new Date().toISOString(),
+            notes:
+              (order.notes || '') +
+              ' [Split: ' +
+              updatedPayments.map((p) => 'P' + p.person + '=' + p.method).join(', ') +
+              ']',
+          })
+          .eq('id', order.id)
+        if (splitErr) throw splitErr
+        // Do not auto-deliver station items on payment. Stations manage acceptance/ready.
+        await supabase
+          .from('tables')
+          .update({ status: 'available', assigned_staff: null })
+          .eq('id', table.id)
+        await audit({
+          action: 'ORDER_PAID',
+          entity: 'order',
+          entityId: order.id,
+          entityName: 'Order #' + (order.id || '').slice(0, 8),
+          newValue: {
+            total: order.total_amount,
+            payment_method: 'split',
+            splits: updatedPayments.length,
+          },
+          performer: profile as Profile,
+        })
+        setSplitPayments(updatedPayments)
+        setSplitCash('')
         setPaidOrder({ ...order, payment_method: 'split' })
         setSuccess(true)
         setShowReceipt(true)
-        toast.success('Offline Payment', 'Saved offline. Will sync when internet returns.')
-        return
+      } else {
+        setSplitPayments(updatedPayments)
+        setSplitCash('')
+        const nextPerson = allPeople.find((p) => !paidPeople.includes(p))!
+        setCurrentSplitPerson(nextPerson - 1)
+        setSplitPayMethod('cash')
       }
-      await supabase
-        .from('orders')
-        .update({
-          status: 'paid',
-          payment_method: primaryMethod,
-          closed_at: new Date().toISOString(),
-          notes:
-            (order.notes || '') +
-            ' [Split: ' +
-            updatedPayments.map((p) => 'P' + p.person + '=' + p.method).join(', ') +
-            ']',
-        })
-        .eq('id', order.id)
-      // Do not auto-deliver station items on payment. Stations manage acceptance/ready.
-      await supabase
-        .from('tables')
-        .update({ status: 'available', assigned_staff: null })
-        .eq('id', table.id)
-      await audit({
-        action: 'ORDER_PAID',
-        entity: 'order',
-        entityId: order.id,
-        entityName: 'Order #' + (order.id || '').slice(0, 8),
-        newValue: {
-          total: order.total_amount,
-          payment_method: 'split',
-          splits: updatedPayments.length,
-        },
-        performer: profile as Profile,
-      })
-      setPaidOrder({ ...order, payment_method: 'split' })
-      setSuccess(true)
-      setShowReceipt(true)
-    } else {
-      const nextPerson = allPeople.find((p) => !paidPeople.includes(p))!
-      setCurrentSplitPerson(nextPerson - 1)
-      setSplitPayMethod('cash')
+    } catch (err) {
+      toast.error('Split Payment Failed', (err as { message?: string })?.message || 'Please retry.')
+    } finally {
+      setProcessing(false)
     }
   }
 
@@ -978,43 +964,9 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
       return
     }
     setProcessing(true)
+    // The reconciled server total is what every later write must use
+    let effectiveTotal = total
     try {
-      if (!navigator.onLine) {
-        if (paymentMethod === 'credit') {
-          toast.error('Offline', 'Credit payments require internet. Use cash/card/transfer.')
-          return
-        }
-
-        const resolvedMethod =
-          paymentMethod === 'transfer'
-            ? `transfer:${bankAccounts.find((b) => b.id === selectedBankId)?.bank_name || 'Bank Transfer'}`
-            : paymentMethod === 'cash+transfer'
-              ? `cash+transfer:${parseFloat(cashSplit || '0')}+${parseFloat(secondarySplit || '0')}`
-              : paymentMethod === 'cash+card'
-                ? `cash+card:${parseFloat(cashSplit || '0')}+${parseFloat(secondarySplit || '0')}`
-                : paymentMethod
-
-        const closedAt = new Date().toISOString()
-        await offlineUpdateNoReturn('orders', order.id, {
-          status: 'paid',
-          payment_method: resolvedMethod,
-          closed_at: closedAt,
-          total_amount: total,
-        } as any)
-
-        // Do not auto-deliver station items on payment.
-        await offlineUpdateNoReturn('tables', table.id, {
-          status: 'available',
-          assigned_staff: null,
-        } as any)
-
-        setPaidOrder({ ...order, payment_method: resolvedMethod } as typeof order)
-        setSuccess(true)
-        setShowReceipt(true)
-        toast.success('Offline Payment', 'Saved offline. Will sync when internet returns.')
-        return
-      }
-
       // Verify total against server-side order_items sum before processing
       // Excludes accepted-returned items from the billable total
       const { data: serverItems } = await supabase
@@ -1031,6 +983,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
           // Update order total to reflect actual billable amount
           await supabase.from('orders').update({ total_amount: serverTotal }).eq('id', order.id)
           setOrder({ ...order, total_amount: serverTotal })
+          effectiveTotal = serverTotal
         }
       }
 
@@ -1046,29 +999,11 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
           })
           .eq('id', order.id)
         if (creditOrderErr) throw creditOrderErr
-        await supabase
-          .from('order_items')
-          .update({ status: 'delivered' })
-          .eq('order_id', order.id)
-          .neq('destination', 'bar')
+        // Do not auto-deliver station items on payment. Stations manage acceptance/ready.
         await supabase
           .from('tables')
           .update({ status: 'available', assigned_staff: null })
           .eq('id', table.id)
-        // Deduplicate debtors — match by phone first, then name
-        const { data: _existingDebtors } = await (debtorPhone
-          ? supabase
-              .from('debtors')
-              .select('id, current_balance')
-              .eq('phone', debtorPhone)
-              .eq('is_active', true)
-              .limit(1)
-          : supabase
-              .from('debtors')
-              .select('id, current_balance')
-              .ilike('name', debtorName)
-              .eq('is_active', true)
-              .limit(1))
         // Always create a separate entry for each credit order — never lump
         await supabase.from('debtors').insert({
           id: crypto.randomUUID(),
@@ -1077,8 +1012,8 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
           phone: debtorPhone,
           debt_type: 'credit_order',
           order_id: order.id,
-          credit_limit: total,
-          current_balance: total,
+          credit_limit: effectiveTotal,
+          current_balance: effectiveTotal,
           amount_paid: 0,
           status: 'outstanding',
           is_active: true,
@@ -1092,17 +1027,15 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
           entity: 'order',
           entityId: order.id,
           entityName: 'Order #' + (order.id || '').slice(0, 8),
-          newValue: { total: order.total_amount, payment_method: paymentMethod },
+          newValue: { total: effectiveTotal, payment_method: paymentMethod },
           performer: profile as Profile,
         })
-        setPaidOrder({ ...order, payment_method: 'credit' })
+        setPaidOrder({ ...order, total_amount: effectiveTotal, payment_method: 'credit' })
         setSuccess(true)
         setShowReceipt(true)
         setProcessing(false)
         return
       }
-      // Use direct Supabase calls for payment — offlineUpdate's .single() can silently
-      // fail (PGRST116) causing realtime events to not fire on Management/Executive
       const { error: orderErr } = await supabase
         .from('orders')
         .update({
@@ -1129,7 +1062,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
         entity: 'order',
         entityId: order.id,
         entityName: 'Order #' + (order.id || '').slice(0, 8),
-        newValue: { total: order.total_amount, payment_method: paymentMethod },
+        newValue: { total: effectiveTotal, payment_method: paymentMethod },
         performer: profile as Profile,
       })
       // Record tip if entered
@@ -1141,8 +1074,8 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
           waitron_name: profile.full_name,
           table_id: table.id,
           table_name: table.name,
-          order_total: total,
-          amount_received: parseFloat(amountReceived) || total + tipVal,
+          order_total: effectiveTotal,
+          amount_received: parseFloat(amountReceived) || effectiveTotal + tipVal,
           tip_amount: tipVal,
           payment_method:
             paymentMethod === 'transfer'
@@ -1156,7 +1089,11 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
           status: 'pending',
         })
       }
-      setPaidOrder({ ...order, payment_method: paymentMethod } as typeof order)
+      setPaidOrder({
+        ...order,
+        total_amount: effectiveTotal,
+        payment_method: paymentMethod,
+      } as typeof order)
       setSuccess(true)
       setShowReceipt(true)
     } catch (err) {
@@ -1173,23 +1110,23 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
     'bg-purple-500/20 border-purple-500/30 text-purple-300',
     'bg-green-500/20 border-green-500/30 text-green-300',
     'bg-pink-500/20 border-pink-500/30 text-pink-300',
-    'bg-amber-500/20 border-amber-500/30 text-amber-300',
+    'bg-brand-500/20 border-brand-500/30 text-brand-300',
   ]
   const paymentMethods = [
     { id: 'cash', label: 'Cash', icon: Banknote, color: 'text-green-400' },
     { id: 'card', label: 'Bank POS', icon: CreditCard, color: 'text-blue-400' },
-    { id: 'transfer', label: 'Bank Transfer', icon: Smartphone, color: 'text-amber-400' },
+    { id: 'transfer', label: 'Bank Transfer', icon: Smartphone, color: 'text-brand-400' },
     { id: 'credit', label: 'Pay Later (Debt)', icon: Clock, color: 'text-red-400' },
-    { id: 'run_tab', label: 'Run Tab', icon: Beer, color: 'text-amber-400' },
-    { id: 'cash+transfer', label: 'Cash + Transfer', icon: Smartphone, color: 'text-amber-400' },
+    { id: 'run_tab', label: 'Run Tab', icon: Beer, color: 'text-brand-400' },
+    { id: 'cash+transfer', label: 'Cash + Transfer', icon: Smartphone, color: 'text-brand-400' },
     { id: 'cash+card', label: 'Cash + POS', icon: CreditCard, color: 'text-blue-400' },
   ]
 
   if (splitMode && !success)
     return (
       <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[9999] flex items-center justify-center p-2">
-        <div className="bg-gray-950 rounded-2xl w-full max-w-lg border border-gray-800 flex flex-col max-h-[95vh]">
-          <div className="flex items-center justify-between p-4 border-b border-gray-800">
+        <div className="bg-plum-950 rounded-2xl w-full max-w-lg border border-plum-800 flex flex-col max-h-[95vh]">
+          <div className="flex items-center justify-between p-4 border-b border-plum-800">
             <div>
               <h3 className="text-white font-bold">Split Bill — {table?.name}</h3>
               <p className="text-gray-400 text-xs">Total: ₦{total.toLocaleString()}</p>
@@ -1198,7 +1135,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
               <X size={18} />
             </button>
           </div>
-          <div className="p-4 border-b border-gray-800">
+          <div className="p-4 border-b border-plum-800">
             <p className="text-gray-400 text-xs uppercase tracking-wide mb-2">Number of people</p>
             <div className="flex gap-2">
               {[2, 3, 4, 5].map((n) => (
@@ -1210,7 +1147,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                     setSplitPayments([])
                     setCurrentSplitPerson(0)
                   }}
-                  className={`w-10 h-10 rounded-xl font-bold text-sm transition-colors ${numPeople === n ? 'bg-amber-500 text-black' : 'bg-gray-800 text-white hover:bg-gray-700'}`}
+                  className={`w-10 h-10 rounded-xl font-bold text-sm transition-colors ${numPeople === n ? 'bg-brand-500 text-black' : 'bg-plum-800 text-white hover:bg-plum-700'}`}
                 >
                   {n}
                 </button>
@@ -1222,13 +1159,13 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
               Assign items to each person
             </p>
             {unassignedItems.length > 0 && (
-              <p className="text-amber-400 text-xs mb-3">
+              <p className="text-brand-400 text-xs mb-3">
                 {unassignedItems.length} unassigned item(s)
               </p>
             )}
             <div className="space-y-2">
               {orderItems.map((item) => (
-                <div key={item.id} className="bg-gray-900 border border-gray-800 rounded-xl p-3">
+                <div key={item.id} className="bg-plum-900 border border-plum-800 rounded-xl p-3">
                   <div className="flex items-center justify-between mb-2">
                     <div>
                       <p className="text-white text-sm font-medium">
@@ -1253,7 +1190,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                       <button
                         key={i}
                         onClick={() => setItemAssignments((prev) => ({ ...prev, [item.id]: i }))}
-                        className={`px-2 py-1 rounded-lg text-xs font-medium transition-colors ${itemAssignments[item.id] === i ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+                        className={`px-2 py-1 rounded-lg text-xs font-medium transition-colors ${itemAssignments[item.id] === i ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
                       >
                         P{i + 1}
                       </button>
@@ -1270,7 +1207,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                   return (
                     <div
                       key={i}
-                      className={`flex items-center justify-between rounded-xl p-3 border ${paid ? 'bg-green-500/10 border-green-500/20' : currentSplitPerson === i ? 'bg-amber-500/10 border-amber-500/30' : 'bg-gray-900 border-gray-800'}`}
+                      className={`flex items-center justify-between rounded-xl p-3 border ${paid ? 'bg-green-500/10 border-green-500/20' : currentSplitPerson === i ? 'bg-brand-500/10 border-brand-500/30' : 'bg-plum-900 border-plum-800'}`}
                     >
                       <span className="text-white text-sm font-medium">Person {i + 1}</span>
                       <div className="text-right">
@@ -1285,8 +1222,8 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
               </div>
             )}
             {allAssigned && splitPayments.length < numPeople && (
-              <div className="mt-4 bg-gray-900 border border-amber-500/30 rounded-xl p-4 space-y-3">
-                <p className="text-amber-400 text-sm font-bold">
+              <div className="mt-4 bg-plum-900 border border-brand-500/30 rounded-xl p-4 space-y-3">
+                <p className="text-brand-400 text-sm font-bold">
                   Collecting from Person {currentSplitPerson + 1} — ₦
                   {getPersonTotal(currentSplitPerson).toLocaleString()}
                 </p>
@@ -1297,7 +1234,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                       <button
                         key={m.id}
                         onClick={() => setSplitPayMethod(m.id)}
-                        className={`py-2 rounded-xl text-sm font-medium border transition-colors ${splitPayMethod === m.id ? 'bg-amber-500 text-black border-amber-500' : 'bg-gray-800 text-gray-300 border-gray-700 hover:border-amber-500/50'}`}
+                        className={`py-2 rounded-xl text-sm font-medium border transition-colors ${splitPayMethod === m.id ? 'bg-brand-500 text-black border-brand-500' : 'bg-plum-800 text-gray-300 border-plum-700 hover:border-brand-500/50'}`}
                       >
                         {m.label}
                       </button>
@@ -1309,12 +1246,12 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                     value={splitCash}
                     onChange={(e) => setSplitCash(e.target.value)}
                     placeholder="Cash tendered"
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-amber-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500"
                   />
                 )}
                 <button
                   onClick={processSplitPayment}
-                  className="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-xl py-3"
+                  className="w-full bg-brand-500 hover:bg-brand-400 text-black font-bold rounded-xl py-3"
                 >
                   Confirm Payment
                 </button>
@@ -1328,7 +1265,8 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
   if (success && !showReceipt)
     return (
       <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[9999] p-4">
-        <div className="bg-gray-900 rounded-2xl p-8 text-center max-w-sm w-full border border-gray-800">
+        <div className="bg-plum-900 rounded-2xl p-8 text-center max-w-sm w-full border border-plum-800">
+          <BrandLogo size={56} className="mx-auto mb-4" />
           <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
             <CheckCircle size={32} className="text-green-400" />
           </div>
@@ -1340,8 +1278,8 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
               : `Paid via ${paymentMethod === 'card' ? 'Bank POS' : paymentMethod === 'transfer' ? 'Bank Transfer' : 'Cash'}`}
           </p>
           {paymentMethod === 'cash' && change > 0 && (
-            <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 mt-4">
-              <p className="text-amber-400 text-xs mb-1">Change to return</p>
+            <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl p-4 mt-4">
+              <p className="text-brand-400 text-xs mb-1">Change to return</p>
               <p className="text-white text-xl font-bold break-all break-all">
                 ₦{change.toLocaleString()}
               </p>
@@ -1350,13 +1288,13 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
           <div className="flex gap-3 mt-6">
             <button
               onClick={() => setShowReceipt(true)}
-              className="flex-1 bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-xl py-3 text-sm"
+              className="flex-1 bg-brand-500 hover:bg-brand-400 text-black font-bold rounded-xl py-3 text-sm"
             >
               🧾 Print Receipt
             </button>
             <button
               onClick={onSuccess}
-              className="flex-1 bg-gray-800 hover:bg-gray-700 text-white font-medium rounded-xl py-3 text-sm"
+              className="flex-1 bg-plum-800 hover:bg-plum-700 text-white font-medium rounded-xl py-3 text-sm"
             >
               Done
             </button>
@@ -1383,8 +1321,8 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
 
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[9999] p-4">
-      <div className="bg-gray-900 rounded-2xl w-full max-w-md border border-gray-800 overflow-y-auto max-h-[90vh]">
-        <div className="flex flex-col gap-3 p-5 border-b border-gray-800 sm:flex-row sm:items-center sm:justify-between">
+      <div className="bg-plum-900 rounded-2xl w-full max-w-md border border-plum-800 overflow-y-auto max-h-[90vh]">
+        <div className="flex flex-col gap-3 p-5 border-b border-plum-800 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-white font-bold text-lg">Process Payment</h3>
             <p className="text-gray-400 text-sm">{table.name}</p>
@@ -1393,7 +1331,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
           <div className="flex items-center gap-2">
             <button
               onClick={printPreReceipt}
-              className="flex items-center gap-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white text-xs font-medium px-3 py-2 rounded-xl border border-gray-700 transition-colors shrink-0"
+              className="flex items-center gap-1.5 bg-plum-800 hover:bg-plum-700 text-gray-300 hover:text-white text-xs font-medium px-3 py-2 rounded-xl border border-plum-700 transition-colors shrink-0"
               title="Print receipt for customer to review before payment"
             >
               <Printer size={13} /> Print
@@ -1405,11 +1343,11 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
         </div>
 
         {/* Station print buttons */}
-        <div className="px-5 pb-3 border-b border-gray-800">
+        <div className="px-5 pb-3 border-b border-plum-800">
           <div className="grid grid-cols-4 gap-1.5">
             <button
               onClick={() => printAllForStation('kitchen')}
-              className="flex items-center justify-center gap-1 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white text-[11px] font-medium py-2 rounded-lg border border-gray-700 transition-colors"
+              className="flex items-center justify-center gap-1 bg-plum-800 hover:bg-plum-700 text-gray-300 hover:text-white text-[11px] font-medium py-2 rounded-lg border border-plum-700 transition-colors"
             >
               Kitchen ({kitchenTotalCount})
             </button>
@@ -1426,17 +1364,17 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
             </button>
             <button
               onClick={() => printAllForStation('griller')}
-              className="flex items-center justify-center gap-1 bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white text-[11px] font-medium py-2 rounded-lg border border-gray-700 transition-colors"
+              className="flex items-center justify-center gap-1 bg-plum-800 hover:bg-plum-700 text-gray-300 hover:text-white text-[11px] font-medium py-2 rounded-lg border border-plum-700 transition-colors"
             >
               Grill ({grillTotalCount})
             </button>
             <button
               onClick={() => printPendingForStation('griller')}
-              className={`flex items-center justify-center gap-1 text-[11px] font-bold py-2 rounded-lg border transition-colors ${grillPendingCount > 0 ? 'bg-amber-600 text-white border-amber-500 hover:bg-amber-500' : 'bg-amber-900/30 text-amber-400 border-amber-800 hover:bg-amber-800/40'}`}
+              className={`flex items-center justify-center gap-1 text-[11px] font-bold py-2 rounded-lg border transition-colors ${grillPendingCount > 0 ? 'bg-brand-600 text-white border-brand-500 hover:bg-brand-500' : 'bg-brand-900/30 text-brand-400 border-brand-800 hover:bg-brand-800/40'}`}
             >
               Grill New{' '}
               {grillPendingCount > 0 && (
-                <span className="bg-white text-amber-700 text-[10px] font-black px-1.5 rounded-full ml-0.5">
+                <span className="bg-white text-brand-700 text-[10px] font-black px-1.5 rounded-full ml-0.5">
                   {grillPendingCount}
                 </span>
               )}
@@ -1444,7 +1382,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
           </div>
         </div>
         <div className="p-5 space-y-5">
-          <div className="bg-gray-800 rounded-xl p-4">
+          <div className="bg-plum-800 rounded-xl p-4">
             <p className="text-gray-400 text-xs mb-3 uppercase tracking-wide">Order Summary</p>
             <div className="space-y-2 mb-3">
               {billableItems.map((item) => (
@@ -1456,9 +1394,9 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                 </div>
               ))}
             </div>
-            <div className="border-t border-gray-700 pt-3 flex justify-between items-center">
+            <div className="border-t border-plum-700 pt-3 flex justify-between items-center">
               <span className="text-white font-bold">Total</span>
-              <span className="text-amber-400 font-bold text-xl break-all">
+              <span className="text-brand-400 font-bold text-xl break-all">
                 ₦{total.toLocaleString()}
               </span>
             </div>
@@ -1471,7 +1409,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                 <button
                   key={method.id}
                   onClick={() => setPaymentMethod(method.id)}
-                  className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${paymentMethod === method.id ? 'bg-gray-800 border-amber-500' : 'bg-gray-800 border-gray-700 hover:border-gray-600'}`}
+                  className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${paymentMethod === method.id ? 'bg-plum-800 border-brand-500' : 'bg-plum-800 border-plum-700 hover:border-gray-600'}`}
                 >
                   <method.icon
                     size={22}
@@ -1498,7 +1436,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                   placeholder="0"
                   value={cashTendered}
                   onChange={(e) => setCashTendered(e.target.value)}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 text-2xl font-bold focus:outline-none focus:border-amber-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-2xl font-bold focus:outline-none focus:border-brand-500"
                 />
               </div>
               <div className="grid grid-cols-4 gap-2">
@@ -1506,7 +1444,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                   <button
                     key={amount}
                     onClick={() => setCashTendered(amount.toString())}
-                    className="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-300 text-xs rounded-lg py-2 transition-colors"
+                    className="bg-plum-800 hover:bg-plum-700 border border-plum-700 text-gray-300 text-xs rounded-lg py-2 transition-colors"
                   >
                     ₦{amount.toLocaleString()}
                   </button>
@@ -1542,7 +1480,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                     placeholder="0"
                     value={cashSplit}
                     onChange={(e) => setCashSplit(e.target.value)}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 text-lg font-bold focus:outline-none focus:border-amber-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-lg font-bold focus:outline-none focus:border-brand-500"
                   />
                 </div>
                 <div>
@@ -1556,18 +1494,18 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                     placeholder="0"
                     value={secondarySplit}
                     onChange={(e) => setSecondarySplit(e.target.value)}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 text-lg font-bold focus:outline-none focus:border-amber-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-lg font-bold focus:outline-none focus:border-brand-500"
                   />
                 </div>
               </div>
-              <div className="bg-gray-800 border border-gray-700 rounded-xl p-3 text-sm text-gray-300">
+              <div className="bg-plum-800 border border-plum-700 rounded-xl p-3 text-sm text-gray-300">
                 <div className="flex justify-between">
                   <span>Total</span>
                   <span className="text-white font-bold">₦{total.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Entered</span>
-                  <span className="text-amber-400 font-bold">
+                  <span className="text-brand-400 font-bold">
                     ₦
                     {(
                       parseFloat(cashSplit || '0') + parseFloat(secondarySplit || '0')
@@ -1595,10 +1533,10 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
             (() => {
               const selectedBank = bankAccounts.find((b) => b.id === selectedBankId)
               return (
-                <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4">
+                <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl p-4">
                   <div className="flex items-center gap-2 mb-3">
-                    <Smartphone size={20} className="text-amber-400" />
-                    <p className="text-amber-400 font-medium">Bank Transfer</p>
+                    <Smartphone size={20} className="text-brand-400" />
+                    <p className="text-brand-400 font-medium">Bank Transfer</p>
                   </div>
                   {bankAccounts.length > 1 && (
                     <div className="mb-3">
@@ -1608,10 +1546,10 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                           <button
                             key={bank.id}
                             onClick={() => setSelectedBankId(bank.id)}
-                            className={`w-full text-left rounded-xl p-2.5 border transition-colors ${selectedBankId === bank.id ? 'bg-amber-500/20 border-amber-500/50' : 'bg-gray-800 border-gray-700 hover:border-amber-500/30'}`}
+                            className={`w-full text-left rounded-xl p-2.5 border transition-colors ${selectedBankId === bank.id ? 'bg-brand-500/20 border-brand-500/50' : 'bg-plum-800 border-plum-700 hover:border-brand-500/30'}`}
                           >
                             <p
-                              className={`text-sm font-semibold ${selectedBankId === bank.id ? 'text-amber-400' : 'text-white'}`}
+                              className={`text-sm font-semibold ${selectedBankId === bank.id ? 'text-brand-400' : 'text-white'}`}
                             >
                               {bank.bank_name}
                             </p>
@@ -1622,12 +1560,12 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                     </div>
                   )}
                   {selectedBank && (
-                    <div className="bg-gray-800 rounded-xl p-3 space-y-1">
+                    <div className="bg-plum-800 rounded-xl p-3 space-y-1">
                       <p className="text-gray-400 text-xs">
                         Transfer ₦{total.toLocaleString()} to:
                       </p>
                       <p className="text-white font-bold text-sm">{selectedBank.bank_name}</p>
-                      <p className="text-amber-400 font-mono font-bold">
+                      <p className="text-brand-400 font-mono font-bold">
                         {selectedBank.account_number}
                       </p>
                       <p className="text-gray-300 text-sm">{selectedBank.account_name}</p>
@@ -1662,7 +1600,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                   value={debtorName}
                   onChange={(e) => setDebtorName(e.target.value)}
                   placeholder="Full name"
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-red-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-red-500"
                 />
               </div>
               <div>
@@ -1673,7 +1611,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                   value={debtorPhone}
                   onChange={(e) => setDebtorPhone(e.target.value)}
                   placeholder="08xxxxxxxxx"
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-red-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-red-500"
                 />
               </div>
               <div>
@@ -1684,7 +1622,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                   type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-red-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-red-500"
                 />
               </div>
             </div>
@@ -1692,7 +1630,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
 
           {/* Returned items section — all destinations */}
           {(order?.order_items || []).length > 0 && (
-            <div className="bg-gray-800/60 border border-gray-700 rounded-xl p-4">
+            <div className="bg-plum-800/60 border border-plum-700 rounded-xl p-4">
               <p className="text-gray-300 font-semibold text-sm mb-3">↩ Returned Items</p>
               {['bar', 'mixologist'].map((dest) => {
                 const destItems = returnedItems.filter((i) => {
@@ -1719,7 +1657,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                         return (
                           <div
                             key={item.id}
-                            className={`rounded-lg px-3 py-2 flex items-center justify-between gap-2 ${isReturned ? 'bg-red-500/10 border border-red-500/20' : isPending ? 'bg-amber-500/10 border border-amber-500/20' : 'bg-gray-800'}`}
+                            className={`rounded-lg px-3 py-2 flex items-center justify-between gap-2 ${isReturned ? 'bg-red-500/10 border border-red-500/20' : isPending ? 'bg-brand-500/10 border border-brand-500/20' : 'bg-plum-800'}`}
                           >
                             <div className="flex-1 min-w-0">
                               <p
@@ -1731,7 +1669,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                                   'Item'}
                               </p>
                               {isPending && (
-                                <p className="text-amber-400 text-xs">
+                                <p className="text-brand-400 text-xs">
                                   ⏳ Awaiting {destLabel.toLowerCase()} confirmation...
                                 </p>
                               )}
@@ -1762,7 +1700,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                               {isPending && (
                                 <button
                                   onClick={() => cancelReturn(item.id)}
-                                  className="text-xs bg-gray-700 hover:bg-gray-600 text-gray-400 px-2 py-1 rounded-lg transition-colors"
+                                  className="text-xs bg-plum-700 hover:bg-gray-600 text-gray-400 px-2 py-1 rounded-lg transition-colors"
                                 >
                                   Cancel
                                 </button>
@@ -1796,7 +1734,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                           <div className="flex items-center gap-1">
                             <button
                               onClick={() => setReturnQty(Math.max(1, returnQty - 1))}
-                              className="w-8 h-8 rounded-lg bg-gray-700 text-white text-sm flex items-center justify-center hover:bg-gray-600"
+                              className="w-8 h-8 rounded-lg bg-plum-700 text-white text-sm flex items-center justify-center hover:bg-gray-600"
                             >
                               -
                             </button>
@@ -1805,7 +1743,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                             </span>
                             <button
                               onClick={() => setReturnQty(Math.min(maxQty, returnQty + 1))}
-                              className="w-8 h-8 rounded-lg bg-gray-700 text-white text-sm flex items-center justify-center hover:bg-gray-600"
+                              className="w-8 h-8 rounded-lg bg-plum-700 text-white text-sm flex items-center justify-center hover:bg-gray-600"
                             >
                               +
                             </button>
@@ -1817,7 +1755,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                         value={returnReason}
                         onChange={(e) => setReturnReason(e.target.value)}
                         placeholder="Reason for return (optional)..."
-                        className="w-full bg-gray-700 border border-gray-600 text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-red-400"
+                        className="w-full bg-plum-700 border border-gray-600 text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-red-400"
                       />
                       <div className="flex gap-2">
                         <button
@@ -1837,7 +1775,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                             setReturnReason('')
                             setReturnQty(1)
                           }}
-                          className="bg-gray-700 hover:bg-gray-600 text-gray-400 text-sm px-3 py-2 rounded-lg transition-colors"
+                          className="bg-plum-700 hover:bg-gray-600 text-gray-400 text-sm px-3 py-2 rounded-lg transition-colors"
                         >
                           Cancel
                         </button>
@@ -1846,7 +1784,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                   )
                 })()}
               {returnedTotal > 0 && (
-                <div className="mt-3 pt-2 border-t border-gray-700 flex justify-between text-sm">
+                <div className="mt-3 pt-2 border-t border-plum-700 flex justify-between text-sm">
                   <span className="text-gray-400">Returns deducted:</span>
                   <span className="text-red-400 font-bold">-N{returnedTotal.toLocaleString()}</span>
                 </div>
@@ -1902,7 +1840,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                         setTipAmount('')
                       }
                     }}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-green-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-green-500"
                   />
                 </div>
                 <div>
@@ -1912,7 +1850,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                     placeholder="0"
                     value={tipAmount}
                     onChange={(e) => setTipAmount(e.target.value)}
-                    className="w-full bg-gray-800 border border-green-500/40 text-green-400 font-bold rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-green-500"
+                    className="w-full bg-plum-800 border border-green-500/40 text-green-400 font-bold rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-green-500"
                   />
                 </div>
               </div>
@@ -1930,7 +1868,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
           <button
             onClick={processPayment}
             disabled={!canProcess()}
-            className={`w-full ${paymentMethod === 'credit' ? 'bg-red-500 hover:bg-red-400' : 'bg-amber-500 hover:bg-amber-400'} disabled:bg-gray-800 disabled:text-gray-600 text-black font-bold rounded-xl py-4 text-lg transition-colors`}
+            className={`w-full ${paymentMethod === 'credit' ? 'bg-red-500 hover:bg-red-400' : 'bg-brand-500 hover:bg-brand-400'} disabled:bg-plum-800 disabled:text-gray-600 text-black font-bold rounded-xl py-4 text-lg transition-colors`}
           >
             {processing
               ? 'Processing...'

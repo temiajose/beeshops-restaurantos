@@ -155,17 +155,17 @@ export default function NetworkPrinters({ onBack }: Props) {
   const getLabelInfo = (label: string) => PRINTER_LABELS.find((l) => l.id === label)
 
   const inp =
-    'w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500'
+    'w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500'
 
   if (loading)
     return (
-      <div className="min-h-full bg-gray-950 flex items-center justify-center">
-        <Loader2 className="animate-spin text-amber-500" size={24} />
+      <div className="min-h-full bg-plum-950 flex items-center justify-center">
+        <Loader2 className="animate-spin text-brand-500" size={24} />
       </div>
     )
 
   return (
-    <div className="min-h-full bg-gray-950 p-6">
+    <div className="min-h-full bg-plum-950 p-6">
       <button
         onClick={onBack}
         className="flex items-center gap-2 text-gray-400 hover:text-white mb-6 transition-colors"
@@ -193,15 +193,15 @@ export default function NetworkPrinters({ onBack }: Props) {
               setEditing(null)
               setShowAdd(true)
             }}
-            className="flex items-center gap-1 text-amber-400 hover:text-amber-300 text-sm font-medium"
+            className="flex items-center gap-1 text-brand-400 hover:text-brand-300 text-sm font-medium"
           >
             <Plus size={14} /> Add Printer
           </button>
         </div>
 
         {printers.length === 0 && !showAdd && (
-          <div className="bg-gray-900 border border-gray-800 rounded-xl p-8 text-center mb-4">
-            <Printer size={32} className="text-gray-700 mx-auto mb-3" />
+          <div className="bg-plum-900 border border-plum-800 rounded-xl p-8 text-center mb-4">
+            <Printer size={32} className="text-plum-700 mx-auto mb-3" />
             <p className="text-gray-500">No printers configured</p>
             <p className="text-gray-600 text-xs mt-1">Add your network thermal printers</p>
           </div>
@@ -213,7 +213,7 @@ export default function NetworkPrinters({ onBack }: Props) {
             return (
               <div
                 key={printer.id}
-                className={`bg-gray-900 border rounded-xl p-4 ${printer.enabled ? 'border-gray-800' : 'border-red-500/30 opacity-60'}`}
+                className={`bg-plum-900 border rounded-xl p-4 ${printer.enabled ? 'border-plum-800' : 'border-red-500/30 opacity-60'}`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0">
@@ -269,8 +269,8 @@ export default function NetworkPrinters({ onBack }: Props) {
 
         {/* Add/Edit Form */}
         {showAdd && (
-          <div className="bg-gray-900 border border-amber-500/30 rounded-xl p-5 space-y-4 mb-4">
-            <p className="text-amber-400 font-semibold text-sm">
+          <div className="bg-plum-900 border border-brand-500/30 rounded-xl p-5 space-y-4 mb-4">
+            <p className="text-brand-400 font-semibold text-sm">
               {editing ? 'Edit Printer' : 'New Printer'}
             </p>
             <div className="grid grid-cols-2 gap-3">
@@ -335,7 +335,7 @@ export default function NetworkPrinters({ onBack }: Props) {
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="flex-1 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-black font-bold rounded-xl py-2.5 text-sm"
+                className="flex-1 bg-brand-500 hover:bg-brand-400 disabled:opacity-50 text-black font-bold rounded-xl py-2.5 text-sm"
               >
                 {saving ? 'Saving...' : editing ? 'Update' : 'Add Printer'}
               </button>
@@ -344,7 +344,7 @@ export default function NetworkPrinters({ onBack }: Props) {
                   setShowAdd(false)
                   setEditing(null)
                 }}
-                className="flex-1 bg-gray-800 text-gray-300 rounded-xl py-2.5 text-sm"
+                className="flex-1 bg-plum-800 text-gray-300 rounded-xl py-2.5 text-sm"
               >
                 Cancel
               </button>
@@ -353,7 +353,7 @@ export default function NetworkPrinters({ onBack }: Props) {
         )}
 
         {/* Print Server Install */}
-        <div className="bg-gray-900 border border-emerald-500/30 rounded-xl p-5 mb-4 space-y-3">
+        <div className="bg-plum-900 border border-emerald-500/30 rounded-xl p-5 mb-4 space-y-3">
           <p className="text-white font-semibold text-sm">Print Server Setup (Windows)</p>
           <p className="text-gray-400 text-xs">
             Install the print server on each POS computer that has a printer connected via LAN
@@ -370,19 +370,19 @@ export default function NetworkPrinters({ onBack }: Props) {
             </a>
             <a
               href="https://github.com/DarnOsint/beeshops-restaurantos/releases/download/v1.0-print-server/INSTALL_SERVICE.bat"
-              className="flex items-center justify-center gap-2 bg-gray-800 hover:bg-gray-700 text-white font-medium rounded-xl py-3 text-sm transition-colors border border-gray-700"
+              className="flex items-center justify-center gap-2 bg-plum-800 hover:bg-plum-700 text-white font-medium rounded-xl py-3 text-sm transition-colors border border-plum-700"
               target="_blank"
               rel="noopener noreferrer"
             >
               <Printer size={16} /> Download Auto-Installer
             </a>
           </div>
-          <div className="bg-gray-800 rounded-lg p-3">
+          <div className="bg-plum-800 rounded-lg p-3">
             <p className="text-gray-300 text-xs font-medium mb-2">Quick Install (2 steps):</p>
             <ol className="text-gray-500 text-xs space-y-1 list-decimal list-inside">
               <li>Download both files to the same folder on the POS computer</li>
               <li>
-                Right-click the <span className="text-amber-400 font-mono">.bat</span> file →{' '}
+                Right-click the <span className="text-brand-400 font-mono">.bat</span> file →{' '}
                 <span className="text-white">Run as Administrator</span>
               </li>
             </ol>
@@ -391,17 +391,17 @@ export default function NetworkPrinters({ onBack }: Props) {
               boot. No typing or configuration needed.
             </p>
           </div>
-          <div className="bg-gray-800 rounded-lg p-3">
+          <div className="bg-plum-800 rounded-lg p-3">
             <p className="text-gray-300 text-xs font-medium mb-1">After installing:</p>
             <p className="text-gray-500 text-xs">
               Set the Print Server URL in the printer config above to{' '}
-              <span className="text-amber-400 font-mono">http://localhost:6543</span> — this tells
+              <span className="text-brand-400 font-mono">http://localhost:6543</span> — this tells
               the POS to send print jobs to the local print server on that computer.
             </p>
           </div>
           <a
             href="https://github.com/DarnOsint/beeshops-restaurantos/releases/download/v1.0-print-server/SETUP_AUTO_OPEN.bat"
-            className="flex items-center justify-center gap-2 bg-gray-800 hover:bg-gray-700 text-white font-medium rounded-xl py-3 text-sm transition-colors border border-gray-700 w-full"
+            className="flex items-center justify-center gap-2 bg-plum-800 hover:bg-plum-700 text-white font-medium rounded-xl py-3 text-sm transition-colors border border-plum-700 w-full"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -410,13 +410,13 @@ export default function NetworkPrinters({ onBack }: Props) {
         </div>
 
         {/* Setup guide */}
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 space-y-3">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl p-4 space-y-3">
           <p className="text-gray-300 text-sm font-medium">Network Setup Guide</p>
-          <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-3">
-            <p className="text-amber-400 text-xs font-bold mb-1">
+          <div className="bg-brand-500/10 border border-brand-500/20 rounded-lg p-3">
+            <p className="text-brand-400 text-xs font-bold mb-1">
               Important: Same Network Required
             </p>
-            <p className="text-amber-400/80 text-[11px]">
+            <p className="text-brand-400/80 text-[11px]">
               The printer must be on the same WiFi as the POS devices (Beeshop's Place 5g). A
               printer on 192.168.0.x cannot be reached from 192.168.100.x.
             </p>

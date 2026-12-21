@@ -33,7 +33,7 @@ interface Order {
 
 const ITEM_STATUS: Record<string, { label: string; icon: React.ElementType; color: string }> = {
   pending: { label: 'Waiting', icon: Clock, color: 'text-gray-400' },
-  preparing: { label: 'Preparing', icon: ChefHat, color: 'text-amber-400' },
+  preparing: { label: 'Preparing', icon: ChefHat, color: 'text-brand-400' },
   ready: { label: 'Ready!', icon: CheckCircle, color: 'text-green-400' },
   delivered: { label: 'Served', icon: Truck, color: 'text-blue-400' },
 }
@@ -108,14 +108,14 @@ export default function ReceiptView() {
 
   if (loading)
     return (
-      <div className="min-h-full bg-gray-950 flex items-center justify-center">
-        <Loader size={24} className="text-amber-500 animate-spin" />
+      <div className="min-h-full bg-plum-950 flex items-center justify-center">
+        <Loader size={24} className="text-brand-500 animate-spin" />
       </div>
     )
 
   if (!order)
     return (
-      <div className="min-h-full bg-gray-950 flex items-center justify-center p-6">
+      <div className="min-h-full bg-plum-950 flex items-center justify-center p-6">
         <div className="text-center">
           <p className="text-white font-bold text-lg mb-2">Receipt not found</p>
           <p className="text-gray-500 text-sm">Please ask your waiter for assistance.</p>
@@ -127,16 +127,16 @@ export default function ReceiptView() {
   const isPaid = order.status === 'paid'
 
   return (
-    <div className="min-h-full bg-gray-950 flex flex-col">
-      <div className="bg-gray-900 border-b border-gray-800 px-4 py-3 sticky top-0 z-30">
+    <div className="min-h-full bg-plum-950 flex flex-col">
+      <div className="bg-plum-900 border-b border-plum-800 px-4 py-3 sticky top-0 z-30">
         <div className="max-w-lg mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-brand-500 flex items-center justify-center">
               <Receipt size={17} className="text-black" />
             </div>
             <div>
               <h1 className="text-white font-bold text-sm">Your Receipt</h1>
-              <p className="text-amber-400 text-xs">{order.tables?.name}</p>
+              <p className="text-brand-400 text-xs">{order.tables?.name}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -172,7 +172,7 @@ export default function ReceiptView() {
             <button
               onClick={callWaiter}
               disabled={calling || waiterCalled}
-              className={`flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl transition-all ${waiterCalled ? 'bg-green-500/15 text-green-400 border border-green-500/30' : 'bg-gray-800 text-white border border-gray-700 hover:bg-gray-700'}`}
+              className={`flex items-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl transition-all ${waiterCalled ? 'bg-green-500/15 text-green-400 border border-green-500/30' : 'bg-plum-800 text-white border border-plum-700 hover:bg-plum-700'}`}
             >
               <Bell size={13} />
               {waiterCalled ? 'Called!' : calling ? '...' : 'Call Waiter'}
@@ -182,7 +182,7 @@ export default function ReceiptView() {
       </div>
 
       <div className="flex-1 max-w-lg mx-auto w-full px-4 py-4 space-y-4 pb-24">
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl px-4 py-3 flex items-center justify-between">
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl px-4 py-3 flex items-center justify-between">
           <div>
             <p className="text-gray-500 text-xs">Order Reference</p>
             <p className="text-white font-bold font-mono">{order.id.slice(-8).toUpperCase()}</p>
@@ -205,15 +205,15 @@ export default function ReceiptView() {
         </div>
 
         <div
-          className={`rounded-2xl border px-4 py-3 flex items-center gap-3 ${isPaid ? 'bg-green-500/5 border-green-500/20' : 'bg-amber-500/5 border-amber-500/20'}`}
+          className={`rounded-2xl border px-4 py-3 flex items-center gap-3 ${isPaid ? 'bg-green-500/5 border-green-500/20' : 'bg-brand-500/5 border-brand-500/20'}`}
         >
           {isPaid ? (
             <CheckCircle size={18} className="text-green-400 shrink-0" />
           ) : (
-            <Clock size={18} className="text-amber-400 shrink-0 animate-pulse" />
+            <Clock size={18} className="text-brand-400 shrink-0 animate-pulse" />
           )}
           <div>
-            <p className={`text-sm font-bold ${isPaid ? 'text-green-400' : 'text-amber-400'}`}>
+            <p className={`text-sm font-bold ${isPaid ? 'text-green-400' : 'text-brand-400'}`}>
               {isPaid ? 'Payment complete' : 'Order in progress'}
             </p>
             <p className="text-gray-500 text-xs">
@@ -224,11 +224,11 @@ export default function ReceiptView() {
           </div>
         </div>
 
-        <div className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
-          <div className="px-4 py-3 border-b border-gray-800">
+        <div className="bg-plum-900 border border-plum-800 rounded-2xl overflow-hidden">
+          <div className="px-4 py-3 border-b border-plum-800">
             <p className="text-white font-bold text-sm">Items Ordered</p>
           </div>
-          <div className="divide-y divide-gray-800">
+          <div className="divide-y divide-plum-800">
             {items.map((item) => {
               const cfg = ITEM_STATUS[item.status] || ITEM_STATUS.pending
               const Icon = cfg.icon
@@ -252,10 +252,10 @@ export default function ReceiptView() {
               )
             })}
           </div>
-          <div className="px-4 py-3 border-t border-gray-800">
+          <div className="px-4 py-3 border-t border-plum-800">
             <div className="flex items-center justify-between pt-1">
               <span className="text-white font-bold">Total</span>
-              <span className="text-amber-400 font-bold text-xl">
+              <span className="text-brand-400 font-bold text-xl">
                 ₦{order.total_amount?.toLocaleString()}
               </span>
             </div>
@@ -265,7 +265,7 @@ export default function ReceiptView() {
         {!isPaid && order.table_id && (
           <a
             href={`/table/${order.table_id}`}
-            className="w-full border border-amber-500/30 text-amber-400 hover:bg-amber-500/5 font-medium py-3 rounded-2xl flex items-center justify-center gap-2 transition-colors text-sm"
+            className="w-full border border-brand-500/30 text-brand-400 hover:bg-brand-500/5 font-medium py-3 rounded-2xl flex items-center justify-center gap-2 transition-colors text-sm"
           >
             <Plus size={16} /> Add More Items
           </a>
@@ -276,8 +276,8 @@ export default function ReceiptView() {
         </p>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 bg-gray-950 border-t border-gray-800 py-2 text-center">
-        <p className="text-gray-700 text-xs">Beeshop's Place Lounge · RestaurantOS</p>
+      <div className="fixed bottom-0 left-0 right-0 bg-plum-950 border-t border-plum-800 py-2 text-center">
+        <p className="text-plum-700 text-xs">Beeshop's Place Lounge · RestaurantOS</p>
       </div>
     </div>
   )

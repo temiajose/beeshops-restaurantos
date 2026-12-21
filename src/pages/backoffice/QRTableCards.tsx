@@ -225,7 +225,7 @@ export default function QRTableCards() {
 
   if (!['owner', 'general_manager', 'manager', 'executive'].includes(profile?.role || ''))
     return (
-      <div className="min-h-full bg-gray-950 flex items-center justify-center text-gray-400">
+      <div className="min-h-full bg-plum-950 flex items-center justify-center text-gray-400">
         Access denied
       </div>
     )
@@ -233,8 +233,8 @@ export default function QRTableCards() {
   return (
     <>
       <style>{`@media print{.no-print{display:none!important}.app-shell-sidebar,.app-shell-topbar{display:none!important}#main-scroll{overflow:visible!important;height:auto!important}#main-scroll .app-shell-main{height:auto!important}.print-grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:0!important;padding:0!important}.card{break-inside:avoid;page-break-inside:avoid;border:1.5px solid #ccc!important;margin:6px!important}html,body{background:white!important;height:auto!important;overflow:visible!important}}@media screen{.print-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}}`}</style>
-      <div className="min-h-full bg-gray-950">
-        <div className="no-print bg-gray-900 border-b border-gray-800 px-4 py-3 flex items-center justify-between">
+      <div className="min-h-full bg-plum-950">
+        <div className="no-print bg-plum-900 border-b border-plum-800 px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button onClick={() => navigate(-1)} className="text-gray-400 hover:text-white">
               <ArrowLeft size={20} />
@@ -251,13 +251,13 @@ export default function QRTableCards() {
             <button
               onClick={downloadPDF}
               disabled={exporting || loading || filteredZones.length === 0}
-              className="flex items-center gap-2 bg-gray-800 hover:bg-gray-700 disabled:opacity-50 text-white font-bold px-4 py-2 rounded-xl text-sm transition-colors"
+              className="flex items-center gap-2 bg-plum-800 hover:bg-plum-700 disabled:opacity-50 text-white font-bold px-4 py-2 rounded-xl text-sm transition-colors"
             >
               Download PDF
             </button>
             <button
               onClick={() => window.print()}
-              className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-black font-bold px-4 py-2 rounded-xl text-sm transition-colors"
+              className="flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-bold px-4 py-2 rounded-xl text-sm transition-colors"
             >
               <Printer size={15} /> Print
             </button>
@@ -268,7 +268,7 @@ export default function QRTableCards() {
             <button
               key={z}
               onClick={() => setSelectedZone(z)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${selectedZone === z ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+              className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-colors ${selectedZone === z ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
             >
               {zoneLabel(z)}
             </button>
@@ -276,7 +276,7 @@ export default function QRTableCards() {
         </div>
         {loading ? (
           <div className="flex items-center justify-center py-20">
-            <RefreshCw size={24} className="text-amber-500 animate-spin" />
+            <RefreshCw size={24} className="text-brand-500 animate-spin" />
           </div>
         ) : (
           <div className="print-grid p-4">

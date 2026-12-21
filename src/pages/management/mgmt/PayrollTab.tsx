@@ -509,23 +509,23 @@ export default function PayrollTab() {
       {/* Controls */}
       <div className="flex items-center gap-2 flex-wrap">
         <h3 className="text-white font-bold text-lg flex items-center gap-2">
-          <DollarSign size={18} className="text-amber-400" /> Payroll
+          <DollarSign size={18} className="text-brand-400" /> Payroll
         </h3>
         <input
           type="month"
           value={month}
           onChange={(e) => setMonth(e.target.value)}
-          className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+          className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
         />
         <button
           onClick={() => setMonth(getMonthStr(-1))}
-          className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white"
+          className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white"
         >
           Prev Month
         </button>
         <button
           onClick={() => setMonth(getMonthStr())}
-          className={`px-3 py-2 rounded-xl text-xs font-medium ${month === getMonthStr() ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400'}`}
+          className={`px-3 py-2 rounded-xl text-xs font-medium ${month === getMonthStr() ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400'}`}
         >
           This Month
         </button>
@@ -542,7 +542,7 @@ export default function PayrollTab() {
           <button
             onClick={saveAll}
             disabled={saving}
-            className="flex items-center gap-1 bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs px-4 py-2 rounded-xl"
+            className="flex items-center gap-1 bg-brand-500 hover:bg-brand-400 text-black font-bold text-xs px-4 py-2 rounded-xl"
           >
             <Save size={13} /> {saving ? 'Saving...' : 'Save Changes'}
           </button>
@@ -551,13 +551,13 @@ export default function PayrollTab() {
           <>
             <button
               onClick={printReport}
-              className="flex items-center gap-1 px-3 py-2 bg-gray-800 text-gray-400 hover:text-white rounded-xl text-xs ml-auto"
+              className="flex items-center gap-1 px-3 py-2 bg-plum-800 text-gray-400 hover:text-white rounded-xl text-xs ml-auto"
             >
               <Printer size={12} /> Print
             </button>
             <button
               onClick={exportCsv}
-              className="p-2 text-gray-400 hover:text-white bg-gray-800 border border-gray-800 rounded-xl"
+              className="p-2 text-gray-400 hover:text-white bg-plum-800 border border-plum-800 rounded-xl"
             >
               <Download size={14} />
             </button>
@@ -577,13 +577,13 @@ export default function PayrollTab() {
           {
             label: 'Docking',
             value: `₦${totalDocking.toLocaleString()}`,
-            color: totalDocking > 0 ? 'text-amber-400' : 'text-gray-400',
+            color: totalDocking > 0 ? 'text-brand-400' : 'text-gray-400',
           },
           { label: 'Net Payable', value: `₦${totalNet.toLocaleString()}`, color: 'text-green-400' },
         ].map((k) => (
           <div
             key={k.label}
-            className="bg-gray-900 border border-gray-800 rounded-xl p-3 text-center"
+            className="bg-plum-900 border border-plum-800 rounded-xl p-3 text-center"
           >
             <p className={`text-lg font-bold ${k.color}`}>{k.value}</p>
             <p className="text-gray-500 text-[9px] uppercase tracking-wider">{k.label}</p>
@@ -592,17 +592,17 @@ export default function PayrollTab() {
       </div>
 
       {loading ? (
-        <div className="text-amber-500 text-center py-8">Loading...</div>
+        <div className="text-brand-500 text-center py-8">Loading...</div>
       ) : rows.length === 0 ? (
         <div className="text-center py-12">
-          <DollarSign size={32} className="text-gray-700 mx-auto mb-3" />
+          <DollarSign size={32} className="text-plum-700 mx-auto mb-3" />
           <p className="text-gray-500">No staff for {monthLabel(month)}</p>
         </div>
       ) : (
-        <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-x-auto">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl overflow-x-auto">
           <table className="w-full text-xs min-w-[700px]">
             <thead>
-              <tr className="bg-gray-800 text-gray-400 uppercase tracking-wider">
+              <tr className="bg-plum-800 text-gray-400 uppercase tracking-wider">
                 <th className="text-left px-3 py-2">Name</th>
                 <th className="text-left px-2 py-2">Role</th>
                 <th className="text-center px-2 py-2">Days</th>
@@ -622,12 +622,12 @@ export default function PayrollTab() {
                 return (
                   <tr
                     key={row.staff_id}
-                    className={`border-t border-gray-800 ${
+                    className={`border-t border-plum-800 ${
                       !m.is_active
-                        ? 'bg-gray-900/60 text-gray-500'
+                        ? 'bg-plum-900/60 text-gray-500'
                         : isEdited
-                          ? 'bg-amber-500/5'
-                          : 'hover:bg-gray-800/50'
+                          ? 'bg-brand-500/5'
+                          : 'hover:bg-plum-800/50'
                     }`}
                   >
                     <td
@@ -644,7 +644,7 @@ export default function PayrollTab() {
                       <select
                         value={m.role}
                         onChange={(e) => updateField(row.staff_id, 'role', e.target.value)}
-                        className="bg-gray-800 border border-gray-700 text-gray-300 rounded px-1 py-1 text-xs w-24 focus:outline-none focus:border-amber-500"
+                        className="bg-plum-800 border border-plum-700 text-gray-300 rounded px-1 py-1 text-xs w-24 focus:outline-none focus:border-brand-500"
                       >
                         {roles.map((r) => (
                           <option key={r} value={r}>
@@ -669,7 +669,7 @@ export default function PayrollTab() {
                         value={m.bank_name}
                         placeholder="Bank"
                         onChange={(e) => updateField(row.staff_id, 'bank_name', e.target.value)}
-                        className="w-20 bg-gray-800 border border-gray-700 text-white rounded px-1 py-1 text-xs focus:outline-none focus:border-amber-500"
+                        className="w-20 bg-plum-800 border border-plum-700 text-white rounded px-1 py-1 text-xs focus:outline-none focus:border-brand-500"
                       />
                     </td>
                     <td className="px-1 py-1">
@@ -684,7 +684,7 @@ export default function PayrollTab() {
                         title={
                           m.account_number ? 'Click to copy account number' : 'Enter account number'
                         }
-                        className="w-24 cursor-copy bg-gray-800 border border-gray-700 text-white rounded px-1 py-1 text-xs focus:outline-none focus:border-amber-500"
+                        className="w-24 cursor-copy bg-plum-800 border border-plum-700 text-white rounded px-1 py-1 text-xs focus:outline-none focus:border-brand-500"
                       />
                     </td>
                     <td className="px-1 py-1">
@@ -697,7 +697,7 @@ export default function PayrollTab() {
                           updateField(row.staff_id, 'base_salary', val)
                           updateField(row.staff_id, 'daily_rate', val)
                         }}
-                        className="w-20 bg-gray-800 border border-gray-700 text-white text-right rounded px-1 py-1 text-xs focus:outline-none focus:border-amber-500"
+                        className="w-20 bg-plum-800 border border-plum-700 text-white text-right rounded px-1 py-1 text-xs focus:outline-none focus:border-brand-500"
                       />
                     </td>
                     <td className="px-1 py-1">
@@ -710,7 +710,7 @@ export default function PayrollTab() {
                             updateField(row.staff_id, 'outstanding', Number(e.target.value) || 0)
                           }
                           title="Manual outstanding"
-                          className="w-24 bg-gray-800 border border-gray-700 text-red-400 text-right rounded px-1 py-1 text-xs focus:outline-none focus:border-red-500"
+                          className="w-24 bg-plum-800 border border-plum-700 text-red-400 text-right rounded px-1 py-1 text-xs focus:outline-none focus:border-red-500"
                         />
                         {(m.shortages_outstanding || 0) > 0 && (
                           <span
@@ -722,7 +722,7 @@ export default function PayrollTab() {
                         )}
                         {(m.debts_outstanding || 0) > 0 && (
                           <span
-                            className="text-[10px] text-amber-400 text-right"
+                            className="text-[10px] text-brand-400 text-right"
                             title="Unpaid credit debts owed"
                           >
                             debts ₦{(m.debts_outstanding || 0).toLocaleString()}
@@ -743,7 +743,7 @@ export default function PayrollTab() {
                         onChange={(e) =>
                           updateField(row.staff_id, 'docking', Number(e.target.value) || 0)
                         }
-                        className="w-20 bg-gray-800 border border-gray-700 text-amber-400 text-right rounded px-1 py-1 text-xs focus:outline-none focus:border-amber-500"
+                        className="w-20 bg-plum-800 border border-plum-700 text-brand-400 text-right rounded px-1 py-1 text-xs focus:outline-none focus:border-brand-500"
                       />
                     </td>
                     <td
@@ -756,7 +756,7 @@ export default function PayrollTab() {
               })}
             </tbody>
             <tfoot>
-              <tr className="border-t-2 border-gray-700 bg-gray-800/50 font-bold text-sm">
+              <tr className="border-t-2 border-plum-700 bg-plum-800/50 font-bold text-sm">
                 <td className="text-white px-3 py-2" colSpan={5}>
                   TOTAL ({rows.length} staff)
                 </td>
@@ -764,7 +764,7 @@ export default function PayrollTab() {
                 <td className="text-red-400 text-right px-2 py-2">
                   ₦{totalOutstanding.toLocaleString()}
                 </td>
-                <td className="text-amber-400 text-right px-2 py-2">
+                <td className="text-brand-400 text-right px-2 py-2">
                   ₦{totalDocking.toLocaleString()}
                 </td>
                 <td className="text-green-400 text-right px-3 py-2">
@@ -779,7 +779,7 @@ export default function PayrollTab() {
       {/* Add Staff Modal */}
       {showAdd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="bg-gray-950 border border-gray-800 rounded-2xl w-full max-w-sm p-5">
+          <div className="bg-plum-950 border border-plum-800 rounded-2xl w-full max-w-sm p-5">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-white font-bold">Add Staff to Payroll</h3>
               <button onClick={() => setShowAdd(false)} className="text-gray-400 hover:text-white">
@@ -792,13 +792,13 @@ export default function PayrollTab() {
                 placeholder="Full Name"
                 value={newStaff.name}
                 onChange={(e) => setNewStaff((p) => ({ ...p, name: e.target.value }))}
-                className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
                 autoFocus
               />
               <select
                 value={newStaff.role}
                 onChange={(e) => setNewStaff((p) => ({ ...p, role: e.target.value }))}
-                className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
               >
                 {roles.map((r) => (
                   <option key={r} value={r}>
@@ -811,34 +811,34 @@ export default function PayrollTab() {
                 placeholder="Bank Name"
                 value={newStaff.bank}
                 onChange={(e) => setNewStaff((p) => ({ ...p, bank: e.target.value }))}
-                className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
               />
               <input
                 type="text"
                 placeholder="Account Number"
                 value={newStaff.account}
                 onChange={(e) => setNewStaff((p) => ({ ...p, account: e.target.value }))}
-                className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
               />
               <input
                 type="number"
                 placeholder="Daily Rate (₦)"
                 value={newStaff.salary}
                 onChange={(e) => setNewStaff((p) => ({ ...p, salary: e.target.value }))}
-                className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
               />
             </div>
             <div className="flex gap-2 mt-4">
               <button
                 onClick={() => setShowAdd(false)}
-                className="flex-1 px-3 py-2 bg-gray-800 text-gray-300 rounded-xl text-sm"
+                className="flex-1 px-3 py-2 bg-plum-800 text-gray-300 rounded-xl text-sm"
               >
                 Cancel
               </button>
               <button
                 onClick={addStaff}
                 disabled={saving}
-                className="flex-1 px-3 py-2 bg-amber-500 text-black font-bold rounded-xl text-sm hover:bg-amber-400 disabled:opacity-50"
+                className="flex-1 px-3 py-2 bg-brand-500 text-black font-bold rounded-xl text-sm hover:bg-brand-400 disabled:opacity-50"
               >
                 {saving ? 'Adding...' : 'Add to Payroll'}
               </button>

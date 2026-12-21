@@ -12,10 +12,10 @@ export interface Toast {
 const ICONS: Record<string, LucideIcon> = { ready: CheckCircle, stock: AlertTriangle, call: Bell }
 const COLORS = {
   green: 'border-green-500/50 bg-green-500/10',
-  amber: 'border-amber-500/50 bg-amber-500/10',
+  amber: 'border-brand-500/50 bg-brand-500/10',
   blue: 'border-blue-500/50 bg-blue-500/10',
 }
-const ICON_COLORS = { green: 'text-green-400', amber: 'text-amber-400', blue: 'text-blue-400' }
+const ICON_COLORS = { green: 'text-green-400', amber: 'text-brand-400', blue: 'text-blue-400' }
 
 interface Props {
   toasts: Toast[]

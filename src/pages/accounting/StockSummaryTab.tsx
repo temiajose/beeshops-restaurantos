@@ -230,11 +230,11 @@ export default function StockSummaryTab({ type }: Props) {
           value={date}
           max={todayStr()}
           onChange={(e) => setDate(e.target.value)}
-          className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+          className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
         />
         <button
           onClick={() => setDate(todayStr())}
-          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === todayStr() ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === todayStr() ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
         >
           Today
         </button>
@@ -244,7 +244,7 @@ export default function StockSummaryTab({ type }: Props) {
             d.setDate(d.getDate() - 1)
             setDate(d.toISOString().slice(0, 10))
           }}
-          className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white transition-colors"
+          className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white transition-colors"
         >
           Prev Day
         </button>
@@ -254,7 +254,7 @@ export default function StockSummaryTab({ type }: Props) {
         {rows.length > 0 && (
           <button
             onClick={printReport}
-            className="flex items-center gap-1 px-3 py-2 bg-gray-800 text-gray-400 hover:text-white rounded-xl text-xs transition-colors ml-auto"
+            className="flex items-center gap-1 px-3 py-2 bg-plum-800 text-gray-400 hover:text-white rounded-xl text-xs transition-colors ml-auto"
           >
             <Printer size={12} /> Print
           </button>
@@ -262,10 +262,10 @@ export default function StockSummaryTab({ type }: Props) {
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-amber-500">Loading...</div>
+        <div className="text-center py-12 text-brand-500">Loading...</div>
       ) : rows.length === 0 ? (
         <div className="text-center py-12">
-          <Icon size={32} className="text-gray-700 mx-auto mb-3" />
+          <Icon size={32} className="text-plum-700 mx-auto mb-3" />
           <p className="text-gray-500">
             No {label.toLowerCase()} stock data for {date}
           </p>
@@ -278,15 +278,15 @@ export default function StockSummaryTab({ type }: Props) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={`Search ${label.toLowerCase()} items...`}
-              className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+              className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
             />
           </div>
 
           {stationSales.revenue > 0 && (
-            <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 mb-4">
+            <div className="bg-brand-500/10 border border-brand-500/30 rounded-xl p-4 mb-4">
               <div className="flex items-center justify-between mb-2">
                 <div>
-                  <p className="text-amber-400 text-xs font-bold uppercase tracking-wider">
+                  <p className="text-brand-400 text-xs font-bold uppercase tracking-wider">
                     {label} Sales Revenue
                   </p>
                   <p className="text-white text-2xl font-black mt-1">
@@ -296,12 +296,12 @@ export default function StockSummaryTab({ type }: Props) {
                 </div>
               </div>
               {Object.keys(stationSales.byZone).length > 0 && (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-amber-500/20">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-brand-500/20">
                   {Object.entries(stationSales.byZone)
                     .sort((a, b) => b[1] - a[1])
                     .map(([zone, rev]) => (
                       <div key={zone} className="text-center">
-                        <p className="text-amber-400 font-bold text-sm">₦{rev.toLocaleString()}</p>
+                        <p className="text-brand-400 font-bold text-sm">₦{rev.toLocaleString()}</p>
                         <p className="text-gray-500 text-[9px] uppercase tracking-wider">{zone}</p>
                       </div>
                     ))}
@@ -320,7 +320,7 @@ export default function StockSummaryTab({ type }: Props) {
             ].map((k) => (
               <div
                 key={k.label}
-                className="bg-gray-900 border border-gray-800 rounded-xl p-2 text-center"
+                className="bg-plum-900 border border-plum-800 rounded-xl p-2 text-center"
               >
                 <p className={`text-lg font-bold ${k.color}`}>{k.value}</p>
                 <p className="text-gray-500 text-[9px] uppercase tracking-wider">{k.label}</p>
@@ -328,10 +328,10 @@ export default function StockSummaryTab({ type }: Props) {
             ))}
           </div>
 
-          <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+          <div className="bg-plum-900 border border-plum-800 rounded-xl overflow-hidden">
             <table className="w-full text-xs">
               <thead>
-                <tr className="bg-gray-800 text-gray-400 uppercase tracking-wider">
+                <tr className="bg-plum-800 text-gray-400 uppercase tracking-wider">
                   <th className="text-left px-3 py-2">Item</th>
                   <th className="text-right px-2 py-2">Open</th>
                   <th className="text-right px-2 py-2">Rcvd</th>
@@ -343,14 +343,14 @@ export default function StockSummaryTab({ type }: Props) {
               </thead>
               <tbody>
                 {filtered.map((r) => (
-                  <tr key={r.id} className="border-t border-gray-800 hover:bg-gray-800/50">
+                  <tr key={r.id} className="border-t border-plum-800 hover:bg-plum-800/50">
                     <td className="text-white px-3 py-2 font-medium">{r.item_name}</td>
                     <td className="text-gray-300 text-right px-2 py-2">{r.opening_qty}</td>
                     <td className="text-green-400 text-right px-2 py-2">{r.received_qty || '–'}</td>
                     <td className="text-blue-400 text-right px-2 py-2">{r.sold || '–'}</td>
                     <td className="text-red-400 text-right px-2 py-2">{r.void_qty || '–'}</td>
                     <td
-                      className={`text-right px-2 py-2 font-bold ${r.sold > 0 ? 'text-amber-400' : 'text-cyan-400'}`}
+                      className={`text-right px-2 py-2 font-bold ${r.sold > 0 ? 'text-brand-400' : 'text-cyan-400'}`}
                     >
                       {r.closing}
                     </td>
@@ -364,7 +364,7 @@ export default function StockSummaryTab({ type }: Props) {
                 ))}
               </tbody>
               <tfoot>
-                <tr className="border-t-2 border-gray-700 bg-gray-800/50 font-bold text-sm">
+                <tr className="border-t-2 border-plum-700 bg-plum-800/50 font-bold text-sm">
                   <td className="text-white px-3 py-2">TOTAL</td>
                   <td className="text-white text-right px-2 py-2">{totalOpening}</td>
                   <td className="text-green-400 text-right px-2 py-2">{totalReceived}</td>

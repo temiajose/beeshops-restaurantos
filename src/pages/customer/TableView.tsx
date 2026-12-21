@@ -41,8 +41,8 @@ export default function TableView() {
 
   if (loading) {
     return (
-      <div className="min-h-full bg-gray-950 flex items-center justify-center">
-        <div className="text-amber-500 text-sm">Loading…</div>
+      <div className="min-h-full bg-plum-950 flex items-center justify-center">
+        <div className="text-brand-500 text-sm">Loading…</div>
       </div>
     )
   }
@@ -50,14 +50,14 @@ export default function TableView() {
   if (!error) return null
 
   return (
-    <div className="min-h-full bg-gray-950 flex items-center justify-center p-6">
+    <div className="min-h-full bg-plum-950 flex items-center justify-center p-6">
       <div className="text-center">
         <AlertCircle size={40} className="text-red-400 mx-auto mb-3" />
         <p className="text-white font-bold mb-2">Could not open menu</p>
         <p className="text-gray-500 text-sm mb-4">{error}</p>
         <button
           onClick={load}
-          className="bg-amber-500 text-black font-bold px-5 py-2.5 rounded-xl inline-flex items-center gap-2"
+          className="bg-brand-500 text-black font-bold px-5 py-2.5 rounded-xl inline-flex items-center gap-2"
         >
           <RefreshCw size={15} /> Try Again
         </button>

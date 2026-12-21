@@ -213,11 +213,11 @@ export default function StationSalesTab({ destination, label }: Props) {
           value={date}
           max={todayWAT()}
           onChange={(e) => setDate(e.target.value)}
-          className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm"
+          className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm"
         />
         <button
           onClick={() => setDate(todayWAT())}
-          className={`px-3 py-2 rounded-xl text-xs font-medium ${date === todayWAT() ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400'}`}
+          className={`px-3 py-2 rounded-xl text-xs font-medium ${date === todayWAT() ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400'}`}
         >
           Today
         </button>
@@ -227,7 +227,7 @@ export default function StationSalesTab({ destination, label }: Props) {
             d.setDate(d.getDate() - 1)
             setDate(d.toLocaleDateString('en-CA'))
           }}
-          className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white"
+          className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white"
         >
           Prev Day
         </button>
@@ -237,7 +237,7 @@ export default function StationSalesTab({ destination, label }: Props) {
         {sales.length > 0 && (
           <button
             onClick={printReport}
-            className="flex items-center gap-1 px-3 py-2 bg-gray-800 text-gray-400 hover:text-white rounded-xl text-xs ml-auto"
+            className="flex items-center gap-1 px-3 py-2 bg-plum-800 text-gray-400 hover:text-white rounded-xl text-xs ml-auto"
           >
             <Printer size={12} /> Print
           </button>
@@ -246,19 +246,19 @@ export default function StationSalesTab({ destination, label }: Props) {
 
       {/* Revenue Banner */}
       {totals.revenue > 0 && (
-        <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4">
-          <p className="text-amber-400 text-xs font-bold uppercase tracking-wider">
+        <div className="bg-brand-500/10 border border-brand-500/30 rounded-xl p-4">
+          <p className="text-brand-400 text-xs font-bold uppercase tracking-wider">
             {label} Sales Revenue
           </p>
           <p className="text-white text-2xl font-black mt-1">₦{totals.revenue.toLocaleString()}</p>
           <p className="text-gray-400 text-xs">{totals.qty} items given out</p>
           {Object.keys(totals.byZone).length > 0 && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-amber-500/20">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-brand-500/20">
               {Object.entries(totals.byZone)
                 .sort((a, b) => b[1] - a[1])
                 .map(([zone, rev]) => (
                   <div key={zone} className="text-center">
-                    <p className="text-amber-400 font-bold text-sm">₦{rev.toLocaleString()}</p>
+                    <p className="text-brand-400 font-bold text-sm">₦{rev.toLocaleString()}</p>
                     <p className="text-gray-500 text-[9px] uppercase tracking-wider">{zone}</p>
                   </div>
                 ))}
@@ -269,17 +269,17 @@ export default function StationSalesTab({ destination, label }: Props) {
 
       {/* By Waitron */}
       {Object.keys(totals.byWaitron).length > 0 && (
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-4">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl p-4">
           <p className="text-white text-sm font-bold mb-2">Given to Waitrons</p>
           {Object.entries(totals.byWaitron)
             .sort((a, b) => b[1].rev - a[1].rev)
             .map(([name, v]) => (
               <div
                 key={name}
-                className="flex items-center justify-between py-1.5 border-b border-gray-800 last:border-0"
+                className="flex items-center justify-between py-1.5 border-b border-plum-800 last:border-0"
               >
                 <span className="text-gray-300 text-sm">{name}</span>
-                <span className="text-amber-400 text-sm font-bold">
+                <span className="text-brand-400 text-sm font-bold">
                   {v.qty} items · ₦{v.rev.toLocaleString()}
                 </span>
               </div>
@@ -289,16 +289,16 @@ export default function StationSalesTab({ destination, label }: Props) {
 
       {/* Item list */}
       {loading ? (
-        <div className="text-amber-500 text-center py-8">Loading...</div>
+        <div className="text-brand-500 text-center py-8">Loading...</div>
       ) : sales.length === 0 ? (
         <div className="text-center py-12 text-gray-500">
           No {label.toLowerCase()} orders for {date === todayWAT() ? 'today' : date}
         </div>
       ) : (
-        <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+        <div className="bg-plum-900 border border-plum-800 rounded-xl overflow-hidden">
           <table className="w-full text-xs">
             <thead>
-              <tr className="bg-gray-800 text-gray-400 uppercase tracking-wider">
+              <tr className="bg-plum-800 text-gray-400 uppercase tracking-wider">
                 <th className="text-left px-3 py-2">Item</th>
                 <th className="text-right px-2 py-2">Qty</th>
                 <th className="text-right px-2 py-2">Revenue</th>
@@ -309,10 +309,10 @@ export default function StationSalesTab({ destination, label }: Props) {
             </thead>
             <tbody>
               {sales.map((s, i) => (
-                <tr key={i} className="border-t border-gray-800 hover:bg-gray-800/50">
+                <tr key={i} className="border-t border-plum-800 hover:bg-plum-800/50">
                   <td className="text-white px-3 py-2 font-medium">{s.item_name}</td>
                   <td className="text-blue-400 text-right px-2 py-2">{s.qty}</td>
-                  <td className="text-amber-400 text-right px-2 py-2">
+                  <td className="text-brand-400 text-right px-2 py-2">
                     ₦{s.revenue.toLocaleString()}
                   </td>
                   <td className="text-gray-400 px-2 py-2">{s.zone}</td>
@@ -322,10 +322,10 @@ export default function StationSalesTab({ destination, label }: Props) {
               ))}
             </tbody>
             <tfoot>
-              <tr className="border-t-2 border-gray-700 bg-gray-800/50 font-bold">
+              <tr className="border-t-2 border-plum-700 bg-plum-800/50 font-bold">
                 <td className="text-white px-3 py-2">TOTAL</td>
                 <td className="text-blue-400 text-right px-2 py-2">{totals.qty}</td>
-                <td className="text-amber-400 text-right px-2 py-2">
+                <td className="text-brand-400 text-right px-2 py-2">
                   ₦{totals.revenue.toLocaleString()}
                 </td>
                 <td colSpan={3} className="px-2 py-2"></td>

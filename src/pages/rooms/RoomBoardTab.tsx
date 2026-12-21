@@ -52,7 +52,7 @@ export default function RoomBoardTab({
   const statCards = [
     { label: 'Total', value: stats.total, color: 'text-white' },
     { label: 'Available', value: stats.available, color: 'text-green-400' },
-    { label: 'Occupied', value: stats.occupied, color: 'text-amber-400' },
+    { label: 'Occupied', value: stats.occupied, color: 'text-brand-400' },
     { label: 'Cleaning', value: stats.cleaning, color: 'text-blue-400' },
     { label: 'Maintenance', value: stats.maintenance, color: 'text-red-400' },
     {
@@ -67,7 +67,7 @@ export default function RoomBoardTab({
       {/* Stat cards */}
       <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
         {statCards.map((s, i) => (
-          <div key={i} className="bg-gray-900 border border-gray-800 rounded-xl p-3 text-center">
+          <div key={i} className="bg-plum-900 border border-plum-800 rounded-xl p-3 text-center">
             <p className="text-gray-500 text-[10px] truncate">{s.label}</p>
             <p className={`font-bold text-base md:text-xl ${s.color}`}>{s.value}</p>
           </div>
@@ -82,7 +82,7 @@ export default function RoomBoardTab({
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search rooms..."
-            className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl pl-9 pr-4 py-2 focus:outline-none focus:border-amber-500 text-sm"
+            className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl pl-9 pr-4 py-2 focus:outline-none focus:border-brand-500 text-sm"
           />
         </div>
         <div className="flex gap-2 flex-wrap">
@@ -90,7 +90,7 @@ export default function RoomBoardTab({
             <button
               key={s}
               onClick={() => onFilterChange(s)}
-              className={`px-2.5 py-1.5 rounded-xl text-xs font-medium capitalize transition-colors ${filterStatus === s ? 'bg-amber-500 text-black' : 'bg-gray-900 border border-gray-800 text-gray-400 hover:text-white'}`}
+              className={`px-2.5 py-1.5 rounded-xl text-xs font-medium capitalize transition-colors ${filterStatus === s ? 'bg-brand-500 text-black' : 'bg-plum-900 border border-plum-800 text-gray-400 hover:text-white'}`}
             >
               {s}
             </button>
@@ -112,7 +112,7 @@ export default function RoomBoardTab({
           return (
             <div
               key={room.id}
-              className={`bg-gray-900 border rounded-xl p-4 transition-all ${isOverstay ? 'border-red-500/50' : 'border-gray-800'}`}
+              className={`bg-plum-900 border rounded-xl p-4 transition-all ${isOverstay ? 'border-red-500/50' : 'border-plum-800'}`}
             >
               <div className="flex items-start justify-between mb-3">
                 <div>
@@ -125,7 +125,7 @@ export default function RoomBoardTab({
                 </span>
               </div>
 
-              <p className="text-amber-400 text-sm font-bold mb-1">
+              <p className="text-brand-400 text-sm font-bold mb-1">
                 ₦{room.rate_per_night?.toLocaleString()}/night
               </p>
 
@@ -137,7 +137,7 @@ export default function RoomBoardTab({
                   </p>
                   {hoursLeft !== null && (
                     <p
-                      className={`font-medium ${hoursLeft < 2 ? 'text-red-400' : hoursLeft < 6 ? 'text-amber-400' : 'text-gray-400'}`}
+                      className={`font-medium ${hoursLeft < 2 ? 'text-red-400' : hoursLeft < 6 ? 'text-brand-400' : 'text-gray-400'}`}
                     >
                       {hoursLeft > 0
                         ? `${hoursLeft}h remaining`
@@ -160,13 +160,13 @@ export default function RoomBoardTab({
                   <>
                     <button
                       onClick={() => onCheckout(room, stay)}
-                      className="w-full bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold py-2 rounded-lg transition-colors"
+                      className="w-full bg-brand-500 hover:bg-brand-400 text-black text-xs font-bold py-2 rounded-lg transition-colors"
                     >
                       Check Out
                     </button>
                     <button
                       onClick={() => onViewGuest(stay)}
-                      className="w-full bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs py-1.5 rounded-lg transition-colors flex items-center justify-center gap-1"
+                      className="w-full bg-plum-800 hover:bg-plum-700 text-gray-300 text-xs py-1.5 rounded-lg transition-colors flex items-center justify-center gap-1"
                     >
                       <Eye size={11} /> View Guest
                     </button>
@@ -183,7 +183,7 @@ export default function RoomBoardTab({
                 {room.status === 'maintenance' && (
                   <button
                     onClick={() => onStatusChange(room, 'available')}
-                    className="w-full bg-gray-700 hover:bg-gray-600 text-white text-xs font-bold py-2 rounded-lg transition-colors"
+                    className="w-full bg-plum-700 hover:bg-gray-600 text-white text-xs font-bold py-2 rounded-lg transition-colors"
                   >
                     Mark Available
                   </button>

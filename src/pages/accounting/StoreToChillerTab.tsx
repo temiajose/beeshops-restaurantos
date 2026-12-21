@@ -84,11 +84,11 @@ export default function StoreToChillerTab() {
           value={date}
           max={todayWAT()}
           onChange={(e) => setDate(e.target.value)}
-          className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+          className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
         />
         <button
           onClick={() => setDate(todayWAT())}
-          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === todayWAT() ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+          className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors ${date === todayWAT() ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
         >
           Today
         </button>
@@ -98,7 +98,7 @@ export default function StoreToChillerTab() {
             d.setDate(d.getDate() - 1)
             setDate(d.toLocaleDateString('en-CA'))
           }}
-          className="px-3 py-2 rounded-xl text-xs bg-gray-800 text-gray-400 hover:text-white transition-colors"
+          className="px-3 py-2 rounded-xl text-xs bg-plum-800 text-gray-400 hover:text-white transition-colors"
         >
           Prev Day
         </button>
@@ -111,12 +111,12 @@ export default function StoreToChillerTab() {
         {[
           { label: 'Approved Moves', value: rows.length, color: 'text-white' },
           { label: 'Total Qty', value: totalMoved, color: 'text-emerald-400' },
-          { label: 'Unique Items', value: summary.length, color: 'text-amber-400' },
+          { label: 'Unique Items', value: summary.length, color: 'text-brand-400' },
           { label: 'Date', value: date, color: 'text-cyan-400' },
         ].map((k) => (
           <div
             key={k.label}
-            className="bg-gray-900 border border-gray-800 rounded-xl p-3 text-center"
+            className="bg-plum-900 border border-plum-800 rounded-xl p-3 text-center"
           >
             <p className={`text-lg font-bold ${k.color}`}>{k.value}</p>
             <p className="text-gray-500 text-[10px] uppercase tracking-wider">{k.label}</p>
@@ -130,21 +130,21 @@ export default function StoreToChillerTab() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search item / staff..."
-          className="w-full bg-gray-900 border border-gray-800 text-white rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:border-amber-500"
+          className="w-full bg-plum-900 border border-plum-800 text-white rounded-xl pl-9 pr-3 py-2.5 text-sm focus:outline-none focus:border-brand-500"
         />
       </div>
 
       {loading ? (
-        <div className="text-amber-500 text-center py-8">Loading...</div>
+        <div className="text-brand-500 text-center py-8">Loading...</div>
       ) : rows.length === 0 ? (
         <div className="text-center py-10">
-          <Package size={34} className="text-gray-700 mx-auto mb-3" />
+          <Package size={34} className="text-plum-700 mx-auto mb-3" />
           <p className="text-gray-500 text-sm">No approved store releases for this date</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
-            <div className="px-4 py-3 border-b border-gray-800">
+          <div className="bg-plum-900 border border-plum-800 rounded-xl overflow-hidden">
+            <div className="px-4 py-3 border-b border-plum-800">
               <p className="text-white font-bold text-sm">Summary (Approved)</p>
               <p className="text-gray-500 text-xs">Total moved: {totalMoved}</p>
             </div>
@@ -152,7 +152,7 @@ export default function StoreToChillerTab() {
               {summary.map((s) => (
                 <div
                   key={`${s.item_name}-${s.unit}`}
-                  className="flex items-center justify-between px-4 py-2 border-b border-gray-800 last:border-0"
+                  className="flex items-center justify-between px-4 py-2 border-b border-plum-800 last:border-0"
                 >
                   <div className="min-w-0">
                     <p className="text-gray-200 text-sm font-medium truncate">{s.item_name}</p>
@@ -164,12 +164,12 @@ export default function StoreToChillerTab() {
             </div>
           </div>
 
-          <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
-            <div className="px-4 py-3 border-b border-gray-800">
+          <div className="bg-plum-900 border border-plum-800 rounded-xl overflow-hidden">
+            <div className="px-4 py-3 border-b border-plum-800">
               <p className="text-white font-bold text-sm">Details</p>
               <p className="text-gray-500 text-xs">{filtered.length} rows</p>
             </div>
-            <div className="max-h-[60vh] overflow-y-auto divide-y divide-gray-800">
+            <div className="max-h-[60vh] overflow-y-auto divide-y divide-plum-800">
               {filtered.map((r) => (
                 <div key={r.id} className="px-4 py-3">
                   <div className="flex items-start justify-between gap-3">

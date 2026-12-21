@@ -397,7 +397,7 @@ export default function MonthEnd() {
   const years = Array.from({ length: 5 }, (_, i) => currentYear - i)
 
   return (
-    <div className="min-h-full bg-gray-950 p-4 space-y-4 max-w-4xl mx-auto">
+    <div className="min-h-full bg-plum-950 p-4 space-y-4 max-w-4xl mx-auto">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -410,7 +410,7 @@ export default function MonthEnd() {
             setRevenuePreview(null)
             setDebtorPreview(null)
           }}
-          className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-black font-bold px-4 py-2 rounded-xl text-sm transition-colors"
+          className="flex items-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-bold px-4 py-2 rounded-xl text-sm transition-colors"
         >
           <Plus size={16} /> New Period
         </button>
@@ -418,9 +418,9 @@ export default function MonthEnd() {
 
       {/* New Period Form */}
       {showNewPeriod && (
-        <div className="bg-gray-900 border border-amber-500/30 rounded-2xl p-5 space-y-4">
+        <div className="bg-plum-900 border border-brand-500/30 rounded-2xl p-5 space-y-4">
           <h3 className="text-white font-semibold flex items-center gap-2">
-            <Calendar size={16} className="text-amber-400" /> Create Period Close
+            <Calendar size={16} className="text-brand-400" /> Create Period Close
           </h3>
 
           {/* Period type */}
@@ -429,7 +429,7 @@ export default function MonthEnd() {
               <button
                 key={t}
                 onClick={() => setPeriodType(t)}
-                className={`px-4 py-2 rounded-xl text-sm font-medium capitalize transition-colors ${periodType === t ? 'bg-amber-500 text-black' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+                className={`px-4 py-2 rounded-xl text-sm font-medium capitalize transition-colors ${periodType === t ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
               >
                 {t === 'month' ? 'Monthly Close' : 'Year End'}
               </button>
@@ -442,7 +442,7 @@ export default function MonthEnd() {
               <select
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+                className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
               >
                 {MONTHS.map((m, i) => (
                   <option key={m} value={i}>
@@ -454,7 +454,7 @@ export default function MonthEnd() {
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500"
+              className="bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
             >
               {years.map((y) => (
                 <option key={y} value={y}>
@@ -465,7 +465,7 @@ export default function MonthEnd() {
             <button
               onClick={fetchPreview}
               disabled={previewLoading}
-              className="flex items-center gap-2 bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-xl text-sm transition-colors"
+              className="flex items-center gap-2 bg-plum-800 hover:bg-plum-700 text-white px-4 py-2 rounded-xl text-sm transition-colors"
             >
               <RefreshCw size={14} className={previewLoading ? 'animate-spin' : ''} />
               {previewLoading ? 'Loading...' : 'Load Figures'}
@@ -475,8 +475,8 @@ export default function MonthEnd() {
           {/* Revenue preview */}
           {revenuePreview && (
             <div className="space-y-3">
-              <div className="bg-gray-800 rounded-xl p-4">
-                <p className="text-amber-400 text-xs uppercase tracking-wide mb-3 font-medium">
+              <div className="bg-plum-800 rounded-xl p-4">
+                <p className="text-brand-400 text-xs uppercase tracking-wide mb-3 font-medium">
                   Revenue Summary
                 </p>
                 <div className="grid grid-cols-2 gap-3 text-sm">
@@ -504,7 +504,7 @@ export default function MonthEnd() {
                     </div>
                   ))}
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-gray-700">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-plum-700">
                   {[
                     { label: 'Cash', value: revenuePreview.cash },
                     { label: 'Card', value: revenuePreview.card },
@@ -517,14 +517,14 @@ export default function MonthEnd() {
                     </div>
                   ))}
                 </div>
-                <p className="text-gray-500 text-xs mt-2 pt-2 border-t border-gray-700">
+                <p className="text-gray-500 text-xs mt-2 pt-2 border-t border-plum-700">
                   {revenuePreview.orders} paid orders in this period
                 </p>
               </div>
 
               {debtorPreview && (
-                <div className="bg-gray-800 rounded-xl p-4">
-                  <p className="text-amber-400 text-xs uppercase tracking-wide mb-3 font-medium">
+                <div className="bg-plum-800 rounded-xl p-4">
+                  <p className="text-brand-400 text-xs uppercase tracking-wide mb-3 font-medium">
                     Debtors
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
@@ -549,13 +549,13 @@ export default function MonthEnd() {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     rows={2}
-                    className="w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500 resize-none"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500 resize-none"
                   />
 
                   <button
                     onClick={createPeriod}
                     disabled={creating}
-                    className="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-black font-bold py-3 rounded-xl text-sm transition-colors"
+                    className="w-full bg-brand-500 hover:bg-brand-400 disabled:opacity-50 text-black font-bold py-3 rounded-xl text-sm transition-colors"
                   >
                     {creating
                       ? 'Creating...'
@@ -587,28 +587,28 @@ export default function MonthEnd() {
             return (
               <div
                 key={period.id}
-                className="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden"
+                className="bg-plum-900 border border-plum-800 rounded-2xl overflow-hidden"
               >
                 {/* Period header */}
                 <button
                   onClick={() => toggle(period.id)}
-                  className="w-full flex items-center justify-between p-4 hover:bg-gray-800/50 transition-colors"
+                  className="w-full flex items-center justify-between p-4 hover:bg-plum-800/50 transition-colors"
                 >
                   <div className="flex items-center gap-3">
                     <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center ${period.status === 'locked' ? 'bg-green-500/10 border border-green-500/20' : 'bg-amber-500/10 border border-amber-500/20'}`}
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center ${period.status === 'locked' ? 'bg-green-500/10 border border-green-500/20' : 'bg-brand-500/10 border border-brand-500/20'}`}
                     >
                       {period.status === 'locked' ? (
                         <Lock size={16} className="text-green-400" />
                       ) : (
-                        <FileText size={16} className="text-amber-400" />
+                        <FileText size={16} className="text-brand-400" />
                       )}
                     </div>
                     <div className="text-left">
                       <div className="flex items-center gap-2">
                         <p className="text-white font-bold">{period.period_label}</p>
                         <span
-                          className={`text-xs px-2 py-0.5 rounded-full font-medium ${period.status === 'locked' ? 'bg-green-500/10 text-green-400' : 'bg-amber-500/10 text-amber-400'}`}
+                          className={`text-xs px-2 py-0.5 rounded-full font-medium ${period.status === 'locked' ? 'bg-green-500/10 text-green-400' : 'bg-brand-500/10 text-brand-400'}`}
                         >
                           {period.status === 'locked' ? '✓ Locked' : 'Draft'}
                         </span>
@@ -633,7 +633,7 @@ export default function MonthEnd() {
 
                 {/* Expanded detail */}
                 {expanded === period.id && (
-                  <div className="border-t border-gray-800 p-4 space-y-4">
+                  <div className="border-t border-plum-800 p-4 space-y-4">
                     {/* Revenue breakdown */}
                     <div>
                       <p className="text-gray-500 text-xs uppercase tracking-wide mb-2 flex items-center gap-1.5">
@@ -654,7 +654,7 @@ export default function MonthEnd() {
                             color: 'text-green-400 font-bold',
                           },
                         ].map(({ label, value, color }) => (
-                          <div key={label} className="bg-gray-800 rounded-xl p-3">
+                          <div key={label} className="bg-plum-800 rounded-xl p-3">
                             <p className="text-gray-500 text-xs">{label}</p>
                             <p className={`text-sm ${color}`}>{fmt(Math.abs(value))}</p>
                           </div>
@@ -667,7 +667,7 @@ export default function MonthEnd() {
                           { label: 'Transfer', value: period.transfer_revenue },
                           { label: 'Credit', value: period.credit_revenue },
                         ].map(({ label, value }) => (
-                          <div key={label} className="bg-gray-800/50 rounded-lg p-2 text-center">
+                          <div key={label} className="bg-plum-800/50 rounded-lg p-2 text-center">
                             <p className="text-gray-600 text-xs">{label}</p>
                             <p className="text-gray-300 text-xs font-medium">{fmt(value)}</p>
                           </div>
@@ -686,7 +686,7 @@ export default function MonthEnd() {
                           { label: 'New Credit', value: period.new_credit_issued },
                           { label: 'Recovered', value: period.credit_recovered },
                         ].map(({ label, value }) => (
-                          <div key={label} className="bg-gray-800 rounded-xl p-3">
+                          <div key={label} className="bg-plum-800 rounded-xl p-3">
                             <p className="text-gray-500 text-xs">{label}</p>
                             <p className="text-white text-sm font-medium">{fmt(value)}</p>
                           </div>
@@ -724,7 +724,7 @@ export default function MonthEnd() {
                         <div className="overflow-x-auto">
                           <table className="w-full min-w-[400px] text-sm">
                             <thead>
-                              <tr className="border-b border-gray-800">
+                              <tr className="border-b border-plum-800">
                                 <th className="text-left text-gray-500 text-xs px-2 py-1.5">
                                   Item
                                 </th>
@@ -743,7 +743,7 @@ export default function MonthEnd() {
                               {counts.map((count) => (
                                 <tr
                                   key={count.id}
-                                  className="border-b border-gray-800/50 last:border-0"
+                                  className="border-b border-plum-800/50 last:border-0"
                                 >
                                   <td className="px-2 py-1.5 text-white">
                                     {count.item_name}
@@ -767,7 +767,7 @@ export default function MonthEnd() {
                                         onBlur={(e) =>
                                           void updatePhysicalCount(count, e.target.value, period.id)
                                         }
-                                        className="w-24 bg-gray-800 border border-gray-700 text-white rounded-lg px-2 py-1 text-xs text-right focus:outline-none focus:border-amber-500"
+                                        className="w-24 bg-plum-800 border border-plum-700 text-white rounded-lg px-2 py-1 text-xs text-right focus:outline-none focus:border-brand-500"
                                       />
                                     )}
                                   </td>
@@ -796,7 +796,7 @@ export default function MonthEnd() {
 
                     {/* Notes */}
                     {period.notes && (
-                      <div className="bg-gray-800 rounded-xl p-3">
+                      <div className="bg-plum-800 rounded-xl p-3">
                         <p className="text-gray-500 text-xs mb-1">Notes</p>
                         <p className="text-gray-300 text-sm">{period.notes}</p>
                       </div>

@@ -161,20 +161,20 @@ export default function ShishaAttendantPage() {
   )
 
   const inp =
-    'w-full bg-gray-800 border border-gray-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-500'
+    'w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500'
 
   if (geoStatus === 'outside')
     return <GeofenceBlock status={geoStatus} distance={geoDist} location={geoLocation} />
   if (loading)
     return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-        <div className="text-amber-500">Loading...</div>
+      <div className="min-h-screen bg-plum-950 flex items-center justify-center">
+        <div className="text-brand-500">Loading...</div>
       </div>
     )
 
   return (
-    <div className="min-h-screen bg-gray-950 flex flex-col">
-      <nav className="bg-gray-900 border-b border-gray-800 px-4 py-3 flex items-center justify-between">
+    <div className="min-h-screen bg-plum-950 flex flex-col">
+      <nav className="bg-plum-900 border-b border-plum-800 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-rose-500 flex items-center justify-center">
             <Wind size={18} className="text-white" />
@@ -198,7 +198,7 @@ export default function ShishaAttendantPage() {
         </div>
       </nav>
 
-      <div className="flex border-b border-gray-800 bg-gray-900">
+      <div className="flex border-b border-plum-800 bg-plum-900">
         {(
           [
             ['sell', 'Record Sale'],
@@ -261,7 +261,7 @@ export default function ShishaAttendantPage() {
                   <button
                     key={f}
                     onClick={() => setFlavour(f)}
-                    className={`px-2.5 py-1 rounded-lg text-xs transition-colors ${flavour === f ? 'bg-rose-500 text-white' : 'bg-gray-800 text-gray-400 hover:text-white'}`}
+                    className={`px-2.5 py-1 rounded-lg text-xs transition-colors ${flavour === f ? 'bg-rose-500 text-white' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
                   >
                     {f}
                   </button>
@@ -302,7 +302,7 @@ export default function ShishaAttendantPage() {
                   <button
                     key={id}
                     onClick={() => setPaymentMethod(id)}
-                    className={`flex flex-col items-center gap-1 py-2.5 rounded-xl border-2 text-xs font-medium transition-all ${paymentMethod === id ? 'border-rose-500 bg-rose-500/10 text-rose-400' : 'border-gray-700 bg-gray-800 text-gray-500'}`}
+                    className={`flex flex-col items-center gap-1 py-2.5 rounded-xl border-2 text-xs font-medium transition-all ${paymentMethod === id ? 'border-rose-500 bg-rose-500/10 text-rose-400' : 'border-plum-700 bg-plum-800 text-gray-500'}`}
                   >
                     <Icon size={16} />
                     {label}
@@ -330,7 +330,7 @@ export default function ShishaAttendantPage() {
             <button
               onClick={handleSale}
               disabled={!selectedVariant || processing}
-              className="w-full bg-rose-500 hover:bg-rose-400 disabled:bg-gray-700 disabled:text-gray-500 text-white font-bold rounded-xl py-3 text-sm transition-colors"
+              className="w-full bg-rose-500 hover:bg-rose-400 disabled:bg-plum-700 disabled:text-gray-500 text-white font-bold rounded-xl py-3 text-sm transition-colors"
             >
               {processing ? 'Recording...' : 'Record Sale'}
             </button>
@@ -341,12 +341,12 @@ export default function ShishaAttendantPage() {
           <div className="space-y-2">
             {sales.length === 0 ? (
               <div className="text-center py-16">
-                <Wind size={32} className="text-gray-700 mx-auto mb-3" />
+                <Wind size={32} className="text-plum-700 mx-auto mb-3" />
                 <p className="text-gray-500">No shisha sales today</p>
               </div>
             ) : (
               sales.map((sale) => (
-                <div key={sale.id} className="bg-gray-900 border border-gray-800 rounded-xl p-3">
+                <div key={sale.id} className="bg-plum-900 border border-plum-800 rounded-xl p-3">
                   <div className="flex items-center justify-between mb-1">
                     <div>
                       <p className="text-white text-sm font-semibold">
@@ -389,7 +389,7 @@ export default function ShishaAttendantPage() {
 
         {tab === 'config' && isManager && (
           <div className="space-y-4">
-            <div className="bg-gray-900 border border-gray-800 rounded-xl p-4 space-y-3">
+            <div className="bg-plum-900 border border-plum-800 rounded-xl p-4 space-y-3">
               <p className="text-white font-semibold text-sm">Add Shisha Variant</p>
               <input
                 value={configForm.name}
@@ -442,7 +442,7 @@ export default function ShishaAttendantPage() {
                     {items.map((v) => (
                       <div
                         key={v.id}
-                        className="bg-gray-900 border border-gray-800 rounded-xl p-3 flex items-center justify-between"
+                        className="bg-plum-900 border border-plum-800 rounded-xl p-3 flex items-center justify-between"
                       >
                         <div>
                           <p className="text-white text-sm font-semibold">{v.name}</p>

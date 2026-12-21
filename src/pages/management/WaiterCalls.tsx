@@ -76,16 +76,16 @@ export default function WaiterCalls() {
       {calls.map((call) => (
         <div
           key={call.id}
-          className="bg-gray-900 border border-amber-500/50 rounded-2xl p-4 shadow-xl shadow-black/50"
+          className="bg-plum-900 border border-brand-500/50 rounded-2xl p-4 shadow-xl shadow-black/50"
         >
           <div className="flex items-start justify-between gap-3 mb-3">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-amber-500/20 rounded-lg flex items-center justify-center">
-                <Bell size={16} className="text-amber-400" />
+              <div className="w-8 h-8 bg-brand-500/20 rounded-lg flex items-center justify-center">
+                <Bell size={16} className="text-brand-400" />
               </div>
               <div>
                 <p className="text-white font-bold text-sm">Customer Calling</p>
-                <p className="text-amber-400 text-xs">{call.table_name}</p>
+                <p className="text-brand-400 text-xs">{call.table_name}</p>
                 {profile?.role !== 'waitron' && call.waitron_name && (
                   <p className="text-gray-500 text-xs">Assigned: {call.waitron_name}</p>
                 )}
@@ -109,7 +109,7 @@ export default function WaiterCalls() {
             </button>
             <button
               onClick={() => dismiss(call.id)}
-              className="bg-gray-800 hover:bg-gray-700 text-gray-400 text-xs py-2 px-3 rounded-lg transition-colors"
+              className="bg-plum-800 hover:bg-plum-700 text-gray-400 text-xs py-2 px-3 rounded-lg transition-colors"
             >
               <X size={13} />
             </button>

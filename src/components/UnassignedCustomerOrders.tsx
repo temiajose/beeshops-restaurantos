@@ -85,7 +85,7 @@ export default function UnassignedCustomerOrders() {
         </span>
       </div>
       {orders.map((order) => (
-        <div key={order.id as string} className="bg-gray-900 border border-gray-800 rounded-xl p-3">
+        <div key={order.id as string} className="bg-plum-900 border border-plum-800 rounded-xl p-3">
           <div className="flex items-center justify-between mb-2">
             <span className="text-white font-bold text-sm">{order.table_name as string}</span>
             <span className="text-gray-500 text-xs flex items-center gap-1">
@@ -104,7 +104,7 @@ export default function UnassignedCustomerOrders() {
               onChange={(e) => e.target.value && assignWaitron(order, e.target.value)}
               disabled={assigning[order.id as string]}
               defaultValue=""
-              className="flex-1 bg-gray-800 border border-gray-700 text-white rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:border-amber-500"
+              className="flex-1 bg-plum-800 border border-plum-700 text-white rounded-lg px-2 py-1.5 text-xs focus:outline-none focus:border-brand-500"
             >
               <option value="">Assign waitron...</option>
               {waitrons.map((w) => (

@@ -93,7 +93,7 @@ BEGIN
       INTO real_total
       FROM order_items
      WHERE order_id = NEW.id
-       AND void_qty IS NULL OR void_qty = 0;
+       AND (void_qty IS NULL OR void_qty = 0);
 
     -- Only override if client total differs by more than ₦1 (floating point tolerance)
     IF ABS(real_total - NEW.total_amount) > 1 THEN

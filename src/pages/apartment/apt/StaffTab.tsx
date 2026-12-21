@@ -19,10 +19,10 @@ export default function StaffTab({ staff }: Props) {
         staff.map((s) => (
           <div
             key={s.id}
-            className="bg-gray-900 border border-gray-800 rounded-2xl p-4 flex items-center gap-3"
+            className="bg-plum-900 border border-plum-800 rounded-2xl p-4 flex items-center gap-3"
           >
-            <div className="w-10 h-10 bg-amber-500/20 rounded-full flex items-center justify-center shrink-0">
-              <span className="text-amber-400 font-bold">{s.full_name?.charAt(0) || '?'}</span>
+            <div className="w-10 h-10 bg-brand-500/20 rounded-full flex items-center justify-center shrink-0">
+              <span className="text-brand-400 font-bold">{s.full_name?.charAt(0) || '?'}</span>
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-white font-semibold">{s.full_name}</p>
