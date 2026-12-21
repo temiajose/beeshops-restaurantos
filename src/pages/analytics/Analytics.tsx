@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
-import { businessDayKey, businessDayStart, DAY_MS } from '../../lib/wat'
+import { businessDayKey, businessDayLabel, businessDayStart, DAY_MS } from '../../lib/wat'
 import {
   BarChart,
   Bar,
@@ -341,16 +341,20 @@ export default function Analytics() {
         zoneMap[zone] = (zoneMap[zone] || 0) + netOf(o)
       })
 
+      // Key by business date (not a formatted label) so the trend is always
+      // chronological and a day across a month boundary can't collide.
       const dayMap: Record<string, ChartPoint> = {}
       paid.forEach((o) => {
-        const day = paidAt(o).toLocaleDateString('en-NG', {
-          timeZone: 'Africa/Lagos',
-          month: 'short',
-          day: 'numeric',
-        })
-        if (!dayMap[day]) dayMap[day] = { day, revenue: 0, orders: 0 }
-        dayMap[day].revenue += netOf(o)
-        dayMap[day].orders++
+        const key = businessDayKey(paidAt(o))
+        if (!dayMap[key]) {
+          dayMap[key] = {
+            day: businessDayLabel(key, { month: 'short', day: 'numeric' }),
+            revenue: 0,
+            orders: 0,
+          }
+        }
+        dayMap[key].revenue += netOf(o)
+        dayMap[key].orders++
       })
 
       setData({
@@ -376,7 +380,10 @@ export default function Analytics() {
         revenueByZone: Object.entries(zoneMap)
           .map(([name, value]) => ({ name, value }))
           .sort((a, b) => b.value - a.value),
-        revenueTrend: Object.values(dayMap).slice(-14),
+        // Sorted by business date; show the whole selected range, not a slice
+        revenueTrend: Object.keys(dayMap)
+          .sort()
+          .map((k) => dayMap[k]),
       })
     },
     []
