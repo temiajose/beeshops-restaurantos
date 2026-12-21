@@ -9,6 +9,7 @@
 
 import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
+import { businessDayKey, businessDayLabel, sessionWindowWAT } from '../_lib/businessDay.js'
 
 const supabase = createClient(
   process.env.VITE_SUPABASE_URL,
@@ -22,20 +23,15 @@ function fmt(n) {
 function pct(num, den) { return den ? `${Math.round((num / den) * 100)}%` : '0%' }
 
 function getSessionWAT() {
-  const now = new Date()
-  const watNow = new Date(now.toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
-  const end = new Date(watNow)
-  end.setHours(8, 0, 0, 0)
-  if (watNow.getHours() < 8) end.setDate(end.getDate() - 1)
-  const start = new Date(end)
-  start.setDate(start.getDate() - 1)
-  const label = start.toLocaleDateString('en-NG', {
-    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Africa/Lagos',
-  })
-  const y = start.getFullYear()
-  const m = String(start.getMonth() + 1).padStart(2, '0')
-  const d = String(start.getDate()).padStart(2, '0')
-  return { start: start.toISOString(), end: end.toISOString(), label, short: `${d}/${m}/${y}`, dateKey: `${y}-${m}-${d}` }
+  const { start, end, dateKey } = sessionWindowWAT()
+  const [y, m, d] = dateKey.split('-')
+  return {
+    start: start.toISOString(),
+    end: end.toISOString(),
+    label: businessDayLabel(dateKey),
+    short: `${d}/${m}/${y}`,
+    dateKey,
+  }
 }
 
 function section(title, icon, content, borderColor = '#e5e7eb') {
@@ -71,10 +67,7 @@ export default async function handler(req, res) {
   try {
     const { start, end, label, short, dateKey } = getSessionWAT()
 
-    // Derive attendance date
-    const sessionDate = new Date(start)
-    const watDate = new Date(sessionDate.toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
-    const dateStr = `${watDate.getFullYear()}-${String(watDate.getMonth() + 1).padStart(2, '0')}-${String(watDate.getDate()).padStart(2, '0')}`
+    const dateStr = dateKey
 
     const [
       { data: orders },
@@ -86,10 +79,10 @@ export default async function handler(req, res) {
       { data: manifestData },
       { data: debtors },
     ] = await Promise.all([
-      supabase.from('orders').select('*, profiles(full_name), tables(name), order_items(*, menu_items(name))').gte('created_at', start).lte('created_at', end),
-      supabase.from('order_items').select('*, menu_items(name, menu_categories(name))').gte('created_at', start).lte('created_at', end).neq('status', 'cancelled'),
-      supabase.from('returns_log').select('*').gte('requested_at', start).lte('requested_at', end),
-      supabase.from('payouts').select('*, profiles(full_name)').gte('created_at', start).lte('created_at', end),
+      supabase.from('orders').select('*, profiles(full_name), tables(name), order_items(*, menu_items(name))').gte('created_at', start).lt('created_at', end),
+      supabase.from('order_items').select('*, menu_items(name, menu_categories(name))').gte('created_at', start).lt('created_at', end).neq('status', 'cancelled'),
+      supabase.from('returns_log').select('*').gte('requested_at', start).lt('requested_at', end),
+      supabase.from('payouts').select('*, profiles(full_name)').gte('created_at', start).lt('created_at', end),
       supabase.from('attendance').select('*').eq('date', dateStr),
       supabase.from('settings').select('value').eq('id', `recon_${dateKey}`).single(),
       supabase.from('settings').select('value').eq('id', `manifest_${dateKey}`).single(),

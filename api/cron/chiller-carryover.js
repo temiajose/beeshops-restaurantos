@@ -6,6 +6,7 @@
  */
 
 import { createClient } from '@supabase/supabase-js'
+import { businessDayKey } from '../_lib/businessDay.js'
 
 const supabase = createClient(
   process.env.VITE_SUPABASE_URL,
@@ -18,15 +19,11 @@ export default async function handler(req, res) {
   if (!isCron && !isInternal) return res.status(401).json({ error: 'Unauthorized' })
 
   try {
-    // Determine yesterday and today based on 8am WAT boundary
-    const watNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
-    const todayDate = new Date(watNow)
-    if (watNow.getHours() < 8) todayDate.setDate(todayDate.getDate() - 1)
-    const yesterdayDate = new Date(todayDate)
-    yesterdayDate.setDate(yesterdayDate.getDate() - 1)
-
-    const today = todayDate.toLocaleDateString('en-CA')
-    const yesterday = yesterdayDate.toLocaleDateString('en-CA')
+    // Current and previous business day keys, using the 8am WAT boundary
+    const today = businessDayKey(new Date())
+    const yesterday = businessDayKey(
+      new Date(new Date(`${today}T12:00:00+01:00`).getTime() - 86400000).toISOString()
+    )
 
     // Step 1: Get yesterday's actual POS sold
     const dayStart = new Date(yesterday + 'T08:00:00+01:00')

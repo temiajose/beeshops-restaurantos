@@ -12,6 +12,12 @@
 
 import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
+import {
+  businessDayKey,
+  businessDayLabel,
+  businessDayStart,
+  DAY_MS,
+} from '../_lib/businessDay.js'
 
 const supabase = createClient(
   process.env.VITE_SUPABASE_URL,
@@ -64,34 +70,29 @@ function buildTable(headers, rows, emptyMsg = 'No data') {
 
 // Daily session: 08:00 WAT previous day to 08:00 WAT current day
 function getSessionWAT() {
-  const now = new Date()
-  const watNow = new Date(now.toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
-  const end = new Date(watNow)
-  end.setHours(8, 0, 0, 0)
-  if (watNow.getHours() < 8) end.setDate(end.getDate() - 1)
-  const start = new Date(end)
-  start.setDate(start.getDate() - 1)
-  const label = start.toLocaleDateString('en-NG', { weekday:'long', year:'numeric', month:'long', day:'numeric', timeZone:'Africa/Lagos' })
-  const y = start.getFullYear()
-  const m = String(start.getMonth() + 1).padStart(2, '0')
-  const d = String(start.getDate()).padStart(2, '0')
-  return { start: start.toISOString(), end: end.toISOString(), label, short: `${d}/${m}/${y}` }
+  const end = businessDayStart()
+  const start = new Date(end.getTime() - DAY_MS)
+  const key = businessDayKey(start.toISOString())
+  const [y, m, d] = key.split('-')
+  return {
+    start: start.toISOString(),
+    end: end.toISOString(),
+    label: businessDayLabel(key),
+    short: `${d}/${m}/${y}`,
+  }
 }
 
-// Weekly window: Monday 08:00 WAT to Monday 08:00 WAT (past 7 days)
+// Weekly window: the 7 business days ending at the current 8am WAT boundary
 function getWeekWindowWAT() {
-  const now = new Date()
-  const watNow = new Date(now.toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
-  const end = new Date(watNow)
-  end.setHours(8, 0, 0, 0)
-  const start = new Date(end)
-  start.setDate(start.getDate() - 7)
-  const labelStart = start.toLocaleDateString('en-NG', { weekday:'long', year:'numeric', month:'long', day:'numeric', timeZone:'Africa/Lagos' })
-  const labelEnd = end.toLocaleDateString('en-NG', { weekday:'long', year:'numeric', month:'long', day:'numeric', timeZone:'Africa/Lagos' })
-  const y = start.getFullYear()
-  const m = String(start.getMonth() + 1).padStart(2, '0')
-  const d = String(start.getDate()).padStart(2, '0')
-  return { start: start.toISOString(), end: end.toISOString(), label: `${labelStart} — ${labelEnd}`, short: `${d}/${m}/${y}` }
+  const end = businessDayStart()
+  const start = new Date(end.getTime() - 7 * DAY_MS)
+  const [y, m, d] = businessDayKey(start.toISOString()).split('-')
+  return {
+    start: start.toISOString(),
+    end: end.toISOString(),
+    label: `${businessDayLabel(businessDayKey(start.toISOString()))} — ${businessDayLabel(businessDayKey(new Date(end.getTime() - 1).toISOString()))}`,
+    short: `${d}/${m}/${y}`,
+  }
 }
 
 function classifyMethod(pm) {
@@ -116,6 +117,18 @@ const methodLabels = {
 const netOrderAmount = (o) => (o.order_items || [])
   .filter(i => !i.return_accepted && (i.status || '').toLowerCase() !== 'cancelled')
   .reduce((s, i) => s + (i.total_price || 0), 0)
+
+// Cash actually taken for an order, including the cash leg of split methods
+// (stored as "cash+transfer:<cash>+<transfer>"). Plain "split" rows only keep
+// the primary method, so their cash leg cannot be recovered here.
+function cashPortion(o) {
+  const pm = (o.payment_method || '').toLowerCase()
+  const net = netOrderAmount(o)
+  if (pm === 'cash') return net
+  const m = pm.match(/^cash\+(transfer|card):([0-9.]+)\+([0-9.]+)$/)
+  if (m) return Math.min(parseFloat(m[2]) || 0, net)
+  return 0
+}
 
 function computeMethodGroups(orders) {
   const groups = {}
@@ -219,9 +232,7 @@ async function autoClockOutAtBoundary() {
 async function sendDailyReport(res) {
   const { start, end, label, short } = getSessionWAT()
 
-  const sessionDate = new Date(start)
-  const watDate = new Date(sessionDate.toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
-  const dateStr = `${watDate.getFullYear()}-${String(watDate.getMonth() + 1).padStart(2, '0')}-${String(watDate.getDate()).padStart(2, '0')}`
+  const dateStr = businessDayKey(start)
 
   const [
     { data: orders },
@@ -235,23 +246,23 @@ async function sendDailyReport(res) {
     { data: roomStays },
     { data: reservations },
   ] = await Promise.all([
-    supabase.from('orders').select('*, profiles(full_name), tables(name, table_categories(name)), covers, order_items(total_price, return_requested, return_accepted, status)').gte('created_at', start).lte('created_at', end),
-    supabase.from('order_items').select('*, menu_items(name, menu_categories(name))').gte('created_at', start).lte('created_at', end).neq('status', 'cancelled'),
-    supabase.from('returns_log').select('*').gte('requested_at', start).lte('requested_at', end),
-    supabase.from('till_sessions').select('*, profiles(full_name)').gte('opened_at', start).lte('opened_at', end),
-    supabase.from('payouts').select('*').gte('created_at', start).lte('created_at', end),
+    supabase.from('orders').select('*, profiles(full_name), tables(name, table_categories(name)), covers, order_items(total_price, return_requested, return_accepted, status)').gte('created_at', start).lt('created_at', end),
+    supabase.from('order_items').select('*, menu_items(name, menu_categories(name))').gte('created_at', start).lt('created_at', end).neq('status', 'cancelled'),
+    supabase.from('returns_log').select('*').gte('requested_at', start).lt('requested_at', end),
+    supabase.from('till_sessions').select('*, profiles(full_name)').gte('opened_at', start).lt('opened_at', end),
+    supabase.from('payouts').select('*').gte('created_at', start).lt('created_at', end),
     supabase.from('attendance').select('*').eq('date', dateStr),
     supabase.from('debtors').select('*').gt('current_balance', 0),
     supabase.from('inventory').select('*').eq('is_active', true),
-    supabase.from('room_stays').select('*').gte('created_at', start).lte('created_at', end),
-    supabase.from('reservations').select('*').gte('created_at', start).lte('created_at', end),
+    supabase.from('room_stays').select('*').gte('created_at', start).lt('created_at', end),
+    supabase.from('reservations').select('*').gte('created_at', start).lt('created_at', end),
   ])
 
   const paid       = (orders || []).filter(o => o.status === 'paid')
   const openOrders = (orders || []).filter(o => o.status === 'open')
   const totalRev   = paid.reduce((s, o) => s + netOrderAmount(o), 0)
   const avgOrder   = paid.length ? totalRev / paid.length : 0
-  const cashRev    = (computeMethodGroups(paid)['cash']?.revenue || 0)
+  const cashRev    = paid.reduce((s, o) => s + cashPortion(o), 0)
 
   const topItems   = computeTopItems(orderItems)
 
@@ -322,14 +333,14 @@ async function sendWeeklyReport(res) {
   const { start, end, label, short } = getWeekWindowWAT()
 
   const [orders, orderItems, returnsLog, payouts, debtors, inventory, roomStays, reservations] = await Promise.all([
-    supabase.from('orders').select('*, profiles(full_name), tables(name, table_categories(name)), covers, order_items(total_price, return_requested, return_accepted, status)').gte('created_at', start).lte('created_at', end),
-    supabase.from('order_items').select('*, menu_items(name, menu_categories(name))').gte('created_at', start).lte('created_at', end).neq('status', 'cancelled'),
-    supabase.from('returns_log').select('*').gte('requested_at', start).lte('requested_at', end),
-    supabase.from('payouts').select('*').gte('created_at', start).lte('created_at', end),
+    supabase.from('orders').select('*, profiles(full_name), tables(name, table_categories(name)), covers, order_items(total_price, return_requested, return_accepted, status)').gte('created_at', start).lt('created_at', end),
+    supabase.from('order_items').select('*, menu_items(name, menu_categories(name))').gte('created_at', start).lt('created_at', end).neq('status', 'cancelled'),
+    supabase.from('returns_log').select('*').gte('requested_at', start).lt('requested_at', end),
+    supabase.from('payouts').select('*').gte('created_at', start).lt('created_at', end),
     supabase.from('debtors').select('*').gt('current_balance', 0),
     supabase.from('inventory').select('*').eq('is_active', true),
-    supabase.from('room_stays').select('*').gte('created_at', start).lte('created_at', end),
-    supabase.from('reservations').select('*').gte('created_at', start).lte('created_at', end),
+    supabase.from('room_stays').select('*').gte('created_at', start).lt('created_at', end),
+    supabase.from('reservations').select('*').gte('created_at', start).lt('created_at', end),
   ])
 
   const inv      = (inventory?.data || [])

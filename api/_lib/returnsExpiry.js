@@ -82,10 +82,39 @@ export async function expireReturns() {
     const total = (items || [])
       .filter((i) => (i.status || '').toLowerCase() !== 'cancelled' && !i.return_accepted)
       .reduce((s, i) => s + (i.total_price || 0) + (i.extra_charge || 0), 0)
-    await supabase
+    const { error: orderErr } = await supabase
       .from('orders')
       .update({ total_amount: total, updated_at: new Date().toISOString() })
       .eq('id', orderId)
+    if (orderErr) {
+      console.error('returns-expiry: order total update failed', orderId, orderErr.message)
+      continue
+    }
+
+    // Keep linked credit debtors in step with the restored total
+    const { data: debtors } = await supabase
+      .from('debtors')
+      .select('id, amount_paid')
+      .eq('order_id', orderId)
+      .eq('debt_type', 'credit_order')
+      .eq('is_active', true)
+    for (const debtor of debtors || []) {
+      const amountPaid = Number(debtor.amount_paid || 0)
+      const currentBalance = Math.max(0, total - amountPaid)
+      const status = currentBalance <= 0 ? 'paid' : amountPaid > 0 ? 'partial' : 'outstanding'
+      const { error: debtorErr } = await supabase
+        .from('debtors')
+        .update({
+          credit_limit: total,
+          current_balance: currentBalance,
+          status,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', debtor.id)
+      if (debtorErr) {
+        console.error('returns-expiry: debtor update failed', debtor.id, debtorErr.message)
+      }
+    }
   }
 
   return { expired, orders: orderIds.size }
