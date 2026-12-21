@@ -103,12 +103,19 @@ function getRangeDates(range: string, custom: { from: string; to: string }) {
   if (range === 'today') {
     return { from: pad(s), to: pad(new Date(s.getTime() + DAY_MS)) }
   }
+  // Ranges include today's session, matching the Reports page.
   if (range === 'week') {
-    return { from: pad(new Date(s.getTime() - 6 * DAY_MS)), to: pad(s) }
+    return {
+      from: pad(new Date(s.getTime() - 6 * DAY_MS)),
+      to: pad(new Date(s.getTime() + DAY_MS)),
+    }
   }
   if (range === 'month') {
     const monthKey = businessDayKey(s).slice(0, 7)
-    return { from: new Date(`${monthKey}-01T08:00:00+01:00`).toISOString(), to: pad(s) }
+    return {
+      from: new Date(`${monthKey}-01T08:00:00+01:00`).toISOString(),
+      to: pad(new Date(s.getTime() + DAY_MS)),
+    }
   }
   if (range === 'custom' && custom.from && custom.to) {
     return {
@@ -210,8 +217,19 @@ export default function Analytics() {
     ) => {
       const paid = orders.filter((o) => o.status === 'paid')
       const cancelled = orders.filter((o) => o.status === 'void')
+      // Net collected per order: billable items only (accepted returns and
+      // cancelled items excluded), same formula as the weekly report.
+      const netOf = (o: Record<string, unknown>) =>
+        (
+          (o.order_items as
+            | { total_price?: number; return_accepted?: boolean; status?: string }[]
+            | undefined) || []
+        )
+          .filter((i) => !i.return_accepted && (i.status || '').toLowerCase() !== 'cancelled')
+          .reduce((s, i) => s + (i.total_price || 0), 0)
+      const paidAt = (o: Record<string, unknown>) => new Date(o.closed_at as string)
       const totalOrders = paid.length
-      const totalRevenue = paid.reduce((s, o) => s + ((o.total_amount as number) || 0), 0)
+      const totalRevenue = paid.reduce((s, o) => s + netOf(o), 0)
       const avgOrder = totalOrders ? Math.round(totalRevenue / totalOrders) : 0
       const cancelRate = orders.length ? ((cancelled.length / orders.length) * 100).toFixed(1) : 0
       const debtExposure = (debtors || [])
@@ -229,7 +247,7 @@ export default function Analytics() {
 
       const hourMapRaw: Record<string, number> = {}
       paid.forEach((o) => {
-        const d = new Date(o.created_at as string)
+        const d = paidAt(o)
         const day = d.toLocaleDateString('en-NG', { timeZone: 'Africa/Lagos', weekday: 'short' })
         const hour = parseInt(
           d.toLocaleTimeString('en-NG', {
@@ -253,7 +271,7 @@ export default function Analytics() {
       const hourlyMap: Record<number, { hour: number; orders: number; revenue: number }> = {}
       paid.forEach((o) => {
         const h = parseInt(
-          new Date(o.created_at as string).toLocaleTimeString('en-NG', {
+          paidAt(o).toLocaleTimeString('en-NG', {
             timeZone: 'Africa/Lagos',
             hour: 'numeric',
             hour12: false,
@@ -261,7 +279,7 @@ export default function Analytics() {
         )
         if (!hourlyMap[h]) hourlyMap[h] = { hour: h, orders: 0, revenue: 0 }
         hourlyMap[h].orders++
-        hourlyMap[h].revenue += (o.total_amount as number) || 0
+        hourlyMap[h].revenue += netOf(o)
       })
       const hourlyChart = Array.from({ length: 18 }, (_, i) => {
         const h = i + 6
@@ -299,7 +317,7 @@ export default function Analytics() {
       const payMap: Record<string, number> = { cash: 0, card: 0, transfer: 0, credit: 0 }
       paid.forEach((o) => {
         const m = o.payment_method as string
-        if (payMap[m] !== undefined) payMap[m] += (o.total_amount as number) || 0
+        if (payMap[m] !== undefined) payMap[m] += netOf(o)
       })
 
       const staffMap: Record<string, StaffStat> = {}
@@ -308,25 +326,25 @@ export default function Analytics() {
         const name = prof?.full_name || 'Unknown'
         if (!staffMap[name]) staffMap[name] = { name, orders: 0, revenue: 0 }
         staffMap[name].orders++
-        staffMap[name].revenue += (o.total_amount as number) || 0
+        staffMap[name].revenue += netOf(o)
       })
 
       const zoneMap: Record<string, number> = {}
       paid.forEach((o) => {
         const tbl = o.tables as { table_categories?: { name?: string } | null } | null
         const zone = tbl?.table_categories?.name || 'Unknown'
-        zoneMap[zone] = (zoneMap[zone] || 0) + ((o.total_amount as number) || 0)
+        zoneMap[zone] = (zoneMap[zone] || 0) + netOf(o)
       })
 
       const dayMap: Record<string, ChartPoint> = {}
       paid.forEach((o) => {
-        const day = new Date(o.created_at as string).toLocaleDateString('en-NG', {
+        const day = paidAt(o).toLocaleDateString('en-NG', {
           timeZone: 'Africa/Lagos',
           month: 'short',
           day: 'numeric',
         })
         if (!dayMap[day]) dayMap[day] = { day, revenue: 0, orders: 0 }
-        dayMap[day].revenue += (o.total_amount as number) || 0
+        dayMap[day].revenue += netOf(o)
         dayMap[day].orders++
       })
 
@@ -366,18 +384,30 @@ export default function Analytics() {
       setLoading(false)
       return
     }
-    const { data: orders } = await supabase
-      .from('orders')
-      .select(
-        'id, status, total_amount, payment_method, created_at, closed_at, order_type, customer_phone, table_id, staff_id, profiles(full_name), tables(name, table_categories(name))'
-      )
-      .gte('created_at', from)
-      .lte('created_at', to)
-    const orderIds = (orders || []).map((o: { id: string }) => o.id)
+    const ordersSelect =
+      'id, status, total_amount, payment_method, created_at, closed_at, order_type, customer_phone, table_id, staff_id, profiles(full_name), tables(name, table_categories(name)), order_items(total_price, return_accepted, status)'
+    // Paid sales are attributed by settlement time (closed_at), everything
+    // else by when it was placed. Same rule as the Reports page.
+    const [{ data: placedOrders }, { data: settledOrders }] = await Promise.all([
+      supabase.from('orders').select(ordersSelect).gte('created_at', from).lte('created_at', to),
+      supabase
+        .from('orders')
+        .select(ordersSelect)
+        .eq('status', 'paid')
+        .gte('closed_at', from)
+        .lt('closed_at', to),
+    ])
+    const orders = [
+      ...(placedOrders || []).filter((o: { status: string }) => o.status !== 'paid'),
+      ...(settledOrders || []),
+    ]
+    const orderIds = orders.map((o: { id: string }) => o.id)
     const { data: items } = orderIds.length
       ? await supabase
           .from('order_items')
-          .select('id, quantity, unit_price, order_id, menu_items(name, menu_categories(name))')
+          .select(
+            'id, quantity, unit_price, order_id, return_accepted, status, menu_items(name, menu_categories(name))'
+          )
           .in('order_id', orderIds)
       : { data: [] }
     const { data: staff } = await supabase
@@ -391,7 +421,7 @@ export default function Analytics() {
     const { data: tables } = await supabase
       .from('tables')
       .select('id, category_id, table_categories(name)')
-    processData(orders || [], items || [], staff || [], debtors || [], tables || [])
+    processData(orders, items || [], staff || [], debtors || [], tables || [])
     setLoading(false)
   }, [range, custom, processData])
 
@@ -417,7 +447,7 @@ export default function Analytics() {
           </button>
           <div>
             <h1 className="text-white font-bold text-lg">Analytics</h1>
-            <p className="text-gray-500 text-xs">AI-powered business intelligence</p>
+            <p className="text-gray-500 text-xs">Business intelligence</p>
           </div>
         </div>
         <HelpTooltip storageKey="analytics" tips={ANALYTICS_HELP_TIPS} />
