@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Package, RefreshCw, Search } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 
 type InventoryItem = {
   id: string
@@ -19,11 +20,17 @@ export default function MainStoreTab() {
 
   const fetchData = useCallback(async () => {
     setLoading(true)
-    const { data } = await supabase
-      .from('inventory')
-      .select('id, item_name, category, unit, current_stock, minimum_stock, cost_price')
-      .eq('is_active', true)
-      .order('item_name')
+    const data = await fetchAllRows(
+      (f, t) =>
+        supabase
+          .from('inventory')
+          .select('id, item_name, category, unit, current_stock, minimum_stock, cost_price')
+          .eq('is_active', true)
+          .order('item_name')
+          .order('id')
+          .range(f, t),
+      'inventory'
+    )
     setItems((data || []) as InventoryItem[])
     setLoading(false)
   }, [])
