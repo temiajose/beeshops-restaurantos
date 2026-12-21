@@ -12,6 +12,7 @@ import {
   PlusCircle,
 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { audit } from '../../lib/audit'
@@ -159,26 +160,37 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
     const dayStart = new Date(d + 'T08:00:00+01:00')
     const dayEnd = new Date(dayStart)
     dayEnd.setDate(dayEnd.getDate() + 1)
-    const [{ data }, { data: acceptedReturns }, zoneUnits] = await Promise.all([
-      supabase
-        .from('order_items')
-        .select(
-          'quantity, status, return_accepted, menu_item_id, menu_items(name), orders(status, tables(category_id))'
-        )
-        .eq('destination', 'bar')
-        .gte('created_at', dayStart.toISOString())
-        .lte('created_at', dayEnd.toISOString()),
-      supabase
-        .from('returns_log')
-        .select('item_name, quantity, status')
-        .eq('status', 'accepted')
-        .gte('requested_at', dayStart.toISOString())
-        .lte('requested_at', dayEnd.toISOString()),
+    const [soldItems, acceptedReturns, zoneUnits] = await Promise.all([
+      fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('order_items')
+            .select(
+              'quantity, status, return_accepted, menu_item_id, menu_items(name), orders(status, tables(category_id))'
+            )
+            .eq('destination', 'bar')
+            .gte('created_at', dayStart.toISOString())
+            .lt('created_at', dayEnd.toISOString())
+            .order('created_at')
+            .range(f, t),
+        'chiller sold items'
+      ),
+      fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('returns_log')
+            .select('item_name, quantity, status')
+            .eq('status', 'accepted')
+            .gte('requested_at', dayStart.toISOString())
+            .lt('requested_at', dayEnd.toISOString())
+            .order('requested_at')
+            .range(f, t),
+        'chiller returns'
+      ),
       fetchZoneUnitsPerSale(),
     ])
-    if (!data) return
     const map: Record<string, number> = {}
-    for (const item of data as unknown as Array<{
+    for (const item of soldItems as unknown as Array<{
       quantity: number
       status: string
       return_accepted?: boolean
@@ -204,7 +216,7 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
       }
     }
     const acceptedMap = buildAcceptedReturnsMap(
-      (acceptedReturns || []) as Array<{
+      acceptedReturns as Array<{
         item_name: string | null
         quantity: number | null
         status: string | null
@@ -223,26 +235,38 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
     const dayStart = new Date(d + 'T08:00:00+01:00')
     const dayEnd = new Date(dayStart)
     dayEnd.setDate(dayEnd.getDate() + 1)
-    const [{ data }, { data: acceptedReturns }, zoneUnits] = await Promise.all([
-      supabase
-        .from('order_items')
-        .select(
-          'quantity, return_accepted, menu_item_id, menu_items(name), orders(status, tables(category_id))'
-        )
-        .eq('destination', 'bar')
-        .gte('created_at', dayStart.toISOString())
-        .lte('created_at', dayEnd.toISOString()),
-      supabase
-        .from('returns_log')
-        .select('item_name, quantity, status')
-        .eq('status', 'accepted')
-        .gte('requested_at', dayStart.toISOString())
-        .lte('requested_at', dayEnd.toISOString()),
+    const [soldItems, acceptedReturns, zoneUnits] = await Promise.all([
+      fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('order_items')
+            .select(
+              'quantity, return_accepted, menu_item_id, menu_items(name), orders(status, tables(category_id))'
+            )
+            .eq('destination', 'bar')
+            .gte('created_at', dayStart.toISOString())
+            .lt('created_at', dayEnd.toISOString())
+            .order('created_at')
+            .range(f, t),
+        'chiller sold items (history)'
+      ),
+      fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('returns_log')
+            .select('item_name, quantity, status')
+            .eq('status', 'accepted')
+            .gte('requested_at', dayStart.toISOString())
+            .lt('requested_at', dayEnd.toISOString())
+            .order('requested_at')
+            .range(f, t),
+        'chiller returns (history)'
+      ),
       fetchZoneUnitsPerSale(),
     ])
     const map: Record<string, number> = {}
-    if (data) {
-      for (const item of data as unknown as Array<{
+    {
+      for (const item of soldItems as unknown as Array<{
         quantity: number
         return_accepted?: boolean
         menu_item_id?: string | null
@@ -264,7 +288,7 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
       }
     }
     const acceptedMap = buildAcceptedReturnsMap(
-      (acceptedReturns || []) as Array<{
+      acceptedReturns as Array<{
         item_name: string | null
         quantity: number | null
         status: string | null

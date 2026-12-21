@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { fetchZoneUnitsPerSale } from '../../lib/zoneUnits'
 import { RefreshCw, Printer } from 'lucide-react'
 
@@ -162,10 +163,12 @@ export default function DailySummaryTab({
       const end = new Date(start)
       end.setDate(end.getDate() + 1)
 
-      const { data, error } = await supabase
-        .from('order_items')
-        .select(
-          `
+      const rows = await fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('order_items')
+            .select(
+              `
         id,
         order_id,
         menu_item_id,
@@ -176,23 +179,23 @@ export default function DailySummaryTab({
         menu_items(name, menu_categories(name, destination)),
         orders(id, created_at, order_type, profiles(full_name), tables(category_id, table_categories(name)))
       `
-        )
-        .gte('created_at', start.toISOString())
-        .lt('created_at', end.toISOString())
+            )
+            .gte('created_at', start.toISOString())
+            .lt('created_at', end.toISOString())
+            .order('created_at')
+            .range(f, t),
+        'kds daily items'
+      )
 
       // Zone drinks-per-sale multiplier (bar only); cached, empty map => no-op.
       const zoneUnits = await fetchZoneUnitsPerSale()
-      if (error) {
-        setLoading(false)
-        return
-      }
       // Summary is sales/served visibility:
       // - Mixologist: include all mixologist items recorded for the day (even if auto-accepted historically).
       // - Other stations: keep the broader summary behavior.
 
-      if (data) {
+      if (rows.length) {
         const base = (
-          data as unknown as {
+          rows as unknown as {
             id: string
             order_id: string
             menu_item_id?: string | null

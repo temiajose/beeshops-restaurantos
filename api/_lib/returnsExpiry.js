@@ -11,6 +11,7 @@
  */
 
 import { createClient } from '@supabase/supabase-js'
+import { fetchAllRows } from './fetchAll.js'
 
 const APPROVAL_WINDOW_MS = 24 * 60 * 60 * 1000
 const STATION_ACCEPTED = ['bar_accepted', 'kitchen_accepted', 'griller_accepted']
@@ -23,14 +24,17 @@ export async function expireReturns() {
 
   const cutoff = new Date(Date.now() - APPROVAL_WINDOW_MS).toISOString()
 
-  const { data: stale, error } = await supabase
-    .from('returns_log')
-    .select('id, order_id, order_item_id, item_name, quantity, status, waitron_id')
-    .in('status', STATION_ACCEPTED)
-    .lt('resolved_at', cutoff)
+  const stale = await fetchAllRows(
+    supabase
+      .from('returns_log')
+      .select('id, order_id, order_item_id, item_name, quantity, status, waitron_id')
+      .in('status', STATION_ACCEPTED)
+      .lt('resolved_at', cutoff)
+      .order('resolved_at'),
+    'stale returns'
+  )
 
-  if (error) throw error
-  if (!stale || stale.length === 0) return { expired: 0, orders: 0 }
+  if (stale.length === 0) return { expired: 0, orders: 0 }
 
   const orderIds = new Set()
   let expired = 0

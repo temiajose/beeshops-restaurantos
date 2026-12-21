@@ -10,6 +10,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
 import { businessDayKey, businessDayLabel, sessionWindowWAT } from '../_lib/businessDay.js'
+import { paged } from '../_lib/fetchAll.js'
 
 const supabase = createClient(
   process.env.VITE_SUPABASE_URL,
@@ -79,14 +80,14 @@ export default async function handler(req, res) {
       { data: manifestData },
       { data: debtors },
     ] = await Promise.all([
-      supabase.from('orders').select('*, profiles(full_name), tables(name), order_items(*, menu_items(name))').gte('created_at', start).lt('created_at', end),
-      supabase.from('order_items').select('*, menu_items(name, menu_categories(name))').gte('created_at', start).lt('created_at', end).neq('status', 'cancelled'),
-      supabase.from('returns_log').select('*').gte('requested_at', start).lt('requested_at', end),
-      supabase.from('payouts').select('*, profiles(full_name)').gte('created_at', start).lt('created_at', end),
-      supabase.from('attendance').select('*').eq('date', dateStr),
+      paged(supabase.from('orders').select('*, profiles(full_name), tables(name), order_items(*, menu_items(name))').gte('created_at', start).lt('created_at', end).order('created_at'), 'daily orders'),
+      paged(supabase.from('order_items').select('*, menu_items(name, menu_categories(name))').gte('created_at', start).lt('created_at', end).neq('status', 'cancelled').order('created_at'), 'daily order items'),
+      paged(supabase.from('returns_log').select('*').gte('requested_at', start).lt('requested_at', end).order('requested_at'), 'daily returns'),
+      paged(supabase.from('payouts').select('*, profiles(full_name)').gte('created_at', start).lt('created_at', end).order('created_at'), 'daily payouts'),
+      paged(supabase.from('attendance').select('*').eq('date', dateStr), 'attendance'),
       supabase.from('settings').select('value').eq('id', `recon_${dateKey}`).single(),
       supabase.from('settings').select('value').eq('id', `manifest_${dateKey}`).single(),
-      supabase.from('debtors').select('*').gt('current_balance', 0),
+      paged(supabase.from('debtors').select('*').gt('current_balance', 0), 'debtors'),
     ])
 
     // Parse reconciliation if saved

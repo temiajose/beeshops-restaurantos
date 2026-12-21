@@ -7,6 +7,7 @@
 
 import { createClient } from '@supabase/supabase-js'
 import { businessDayKey } from '../_lib/businessDay.js'
+import { paged } from '../_lib/fetchAll.js'
 
 const supabase = createClient(
   process.env.VITE_SUPABASE_URL,
@@ -31,23 +32,25 @@ export default async function handler(req, res) {
     dayEnd.setDate(dayEnd.getDate() + 1)
 
     const [soldRes, zonePriceRes] = await Promise.all([
-      supabase
-        .from('order_items')
-        .select(
-          'quantity, status, return_accepted, menu_item_id, menu_items(name), orders(status, tables(category_id))'
-        )
-        .eq('destination', 'bar')
-        .gte('created_at', dayStart.toISOString())
-        .lte('created_at', dayEnd.toISOString()),
+      paged(
+        supabase
+          .from('order_items')
+          .select(
+            'quantity, status, return_accepted, menu_item_id, menu_items(name), orders(status, tables(category_id))'
+          )
+          .eq('destination', 'bar')
+          .gte('created_at', dayStart.toISOString())
+          .lt('created_at', dayEnd.toISOString())
+          .order('created_at'),
+        'chiller sold items'
+      ),
       supabase
         .from('menu_item_zone_prices')
         .select('menu_item_id, category_id, units_per_sale'),
     ])
 
-    if (soldRes.error || zonePriceRes.error) {
-      throw new Error(
-        `chiller data read failed: ${soldRes.error?.message || zonePriceRes.error?.message}`
-      )
+    if (zonePriceRes.error) {
+      throw new Error(`chiller zone prices read failed: ${zonePriceRes.error.message}`)
     }
 
     // Build { menu_item_id: { category_id: units_per_sale } } map for zone-aware deduction.

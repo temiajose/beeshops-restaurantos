@@ -11,6 +11,7 @@
  */
 
 import { createClient } from '@supabase/supabase-js'
+import { fetchAllRows } from './_lib/fetchAll.js'
 import { Resend } from 'resend'
 
 const supabase = createClient(
@@ -64,11 +65,14 @@ export default async function handler(req, res) {
     if (dErr || !debtor) return res.status(404).json({ error: 'Debtor not found' })
 
     // ── Fetch all transactions (payments) ────────────────────────────────────
-    const { data: payments } = await supabase
-      .from('debt_payments')
-      .select('*')
-      .eq('debtor_id', debtor_id)
-      .order('created_at', { ascending: false })
+    const payments = await fetchAllRows(
+      supabase
+        .from('debt_payments')
+        .select('*')
+        .eq('debtor_id', debtor_id)
+        .order('created_at', { ascending: false }),
+      'debtor payments'
+    )
 
     // ── Fetch this debtor's linked credit order ──────────────────────────────
     // A debtor row is created per credit order and carries order_id, so only
