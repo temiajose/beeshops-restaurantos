@@ -34,6 +34,7 @@ import FloorPlan from './FloorPlan'
 import TakeawayPacks from './TakeawayPacks'
 import BarChillerStock from './BarChillerStock'
 import NetworkPrinters from './NetworkPrinters'
+import KdsStations from './KdsStations'
 import { useNavigate } from 'react-router-dom'
 import type { Role } from '../../types'
 
@@ -162,6 +163,14 @@ export default function BackOffice() {
       roles: ['owner', 'general_manager', 'manager'],
     },
     {
+      id: 'kdsstations',
+      label: 'KDS Stations',
+      desc: 'Switch kitchen displays on or off; unused ones are bypassed automatically',
+      icon: Monitor,
+      color: 'bg-red-500',
+      roles: ['owner', 'general_manager', 'manager'],
+    },
+    {
       id: 'networkprinters',
       label: 'Network Printers',
       desc: 'Configure all thermal printers on the network by IP and function',
@@ -227,6 +236,7 @@ export default function BackOffice() {
   if (activeSection === 'suppliers') return <Suppliers onBack={() => setActiveSection(null)} />
   if (activeSection === 'barchiller')
     return <BarChillerStock onBack={() => setActiveSection(null)} />
+  if (activeSection === 'kdsstations') return <KdsStations onBack={() => setActiveSection(null)} />
   if (activeSection === 'networkprinters')
     return <NetworkPrinters onBack={() => setActiveSection(null)} />
   if (activeSection === 'printerconfig')

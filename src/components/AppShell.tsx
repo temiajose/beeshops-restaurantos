@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { requestPushPermission } from '../hooks/usePushNotifications'
+import { useKdsStations } from '../hooks/useKdsStations'
+import { isStationEnabled, type KdsStation } from '../lib/kdsStations'
 import BrandLogo from './BrandLogo'
 import {
   LayoutDashboard,
@@ -94,6 +96,7 @@ function NavButton({
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const { profile, signOut } = useAuth()
   const role = profile?.role || ''
+  const { config: kdsConfig } = useKdsStations()
   const navigate = useNavigate()
   const location = useLocation()
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -112,7 +115,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   if (!profile) return <>{children}</>
 
-  const navItems = NAV_ITEMS[role] || []
+  const navItems = (NAV_ITEMS[role] || []).filter((item) => {
+    const match = item.path.match(/^\/kds\/(\w+)/)
+    if (!match) return true
+    return isStationEnabled(kdsConfig, match[1] as KdsStation)
+  })
 
   if (BARE_ROLES.includes(role))
     return (

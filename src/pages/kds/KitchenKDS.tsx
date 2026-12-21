@@ -7,6 +7,7 @@ import { HelpTooltip } from '../../components/HelpTooltip'
 import { useAuth } from '../../context/AuthContext'
 import KitchenStock from '../backoffice/KitchenStock'
 import ErrorBoundary from '../../components/ErrorBoundary'
+import KdsStationGate from '../../components/KdsStationGate'
 import {
   ChefHat,
   Clock,
@@ -1013,7 +1014,9 @@ function KitchenKDSInner() {
 export default function KitchenKDS() {
   return (
     <ErrorBoundary title="Kitchen Display Error">
-      <KitchenKDSInner />
+      <KdsStationGate station="kitchen">
+        <KitchenKDSInner />
+      </KdsStationGate>
     </ErrorBoundary>
   )
 }

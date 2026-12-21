@@ -6,6 +6,7 @@ import { audit } from '../../lib/audit'
 import { HelpTooltip } from '../../components/HelpTooltip'
 import { useAuth } from '../../context/AuthContext'
 import ErrorBoundary from '../../components/ErrorBoundary'
+import KdsStationGate from '../../components/KdsStationGate'
 import {
   LogOut,
   RefreshCw,
@@ -1079,7 +1080,9 @@ function GrillerKDSInner() {
 export default function GrillerKDS() {
   return (
     <ErrorBoundary title="Grill Station Error">
-      <GrillerKDSInner />
+      <KdsStationGate station="griller">
+        <GrillerKDSInner />
+      </KdsStationGate>
     </ErrorBoundary>
   )
 }

@@ -6,6 +6,7 @@ import { audit } from '../../lib/audit'
 import { HelpTooltip } from '../../components/HelpTooltip'
 import { useAuth } from '../../context/AuthContext'
 import ErrorBoundary from '../../components/ErrorBoundary'
+import KdsStationGate from '../../components/KdsStationGate'
 import {
   Beer,
   Clock,
@@ -1266,7 +1267,9 @@ function BarKDSInner() {
 export default function BarKDS() {
   return (
     <ErrorBoundary title="Bar Display Error">
-      <BarKDSInner />
+      <KdsStationGate station="bar">
+        <BarKDSInner />
+      </KdsStationGate>
     </ErrorBoundary>
   )
 }

@@ -7,6 +7,7 @@ import DailySummaryTab from './DailySummaryTab'
 import { useToast } from '../../context/ToastContext'
 import { RefreshCw, CheckCircle, X, BarChart2, History, LogOut, Plus, Send } from 'lucide-react'
 import ErrorBoundary from '../../components/ErrorBoundary'
+import KdsStationGate from '../../components/KdsStationGate'
 import type { KdsOrder } from './types'
 import { sendPushToStaff } from '../../hooks/usePushNotifications'
 
@@ -1077,7 +1078,9 @@ function MixologistKDSInner() {
 export default function MixologistKDS() {
   return (
     <ErrorBoundary title="Mixologist display error">
-      <MixologistKDSInner />
+      <KdsStationGate station="mixologist">
+        <MixologistKDSInner />
+      </KdsStationGate>
     </ErrorBoundary>
   )
 }

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { fetchAllRows } from '../../lib/fetchAll'
+import { loadKdsStations, sweepBypassedStations } from '../../lib/kdsStations'
 import {
   setPrintServerUrl,
   setStationPrinterUrl,
@@ -1194,6 +1195,7 @@ export default function POS() {
           }
           insertedIds.push(item.id)
         }
+        void sweepBypassedStations()
         // Only bump the order total after every item is safely stored
         const { error: totalError } = await supabase
           .from('orders')
@@ -1275,6 +1277,7 @@ export default function POS() {
             return
           }
         }
+        void sweepBypassedStations()
         const { error: mergeTotalError } = await supabase
           .from('orders')
           .update({
@@ -1356,6 +1359,7 @@ export default function POS() {
         }
         insertedIds.push(item.id)
       }
+      void sweepBypassedStations()
       setPendingCovers(null)
       const hasMixo = orderItemRows.some(
         (i) => String((i as any).destination || '').toLowerCase() === 'mixologist'
@@ -1422,6 +1426,17 @@ export default function POS() {
   useEffect(() => {
     if (isWaitron && posTab !== 'tables') setPosTab('tables')
   }, [isWaitron, posTab])
+
+  // Release items that belong to a KDS switched off in the Back Office, so
+  // they never wait on a screen nobody mans.
+  useEffect(() => {
+    const run = () => {
+      void loadKdsStations().then((config) => sweepBypassedStations(config))
+    }
+    run()
+    const interval = setInterval(run, 60_000)
+    return () => clearInterval(interval)
+  }, [])
 
   if (isClockedIn === false)
     return (
