@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { fetchAllRows } from '../../lib/fetchAll'
 import { loadKdsStations, sweepBypassedStations } from '../../lib/kdsStations'
+import { getCurrentShift } from '../../lib/attendance'
 import {
   setPrintServerUrl,
   setStationPrinterUrl,
@@ -551,6 +552,19 @@ export default function POS() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.id])
 
+  // A manager can clock a waitron out mid-session: re-check so the POS stops
+  // serving them instead of waiting for a reload.
+  useVisibilityInterval(
+    async () => {
+      if (!profile) return
+      if (['owner', 'general_manager', 'manager', 'accountant'].includes(profile.role)) return
+      const { shift, error } = await getCurrentShift(profile.id)
+      if (!error) setIsClockedIn(!!shift)
+    },
+    60_000,
+    [profile?.id]
+  )
+
   const fetchAssignedTables = async (role: string, staffId: string) => {
     if (['owner', 'general_manager', 'manager', 'accountant'].includes(role)) {
       setAssignedTableIds(null)
@@ -559,21 +573,13 @@ export default function POS() {
       return
     }
 
-    // Allow overnight shifts: treat any open attendance row (clock_out is null) as clocked-in,
-    // even if the attendance.date is yesterday.
-    const { data: attendance } = await supabase
-      .from('attendance')
-      .select('id, clock_in, date')
-      .eq('staff_id', staffId)
-      .or('clock_out.is.null')
-      .order('clock_in', { ascending: false })
-      .limit(1)
-    // Only update if we haven't already confirmed clocked-in — prevents mid-session flicker
-    const clockedIn = attendance !== null && attendance.length > 0
+    // Overnight shifts stay valid before 8am, but a row from a previous
+    // business day is not a shift any more.
+    const { shift: attendance, error: attendanceError } = await getCurrentShift(staffId)
     setIsClockedIn((prev) => {
-      // Once clocked in, don't flip to false due to a network hiccup
-      if (prev === true && !clockedIn) return true
-      return clockedIn
+      // Never flip on a failed check (network / RLS hiccup)
+      if (attendanceError) return prev
+      return !!attendance
     })
 
     const { data: zoneData } = await supabase

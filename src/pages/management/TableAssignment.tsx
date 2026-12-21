@@ -4,6 +4,7 @@ import { X, Users, UserPlus, UserMinus } from 'lucide-react'
 import { useToast } from '../../context/ToastContext'
 import { useAuth } from '../../context/AuthContext'
 import { audit } from '../../lib/audit'
+import { getCurrentShift, isCurrentShift } from '../../lib/attendance'
 
 interface CategoryColors {
   card: string
@@ -78,16 +79,20 @@ export default function TableAssignment({ onClose }: Props) {
   }
 
   const fetchActiveStaff = async () => {
-    // Use open attendance regardless of date (overnight)
+    // Open attendance only counts for the current 8am-8am business day:
+    // overnight shifts stay valid before 8am, stale rows from yesterday do not.
     const { data: attendance } = await supabase
       .from('attendance')
-      .select('staff_id')
+      .select('staff_id, clock_in, date')
       .or('clock_out.is.null')
-    if (!attendance || attendance.length === 0) {
+    const active = (attendance || []).filter((a) =>
+      isCurrentShift(a as { clock_in?: string | null; date?: string | null })
+    )
+    if (active.length === 0) {
       setStaff([])
       return
     }
-    const staffIds = attendance.map((a: { staff_id: string }) => a.staff_id)
+    const staffIds = active.map((a: { staff_id: string }) => a.staff_id)
     const { data: profiles } = await supabase
       .from('profiles')
       .select('id, full_name, role')
@@ -124,6 +129,13 @@ export default function TableAssignment({ onClose }: Props) {
   const addStaffToZone = async (categoryId: string) => {
     const staffId = selectedStaff[categoryId]
     if (!staffId) return
+    // Re-check live: they may have clocked out since the list was loaded.
+    const { shift } = await getCurrentShift(staffId)
+    if (!shift) {
+      toast.error('Not Clocked In', 'This waitron is no longer on shift')
+      void fetchActiveStaff()
+      return
+    }
     const existing = assignments[categoryId] || []
     if (existing.find((a) => a.staff_id === staffId)) {
       toast.warning('Already Assigned', 'This staff member is already assigned to this zone')

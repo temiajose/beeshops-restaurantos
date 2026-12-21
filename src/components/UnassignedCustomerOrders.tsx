@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
+import { isCurrentShift } from '../lib/attendance'
 import { fetchAllRows } from '../lib/fetchAll'
 import { AlertTriangle, UserPlus, Clock } from 'lucide-react'
 
@@ -35,11 +36,11 @@ export default function UnassignedCustomerOrders() {
 
       const { data: att } = await supabase
         .from('attendance')
-        .select('staff_id, profiles!attendance_staff_id_fkey(id, full_name, role)')
-        .eq('date', new Date().toISOString().split('T')[0])
+        .select('staff_id, clock_in, date, profiles!attendance_staff_id_fkey(id, full_name, role)')
         .or('clock_out.is.null')
       setWaitrons(
         ((att || []) as Record<string, unknown>[])
+          .filter((a) => isCurrentShift(a as { clock_in?: string | null; date?: string | null }))
           .filter((a) => (a.profiles as Waitron)?.role === 'waitron')
           .map((a) => a.profiles as Waitron)
       )

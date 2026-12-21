@@ -6,6 +6,7 @@ import { useAuth } from '../../../context/AuthContext'
 import { useToast } from '../../../context/ToastContext'
 import { audit } from '../../../lib/audit'
 import { isOwnerLevel } from '../../../lib/roles'
+import { isCurrentShift } from '../../../lib/attendance'
 import type { Profile } from '../../../types'
 
 interface FridgeEntry {
@@ -68,7 +69,7 @@ export default function KitchenFridgeTab() {
         .eq('is_available', true),
       supabase
         .from('attendance')
-        .select('staff_id, staff_name')
+        .select('staff_id, staff_name, clock_in, date')
         .or('clock_out.is.null')
         .order('staff_name'),
     ])
@@ -85,9 +86,16 @@ export default function KitchenFridgeTab() {
     setFoodItems(foods)
 
     const unique = new Map<string, string>()
-    ;((staff || []) as Array<{ staff_id: string; staff_name: string }>).forEach((s) =>
-      unique.set(s.staff_id, s.staff_name)
+    ;(
+      (staff || []) as Array<{
+        staff_id: string
+        staff_name: string
+        clock_in?: string | null
+        date?: string | null
+      }>
     )
+      .filter((s) => isCurrentShift(s))
+      .forEach((s) => unique.set(s.staff_id, s.staff_name))
     setWaitrons(Array.from(unique.entries()).map(([id, name]) => ({ id, name })))
 
     setLoading(false)
