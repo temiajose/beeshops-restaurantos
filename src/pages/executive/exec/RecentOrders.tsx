@@ -19,15 +19,17 @@ export default function RecentOrders({ orders: rawOrders }: Props) {
   return (
     <div className="bg-plum-900 rounded-2xl border border-plum-800 p-4 md:p-5">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-white font-semibold text-sm md:text-base">Recent Orders</h3>
-        <span className="text-gray-500 text-xs">Last {orders.length}</span>
+        <h3 className="text-white font-semibold text-sm md:text-base">Recent Open Orders</h3>
+        <span className="text-gray-500 text-xs">
+          {orders.length} open{orders.length === 1 ? '' : ' orders'}
+        </span>
       </div>
       {orders.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 text-center">
           <div className="w-16 h-16 bg-plum-800 rounded-full flex items-center justify-center mb-3">
             <ShoppingBag size={24} className="text-gray-600" />
           </div>
-          <p className="text-gray-400">No activity yet today</p>
+          <p className="text-gray-400">No open orders right now</p>
         </div>
       ) : (
         <div className="space-y-3">

@@ -211,14 +211,14 @@ function DesktopMenuBrowser({
           <button
             key={cat}
             onClick={() => setActiveCategory(cat)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${activeCategory === cat ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${activeCategory === cat ? 'bg-gray-1000 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
           >
             {cat}
           </button>
         ))}
       </div>
       <div className="flex px-4 py-2 border-b border-plum-800 shrink-0">
-        <div className="flex items-center gap-2 flex-1 bg-plum-800 border border-plum-700 rounded-xl px-3 py-2 focus-within:border-brand-500 transition-colors">
+        <div className="flex items-center gap-2 flex-1 bg-plum-800 border border-plum-700 rounded-xl px-3 py-2 focus-within:border-white transition-colors">
           <Search size={16} className="text-gray-500 shrink-0" />
           <input
             value={search}
@@ -240,13 +240,13 @@ function DesktopMenuBrowser({
               <button
                 key={item.id}
                 onClick={() => onAddItem(item)}
-                className="rounded-xl overflow-hidden text-left transition-all border active:scale-[0.97] bg-plum-800 hover:bg-plum-700 border-plum-700 hover:border-brand-500/50"
+                className="rounded-xl overflow-hidden text-left transition-all border active:scale-[0.97] bg-plum-800 hover:bg-plum-700 border-plum-700 hover:border-white/50"
               >
                 <div className="p-3">
                   <p className="text-white text-sm font-medium leading-tight truncate">
                     {item.name}
                   </p>
-                  <p className="text-brand-400 text-sm font-bold mt-1">₦{item.price.toFixed(2)}</p>
+                  <p className="text-white text-sm font-bold mt-1">₦{item.price.toFixed(2)}</p>
                 </div>
               </button>
             )
@@ -1419,7 +1419,7 @@ export default function POS() {
           <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-5">
             <LogOut size={28} className="text-red-400" />
           </div>
-          <div className="w-10 h-10 rounded-xl bg-brand-500 flex items-center justify-center mx-auto mb-4">
+          <div className="w-10 h-10 rounded-xl bg-gray-1000 flex items-center justify-center mx-auto mb-4">
             <span className="text-black font-bold text-lg">B</span>
           </div>
           <h2 className="text-lg font-bold text-red-400 mb-2">You are not clocked in</h2>
@@ -1439,7 +1439,7 @@ export default function POS() {
   if (loading)
     return (
       <div className="min-h-full bg-plum-950 flex items-center justify-center">
-        <div className="text-brand-500">Loading...</div>
+        <div className="text-white">Loading...</div>
       </div>
     )
 
@@ -1451,7 +1451,7 @@ export default function POS() {
       <nav className="bg-plum-900 border-b border-plum-800 px-4 py-3 sticky top-0 z-40">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-gray-1000 flex items-center justify-center flex-shrink-0">
               <Beer size={15} className="text-black" />
             </div>
             <div className="hidden sm:block">
@@ -1507,7 +1507,7 @@ export default function POS() {
             </button>
             <div className="hidden sm:block text-right">
               <p className="text-white text-xs">{profile?.full_name}</p>
-              <p className="text-brand-500 text-xs capitalize">{profile?.role}</p>
+              <p className="text-white text-xs capitalize">{profile?.role}</p>
             </div>
             <HelpTooltip
               storageKey="pos"
@@ -1606,7 +1606,7 @@ export default function POS() {
               if (id === 'history') fetchHistory()
               if (id === 'shift') fetchShiftStats()
             }}
-            className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium border-b-2 transition-colors ${posTab === id ? 'border-brand-500 text-brand-400' : 'border-transparent text-gray-500 hover:text-white'}`}
+            className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium border-b-2 transition-colors ${posTab === id ? 'border-white text-white' : 'border-transparent text-gray-500 hover:text-white'}`}
           >
             <Icon size={13} /> {label}
           </button>
@@ -1618,17 +1618,17 @@ export default function POS() {
           <div className={`flex flex-1 flex-col overflow-hidden`}>
             {/* Join mode banner */}
             {joinMode && (
-              <div className="bg-brand-500/10 border-b border-brand-500/30 px-4 py-3 flex items-center justify-between shrink-0">
+              <div className="bg-white/10 border-b border-white/30 px-4 py-3 flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-2">
-                  <Link2 size={16} className="text-brand-400" />
-                  <span className="text-brand-400 text-sm font-bold">
+                  <Link2 size={16} className="text-white" />
+                  <span className="text-white text-sm font-bold">
                     Join Tables — tap{' '}
                     {joinSelection.length < 2
                       ? `${2 - joinSelection.length} more`
                       : 'tables to add, or confirm'}
                   </span>
                   {joinSelection.length > 0 && (
-                    <span className="text-brand-300 text-xs bg-brand-500/20 px-2 py-0.5 rounded-lg">
+                    <span className="text-gray-300 text-xs bg-white/20 px-2 py-0.5 rounded-lg">
                       {joinSelection.map((t) => t.name).join(' + ')}
                     </span>
                   )}
@@ -1636,7 +1636,7 @@ export default function POS() {
                 <button
                   onClick={handleJoinConfirm}
                   disabled={joinSelection.length < 2}
-                  className="flex items-center gap-1 bg-brand-500 hover:bg-brand-400 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold text-xs px-3 py-1.5 rounded-xl transition-colors"
+                  className="flex items-center gap-1 bg-gray-1000 hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold text-xs px-3 py-1.5 rounded-xl transition-colors"
                 >
                   <Check size={13} /> Join {joinSelection.length} Tables
                 </button>
@@ -1659,11 +1659,9 @@ export default function POS() {
                   return (
                     <div
                       key={primaryId}
-                      className="flex items-center gap-1.5 bg-brand-500/10 border border-brand-500/20 rounded-lg px-2 py-1 shrink-0"
+                      className="flex items-center gap-1.5 bg-white/10 border border-white/20 rounded-lg px-2 py-1 shrink-0"
                     >
-                      <span className="text-brand-400 text-xs font-medium">
-                        {names.join(' + ')}
-                      </span>
+                      <span className="text-white text-xs font-medium">{names.join(' + ')}</span>
                       <button
                         onClick={() => handleUnjoin(primaryId)}
                         className="text-gray-500 hover:text-red-400 transition-colors"
@@ -1709,7 +1707,7 @@ export default function POS() {
           <div className="flex-1 overflow-y-auto">
             {shiftLoading ? (
               <div className="flex items-center justify-center py-16">
-                <RefreshCw size={20} className="animate-spin text-brand-500" />
+                <RefreshCw size={20} className="animate-spin text-white" />
               </div>
             ) : !shiftStats ? (
               <div className="text-center py-16">
@@ -1839,7 +1837,7 @@ export default function POS() {
                           w.close()
                         }, 200)
                     }}
-                    className="text-xs bg-brand-500 text-black px-3 py-1.5 rounded-lg font-semibold hover:bg-brand-400"
+                    className="text-xs bg-gray-1000 text-black px-3 py-1.5 rounded-lg font-semibold hover:bg-gray-200"
                   >
                     Print Summary
                   </button>
@@ -1886,11 +1884,11 @@ export default function POS() {
                 </div>
 
                 {/* Total Sales — hero stat */}
-                <div className="bg-gradient-to-br from-brand-500/20 to-brand-500/5 border border-brand-500/30 rounded-2xl p-5 mb-4 text-center">
-                  <p className="text-brand-400/70 text-[10px] uppercase tracking-widest mb-1">
+                <div className="bg-gradient-to-br from-white/20 to-white/5 border border-white/30 rounded-2xl p-5 mb-4 text-center">
+                  <p className="text-white/70 text-[10px] uppercase tracking-widest mb-1">
                     Total Sales
                   </p>
-                  <p className="text-brand-400 text-4xl font-bold tracking-tight">
+                  <p className="text-white text-4xl font-bold tracking-tight">
                     ₦
                     {shiftStats.totalSales.toLocaleString(undefined, {
                       minimumFractionDigits: 2,
@@ -1959,7 +1957,7 @@ export default function POS() {
                               <p className="text-white text-sm font-semibold">
                                 {order.tables?.name || 'Cash Sale'}
                               </p>
-                              <p className="text-brand-400 font-bold text-sm">
+                              <p className="text-white font-bold text-sm">
                                 ₦{(order.netTotal || 0).toLocaleString()}
                               </p>
                             </div>
@@ -2019,7 +2017,7 @@ export default function POS() {
               </div>
               {historyLoading ? (
                 <div className="flex items-center justify-center py-16">
-                  <RefreshCw size={20} className="animate-spin text-brand-500" />
+                  <RefreshCw size={20} className="animate-spin text-white" />
                 </div>
               ) : orderHistory.length === 0 ? (
                 <div className="text-center py-16">
@@ -2079,9 +2077,7 @@ export default function POS() {
                             </div>
                           </div>
                           <div className="text-right flex items-center gap-3">
-                            <p className="text-brand-400 font-bold">
-                              ₦{displayTotal.toLocaleString()}
-                            </p>
+                            <p className="text-white font-bold">₦{displayTotal.toLocaleString()}</p>
                             <button
                               onClick={() => setReprintOrder(order)}
                               className="flex items-center gap-1 text-gray-500 hover:text-white text-xs px-2 py-1 bg-plum-800 rounded-lg transition-colors"

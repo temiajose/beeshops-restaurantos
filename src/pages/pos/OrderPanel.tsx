@@ -617,7 +617,7 @@ export default function OrderPanel({
                 table as unknown as { table_categories?: { hire_fee?: number | null } }
               ).table_categories?.hire_fee
               return hireFee ? (
-                <p className="text-brand-400 text-xs font-semibold mt-0.5">
+                <p className="text-white text-xs font-semibold mt-0.5">
                   🏷 Hire fee: ₦{hireFee.toLocaleString()} — add to bill manually
                 </p>
               ) : null
@@ -634,7 +634,7 @@ export default function OrderPanel({
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${activeCategory === cat ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
+                className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${activeCategory === cat ? 'bg-gray-1000 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
               >
                 {cat}
               </button>
@@ -644,7 +644,7 @@ export default function OrderPanel({
 
         {!compact && (
           <div className="flex px-3 pt-2 pb-0 shrink-0">
-            <div className="flex items-center gap-2 flex-1 bg-plum-800 border border-plum-700 rounded-xl px-3 py-2 focus-within:border-brand-500 transition-colors">
+            <div className="flex items-center gap-2 flex-1 bg-plum-800 border border-plum-700 rounded-xl px-3 py-2 focus-within:border-white transition-colors">
               <Search size={14} className="text-gray-500 shrink-0" />
               <input
                 value={menuSearch}
@@ -696,7 +696,7 @@ export default function OrderPanel({
                       )}
                     </button>
                     {pendingDeletes.has(dbId || '') ? (
-                      <span className="text-brand-400 shrink-0" title="Awaiting manager approval">
+                      <span className="text-white shrink-0" title="Awaiting manager approval">
                         <Clock size={12} />
                       </span>
                     ) : (
@@ -716,8 +716,8 @@ export default function OrderPanel({
 
         {/* ── Zone 2: New items being added ── */}
         {orderItems.some((i) => !i._existing) && (
-          <div className="border-b border-brand-500/20 bg-plum-900 px-3 pt-1 pb-1 max-h-40 overflow-y-auto space-y-0.5 shrink-0">
-            <p className="text-brand-500/60 text-[10px] uppercase tracking-widest mb-0.5">Adding</p>
+          <div className="border-b border-white/20 bg-plum-900 px-3 pt-1 pb-1 max-h-40 overflow-y-auto space-y-0.5 shrink-0">
+            <p className="text-white/60 text-[10px] uppercase tracking-widest mb-0.5">Adding</p>
             {orderItems
               .filter((i) => !i._existing)
               .map((item) => (
@@ -739,13 +739,13 @@ export default function OrderPanel({
                   </div>
                   <div className="flex-1 min-w-0">
                     <button onClick={() => openModifier(item)} className="text-left w-full">
-                      <p className="text-sm text-brand-100 truncate">{item.name}</p>
+                      <p className="text-sm text-gray-200 truncate">{item.name}</p>
                       {item.modifier_notes && (
-                        <p className="text-brand-400 text-xs truncate">{item.modifier_notes}</p>
+                        <p className="text-white text-xs truncate">{item.modifier_notes}</p>
                       )}
                     </button>
                   </div>
-                  <span className="text-brand-400 text-sm shrink-0">₦{item.total.toFixed(0)}</span>
+                  <span className="text-white text-sm shrink-0">₦{item.total.toFixed(0)}</span>
                   <button
                     onClick={() => deleteItem(item)}
                     className="text-red-400 hover:text-red-300 shrink-0"
@@ -772,12 +772,10 @@ export default function OrderPanel({
                     <button
                       key={item.id}
                       onClick={() => addItem(item)}
-                      className="rounded-xl p-3 text-left transition-colors border bg-plum-800 hover:bg-plum-700 border-plum-700 hover:border-brand-500/50"
+                      className="rounded-xl p-3 text-left transition-colors border bg-plum-800 hover:bg-plum-700 border-plum-700 hover:border-white/50"
                     >
                       <p className="text-white text-sm font-medium">{item.name}</p>
-                      <p className="text-brand-400 text-sm font-bold mt-1">
-                        ₦{item.price.toFixed(2)}
-                      </p>
+                      <p className="text-white text-sm font-bold mt-1">₦{item.price.toFixed(2)}</p>
                     </button>
                   )
                 })}
@@ -790,7 +788,7 @@ export default function OrderPanel({
               placeholder="Order notes..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full bg-plum-800 border border-plum-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
+              className="w-full bg-plum-800 border border-plum-700 text-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-white"
             />
           </div>
         </div>
@@ -800,11 +798,11 @@ export default function OrderPanel({
           <div className="px-3 py-2 border-t border-plum-800 bg-plum-900 shrink-0">
             <button
               onClick={() => setShowPacks(!showPacks)}
-              className="flex items-center gap-1.5 text-brand-400 hover:text-brand-300 text-xs font-medium mb-1"
+              className="flex items-center gap-1.5 text-white hover:text-gray-300 text-xs font-medium mb-1"
             >
               <ShoppingBag size={12} /> {showPacks ? 'Hide' : 'Add'} Takeaway Packs
               {packFee > 0 && (
-                <span className="text-brand-400/60 ml-1">(₦{packFee.toLocaleString()})</span>
+                <span className="text-white/60 ml-1">(₦{packFee.toLocaleString()})</span>
               )}
             </button>
             {showPacks && (
@@ -843,7 +841,7 @@ export default function OrderPanel({
                       >
                         {pack.name}
                       </span>
-                      <span className={`text-xs ${qty > 0 ? 'text-brand-400' : 'text-gray-600'}`}>
+                      <span className={`text-xs ${qty > 0 ? 'text-white' : 'text-gray-600'}`}>
                         ₦{pack.price.toLocaleString()}
                       </span>
                     </div>
@@ -862,7 +860,7 @@ export default function OrderPanel({
           <button
             onClick={handlePlaceOrder}
             disabled={orderItems.length === 0 || isSubmitting.current}
-            className="w-full bg-brand-500 hover:bg-brand-400 disabled:bg-plum-700 disabled:text-gray-500 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2 transition-colors"
+            className="w-full bg-gray-1000 hover:bg-gray-200 disabled:bg-plum-700 disabled:text-gray-500 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2 transition-colors"
           >
             <Send size={16} /> Confirm Order
           </button>
@@ -881,7 +879,7 @@ export default function OrderPanel({
                 <X size={18} />
               </button>
             </div>
-            <p className="text-brand-400 font-medium">{modifierItem.name}</p>
+            <p className="text-white font-medium">{modifierItem.name}</p>
             <div>
               <label className="text-gray-400 text-xs uppercase tracking-wide block mb-1">
                 Special Instructions
@@ -891,7 +889,7 @@ export default function OrderPanel({
                 onChange={(e) => setModifierNotes(e.target.value)}
                 placeholder="e.g. no onions, well done, extra spicy..."
                 rows={3}
-                className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 resize-none"
+                className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white resize-none"
               />
             </div>
             <div>
@@ -903,7 +901,7 @@ export default function OrderPanel({
                 value={modifierCharge}
                 onChange={(e) => setModifierCharge(e.target.value)}
                 placeholder="0"
-                className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500"
+                className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-white"
               />
               <p className="text-gray-500 text-xs mt-1">Leave blank if no extra charge</p>
             </div>
@@ -916,7 +914,7 @@ export default function OrderPanel({
               </button>
               <button
                 onClick={saveModifier}
-                className="py-3 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-bold text-sm"
+                className="py-3 rounded-xl bg-gray-1000 hover:bg-gray-200 text-black font-bold text-sm"
               >
                 Save
               </button>

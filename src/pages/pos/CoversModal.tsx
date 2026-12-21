@@ -27,7 +27,7 @@ export default function CoversModal({ tableName, onConfirm, onCancel }: Props) {
       <div className="bg-plum-900 border border-plum-800 rounded-2xl p-6 w-full max-w-sm mx-4 shadow-2xl">
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2">
-            <Users size={18} className="text-brand-400" />
+            <Users size={18} className="text-white" />
             <div>
               <p className="text-white font-bold text-sm">{tableName}</p>
               <p className="text-gray-400 text-xs">How many covers?</p>
@@ -47,7 +47,7 @@ export default function CoversModal({ tableName, onConfirm, onCancel }: Props) {
               className={`h-12 rounded-xl text-sm font-bold transition-colors
                 ${
                   covers === n
-                    ? 'bg-brand-500 text-black'
+                    ? 'bg-gray-1000 text-black'
                     : 'bg-plum-800 text-white hover:bg-plum-700'
                 }`}
             >
@@ -68,7 +68,7 @@ export default function CoversModal({ tableName, onConfirm, onCancel }: Props) {
               const v = parseInt(e.target.value)
               if (!isNaN(v) && v > 0) setCovers(v)
             }}
-            className="flex-1 bg-plum-800 border border-plum-700 rounded-xl px-3 py-2 text-white text-sm text-center focus:outline-none focus:border-brand-500"
+            className="flex-1 bg-plum-800 border border-plum-700 rounded-xl px-3 py-2 text-white text-sm text-center focus:outline-none focus:border-white"
           />
           <span className="text-gray-500 text-xs">for large parties</span>
         </div>
@@ -83,7 +83,7 @@ export default function CoversModal({ tableName, onConfirm, onCancel }: Props) {
           <button
             onClick={confirm}
             disabled={!covers}
-            className="flex-2 flex-1 py-3 rounded-xl bg-brand-500 hover:bg-brand-400 disabled:bg-plum-700 disabled:text-gray-500 text-black font-bold text-sm transition-colors"
+            className="flex-2 flex-1 py-3 rounded-xl bg-gray-1000 hover:bg-gray-200 disabled:bg-plum-700 disabled:text-gray-500 text-black font-bold text-sm transition-colors"
           >
             Open table
           </button>

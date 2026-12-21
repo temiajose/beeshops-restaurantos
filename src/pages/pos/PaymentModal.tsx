@@ -1110,15 +1110,15 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
     'bg-purple-500/20 border-purple-500/30 text-purple-300',
     'bg-green-500/20 border-green-500/30 text-green-300',
     'bg-pink-500/20 border-pink-500/30 text-pink-300',
-    'bg-brand-500/20 border-brand-500/30 text-brand-300',
+    'bg-white/20 border-white/30 text-gray-300',
   ]
   const paymentMethods = [
     { id: 'cash', label: 'Cash', icon: Banknote, color: 'text-green-400' },
     { id: 'card', label: 'Bank POS', icon: CreditCard, color: 'text-blue-400' },
-    { id: 'transfer', label: 'Bank Transfer', icon: Smartphone, color: 'text-brand-400' },
+    { id: 'transfer', label: 'Bank Transfer', icon: Smartphone, color: 'text-white' },
     { id: 'credit', label: 'Pay Later (Debt)', icon: Clock, color: 'text-red-400' },
-    { id: 'run_tab', label: 'Run Tab', icon: Beer, color: 'text-brand-400' },
-    { id: 'cash+transfer', label: 'Cash + Transfer', icon: Smartphone, color: 'text-brand-400' },
+    { id: 'run_tab', label: 'Run Tab', icon: Beer, color: 'text-white' },
+    { id: 'cash+transfer', label: 'Cash + Transfer', icon: Smartphone, color: 'text-white' },
     { id: 'cash+card', label: 'Cash + POS', icon: CreditCard, color: 'text-blue-400' },
   ]
 
@@ -1147,7 +1147,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                     setSplitPayments([])
                     setCurrentSplitPerson(0)
                   }}
-                  className={`w-10 h-10 rounded-xl font-bold text-sm transition-colors ${numPeople === n ? 'bg-brand-500 text-black' : 'bg-plum-800 text-white hover:bg-plum-700'}`}
+                  className={`w-10 h-10 rounded-xl font-bold text-sm transition-colors ${numPeople === n ? 'bg-gray-1000 text-black' : 'bg-plum-800 text-white hover:bg-plum-700'}`}
                 >
                   {n}
                 </button>
@@ -1159,9 +1159,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
               Assign items to each person
             </p>
             {unassignedItems.length > 0 && (
-              <p className="text-brand-400 text-xs mb-3">
-                {unassignedItems.length} unassigned item(s)
-              </p>
+              <p className="text-white text-xs mb-3">{unassignedItems.length} unassigned item(s)</p>
             )}
             <div className="space-y-2">
               {orderItems.map((item) => (
@@ -1190,7 +1188,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                       <button
                         key={i}
                         onClick={() => setItemAssignments((prev) => ({ ...prev, [item.id]: i }))}
-                        className={`px-2 py-1 rounded-lg text-xs font-medium transition-colors ${itemAssignments[item.id] === i ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
+                        className={`px-2 py-1 rounded-lg text-xs font-medium transition-colors ${itemAssignments[item.id] === i ? 'bg-gray-1000 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
                       >
                         P{i + 1}
                       </button>
@@ -1207,7 +1205,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                   return (
                     <div
                       key={i}
-                      className={`flex items-center justify-between rounded-xl p-3 border ${paid ? 'bg-green-500/10 border-green-500/20' : currentSplitPerson === i ? 'bg-brand-500/10 border-brand-500/30' : 'bg-plum-900 border-plum-800'}`}
+                      className={`flex items-center justify-between rounded-xl p-3 border ${paid ? 'bg-green-500/10 border-green-500/20' : currentSplitPerson === i ? 'bg-white/10 border-white/30' : 'bg-plum-900 border-plum-800'}`}
                     >
                       <span className="text-white text-sm font-medium">Person {i + 1}</span>
                       <div className="text-right">
@@ -1222,8 +1220,8 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
               </div>
             )}
             {allAssigned && splitPayments.length < numPeople && (
-              <div className="mt-4 bg-plum-900 border border-brand-500/30 rounded-xl p-4 space-y-3">
-                <p className="text-brand-400 text-sm font-bold">
+              <div className="mt-4 bg-plum-900 border border-white/30 rounded-xl p-4 space-y-3">
+                <p className="text-white text-sm font-bold">
                   Collecting from Person {currentSplitPerson + 1} — ₦
                   {getPersonTotal(currentSplitPerson).toLocaleString()}
                 </p>
@@ -1234,7 +1232,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                       <button
                         key={m.id}
                         onClick={() => setSplitPayMethod(m.id)}
-                        className={`py-2 rounded-xl text-sm font-medium border transition-colors ${splitPayMethod === m.id ? 'bg-brand-500 text-black border-brand-500' : 'bg-plum-800 text-gray-300 border-plum-700 hover:border-brand-500/50'}`}
+                        className={`py-2 rounded-xl text-sm font-medium border transition-colors ${splitPayMethod === m.id ? 'bg-gray-1000 text-black border-white' : 'bg-plum-800 text-gray-300 border-plum-700 hover:border-white/50'}`}
                       >
                         {m.label}
                       </button>
@@ -1246,12 +1244,12 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                     value={splitCash}
                     onChange={(e) => setSplitCash(e.target.value)}
                     placeholder="Cash tendered"
-                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-white"
                   />
                 )}
                 <button
                   onClick={processSplitPayment}
-                  className="w-full bg-brand-500 hover:bg-brand-400 text-black font-bold rounded-xl py-3"
+                  className="w-full bg-gray-1000 hover:bg-gray-200 text-black font-bold rounded-xl py-3"
                 >
                   Confirm Payment
                 </button>
@@ -1278,8 +1276,8 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
               : `Paid via ${paymentMethod === 'card' ? 'Bank POS' : paymentMethod === 'transfer' ? 'Bank Transfer' : 'Cash'}`}
           </p>
           {paymentMethod === 'cash' && change > 0 && (
-            <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl p-4 mt-4">
-              <p className="text-brand-400 text-xs mb-1">Change to return</p>
+            <div className="bg-white/10 border border-white/20 rounded-xl p-4 mt-4">
+              <p className="text-white text-xs mb-1">Change to return</p>
               <p className="text-white text-xl font-bold break-all break-all">
                 ₦{change.toLocaleString()}
               </p>
@@ -1288,7 +1286,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
           <div className="flex gap-3 mt-6">
             <button
               onClick={() => setShowReceipt(true)}
-              className="flex-1 bg-brand-500 hover:bg-brand-400 text-black font-bold rounded-xl py-3 text-sm"
+              className="flex-1 bg-gray-1000 hover:bg-gray-200 text-black font-bold rounded-xl py-3 text-sm"
             >
               🧾 Print Receipt
             </button>
@@ -1370,11 +1368,11 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
             </button>
             <button
               onClick={() => printPendingForStation('griller')}
-              className={`flex items-center justify-center gap-1 text-[11px] font-bold py-2 rounded-lg border transition-colors ${grillPendingCount > 0 ? 'bg-brand-600 text-white border-brand-500 hover:bg-brand-500' : 'bg-brand-900/30 text-brand-400 border-brand-800 hover:bg-brand-800/40'}`}
+              className={`flex items-center justify-center gap-1 text-[11px] font-bold py-2 rounded-lg border transition-colors ${grillPendingCount > 0 ? 'bg-white text-white border-white hover:bg-gray-200' : 'bg-white/10 text-white border-plum-700 hover:bg-white/10'}`}
             >
               Grill New{' '}
               {grillPendingCount > 0 && (
-                <span className="bg-white text-brand-700 text-[10px] font-black px-1.5 rounded-full ml-0.5">
+                <span className="bg-white text-gray-700 text-[10px] font-black px-1.5 rounded-full ml-0.5">
                   {grillPendingCount}
                 </span>
               )}
@@ -1396,7 +1394,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
             </div>
             <div className="border-t border-plum-700 pt-3 flex justify-between items-center">
               <span className="text-white font-bold">Total</span>
-              <span className="text-brand-400 font-bold text-xl break-all">
+              <span className="text-white font-bold text-xl break-all">
                 ₦{total.toLocaleString()}
               </span>
             </div>
@@ -1409,7 +1407,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                 <button
                   key={method.id}
                   onClick={() => setPaymentMethod(method.id)}
-                  className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${paymentMethod === method.id ? 'bg-plum-800 border-brand-500' : 'bg-plum-800 border-plum-700 hover:border-gray-600'}`}
+                  className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${paymentMethod === method.id ? 'bg-plum-800 border-white' : 'bg-plum-800 border-plum-700 hover:border-gray-600'}`}
                 >
                   <method.icon
                     size={22}
@@ -1436,7 +1434,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                   placeholder="0"
                   value={cashTendered}
                   onChange={(e) => setCashTendered(e.target.value)}
-                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-2xl font-bold focus:outline-none focus:border-brand-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-2xl font-bold focus:outline-none focus:border-white"
                 />
               </div>
               <div className="grid grid-cols-4 gap-2">
@@ -1480,7 +1478,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                     placeholder="0"
                     value={cashSplit}
                     onChange={(e) => setCashSplit(e.target.value)}
-                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-lg font-bold focus:outline-none focus:border-brand-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-lg font-bold focus:outline-none focus:border-white"
                   />
                 </div>
                 <div>
@@ -1494,7 +1492,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                     placeholder="0"
                     value={secondarySplit}
                     onChange={(e) => setSecondarySplit(e.target.value)}
-                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-lg font-bold focus:outline-none focus:border-brand-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-4 py-3 text-lg font-bold focus:outline-none focus:border-white"
                   />
                 </div>
               </div>
@@ -1505,7 +1503,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                 </div>
                 <div className="flex justify-between">
                   <span>Entered</span>
-                  <span className="text-brand-400 font-bold">
+                  <span className="text-white font-bold">
                     ₦
                     {(
                       parseFloat(cashSplit || '0') + parseFloat(secondarySplit || '0')
@@ -1533,10 +1531,10 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
             (() => {
               const selectedBank = bankAccounts.find((b) => b.id === selectedBankId)
               return (
-                <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl p-4">
+                <div className="bg-white/10 border border-white/20 rounded-xl p-4">
                   <div className="flex items-center gap-2 mb-3">
-                    <Smartphone size={20} className="text-brand-400" />
-                    <p className="text-brand-400 font-medium">Bank Transfer</p>
+                    <Smartphone size={20} className="text-white" />
+                    <p className="text-white font-medium">Bank Transfer</p>
                   </div>
                   {bankAccounts.length > 1 && (
                     <div className="mb-3">
@@ -1546,10 +1544,10 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                           <button
                             key={bank.id}
                             onClick={() => setSelectedBankId(bank.id)}
-                            className={`w-full text-left rounded-xl p-2.5 border transition-colors ${selectedBankId === bank.id ? 'bg-brand-500/20 border-brand-500/50' : 'bg-plum-800 border-plum-700 hover:border-brand-500/30'}`}
+                            className={`w-full text-left rounded-xl p-2.5 border transition-colors ${selectedBankId === bank.id ? 'bg-white/20 border-white/50' : 'bg-plum-800 border-plum-700 hover:border-white/30'}`}
                           >
                             <p
-                              className={`text-sm font-semibold ${selectedBankId === bank.id ? 'text-brand-400' : 'text-white'}`}
+                              className={`text-sm font-semibold ${selectedBankId === bank.id ? 'text-white' : 'text-white'}`}
                             >
                               {bank.bank_name}
                             </p>
@@ -1565,7 +1563,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                         Transfer ₦{total.toLocaleString()} to:
                       </p>
                       <p className="text-white font-bold text-sm">{selectedBank.bank_name}</p>
-                      <p className="text-brand-400 font-mono font-bold">
+                      <p className="text-white font-mono font-bold">
                         {selectedBank.account_number}
                       </p>
                       <p className="text-gray-300 text-sm">{selectedBank.account_name}</p>
@@ -1657,7 +1655,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                         return (
                           <div
                             key={item.id}
-                            className={`rounded-lg px-3 py-2 flex items-center justify-between gap-2 ${isReturned ? 'bg-red-500/10 border border-red-500/20' : isPending ? 'bg-brand-500/10 border border-brand-500/20' : 'bg-plum-800'}`}
+                            className={`rounded-lg px-3 py-2 flex items-center justify-between gap-2 ${isReturned ? 'bg-red-500/10 border border-red-500/20' : isPending ? 'bg-white/10 border border-white/20' : 'bg-plum-800'}`}
                           >
                             <div className="flex-1 min-w-0">
                               <p
@@ -1669,7 +1667,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                                   'Item'}
                               </p>
                               {isPending && (
-                                <p className="text-brand-400 text-xs">
+                                <p className="text-white text-xs">
                                   ⏳ Awaiting {destLabel.toLowerCase()} confirmation...
                                 </p>
                               )}
@@ -1868,7 +1866,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
           <button
             onClick={processPayment}
             disabled={!canProcess()}
-            className={`w-full ${paymentMethod === 'credit' ? 'bg-red-500 hover:bg-red-400' : 'bg-brand-500 hover:bg-brand-400'} disabled:bg-plum-800 disabled:text-gray-600 text-black font-bold rounded-xl py-4 text-lg transition-colors`}
+            className={`w-full ${paymentMethod === 'credit' ? 'bg-red-500 hover:bg-red-400' : 'bg-gray-1000 hover:bg-gray-200'} disabled:bg-plum-800 disabled:text-gray-600 text-black font-bold rounded-xl py-4 text-lg transition-colors`}
           >
             {processing
               ? 'Processing...'

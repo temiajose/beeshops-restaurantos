@@ -330,8 +330,8 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
 
         {/* Print choice — shown when opened from My Orders (not auto-print) */}
         {!autoPrint && (
-          <div className="px-6 py-4 bg-brand-50 border-b border-brand-200 shrink-0">
-            <p className="text-brand-800 text-sm font-semibold mb-3">Select which copy to print:</p>
+          <div className="px-6 py-4 bg-gray-100 border-b border-gray-300 shrink-0">
+            <p className="text-gray-800 text-sm font-semibold mb-3">Select which copy to print:</p>
             <div className="flex gap-3">
               <button
                 onClick={() => handlePrint('customer')}
@@ -343,7 +343,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
               <button
                 onClick={() => handlePrint('waiter')}
                 disabled={printing}
-                className="flex-1 flex items-center justify-center gap-2 bg-brand-500 text-black font-semibold py-3 rounded-xl hover:bg-brand-400 disabled:opacity-50 transition-colors text-sm"
+                className="flex-1 flex items-center justify-center gap-2 bg-gray-1000 text-black font-semibold py-3 rounded-xl hover:bg-gray-200 disabled:opacity-50 transition-colors text-sm"
               >
                 <Printer size={15} /> Waiter Copy
               </button>
@@ -846,7 +846,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
               handlePrint('customer')
               setTimeout(onClose, 1500)
             }}
-            className="bg-brand-500 hover:bg-brand-400 text-black font-bold px-6 py-2 rounded-xl text-sm transition-colors"
+            className="bg-gray-1000 hover:bg-gray-200 text-black font-bold px-6 py-2 rounded-xl text-sm transition-colors"
           >
             Print & Done
           </button>

@@ -325,7 +325,7 @@ export default function TableGrid({
                 onClick={() => setActiveCategory(cat)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   activeCategory === cat
-                    ? 'bg-brand-500 text-black'
+                    ? 'bg-gray-1000 text-black'
                     : 'bg-plum-800 text-gray-400 hover:text-white'
                 }`}
               >
@@ -371,7 +371,7 @@ export default function TableGrid({
                 onClick={() => setActiveCategory(cat)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   activeCategory === cat
-                    ? 'bg-brand-500 text-black'
+                    ? 'bg-gray-1000 text-black'
                     : 'bg-plum-800 text-gray-400 hover:text-white'
                 }`}
               >
@@ -403,10 +403,10 @@ export default function TableGrid({
         dot: 'bg-blue-500',
       },
       'VIP Lounge': {
-        bg: 'bg-brand-500/10',
-        border: 'border-brand-500/30',
-        text: 'text-brand-400',
-        dot: 'bg-brand-500',
+        bg: 'bg-white/10',
+        border: 'border-white/30',
+        text: 'text-white',
+        dot: 'bg-gray-1000',
       },
       'The Nook': {
         bg: 'bg-purple-500/10',
@@ -418,7 +418,7 @@ export default function TableGrid({
   const occupiedColors: Record<string, string> = {
     Outdoor: 'bg-green-500',
     Indoor: 'bg-blue-500',
-    'VIP Lounge': 'bg-brand-500',
+    'VIP Lounge': 'bg-gray-1000',
     'The Nook': 'bg-purple-500',
   }
   const fallbackZones = visibleCategories.filter((c) => c !== 'All')
@@ -437,7 +437,7 @@ export default function TableGrid({
               onClick={() => setActiveCategory(cat)}
               className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                 activeCategory === cat
-                  ? 'bg-brand-500 text-black'
+                  ? 'bg-gray-1000 text-black'
                   : 'bg-plum-800 text-gray-400 hover:text-white'
               }`}
             >
@@ -492,7 +492,7 @@ export default function TableGrid({
                       className={`
                         relative p-3 rounded-xl border-2 transition-all text-left
                         ${!isClickable ? 'opacity-30 cursor-not-allowed grayscale' : ''}
-                        ${isSelected ? 'ring-2 ring-brand-500 ring-offset-2 ring-offset-plum-950' : ''}
+                        ${isSelected ? 'ring-2 ring-white ring-offset-2 ring-offset-plum-950' : ''}
                         ${
                           isOccupied
                             ? `${occupiedColor} border-transparent text-white`

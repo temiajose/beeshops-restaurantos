@@ -616,16 +616,16 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
   if (waitingForBar)
     return (
       <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-        <div className="bg-plum-900 rounded-2xl p-6 text-center max-w-sm w-full border border-brand-500/30 space-y-4">
-          <div className="w-16 h-16 bg-brand-500/20 rounded-full flex items-center justify-center mx-auto animate-pulse">
-            <Clock size={32} className="text-brand-400" />
+        <div className="bg-plum-900 rounded-2xl p-6 text-center max-w-sm w-full border border-white/30 space-y-4">
+          <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto animate-pulse">
+            <Clock size={32} className="text-white" />
           </div>
           <div>
             <h3 className="text-white text-xl font-bold mb-1">Waiting for Barman</h3>
             <p className="text-gray-400 text-sm">
               {isTakeaway ? `Takeaway for ${customerName}` : 'Cash sale'} — drinks sent to bar
             </p>
-            <p className="text-brand-400 text-xs mt-2">
+            <p className="text-white text-xs mt-2">
               The barman must mark all drinks as ready before payment can be completed.
             </p>
           </div>
@@ -638,7 +638,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                   <span>
                     {item.quantity}x {item.name}
                   </span>
-                  <span className="text-brand-400">Pending...</span>
+                  <span className="text-white">Pending...</span>
                 </div>
               ))}
           </div>
@@ -661,15 +661,15 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
             </p>
           </div>
           {paymentMethod === 'cash' && change > 0 && (
-            <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl p-4">
-              <p className="text-brand-400 text-xs mb-1">Change to return</p>
+            <div className="bg-white/10 border border-white/20 rounded-xl p-4">
+              <p className="text-white text-xs mb-1">Change to return</p>
               <p className="text-white text-2xl font-bold break-all">₦{change.toLocaleString()}</p>
             </div>
           )}
           <div className="flex gap-2">
             <button
               onClick={printCashReceipt}
-              className="flex-1 flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-400 text-black font-bold px-4 py-2.5 rounded-xl text-sm"
+              className="flex-1 flex items-center justify-center gap-2 bg-gray-1000 hover:bg-gray-200 text-black font-bold px-4 py-2.5 rounded-xl text-sm"
             >
               <Printer size={15} /> Print Receipt
             </button>
@@ -715,13 +715,13 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
         <div className="flex md:hidden border-b border-plum-800 bg-plum-900 shrink-0">
           <button
             onClick={() => setActiveTab('menu')}
-            className={`flex-1 py-2.5 text-xs font-semibold transition-colors ${activeTab === 'menu' ? 'text-white border-b-2 border-brand-500' : 'text-gray-500'}`}
+            className={`flex-1 py-2.5 text-xs font-semibold transition-colors ${activeTab === 'menu' ? 'text-white border-b-2 border-white' : 'text-gray-500'}`}
           >
             Menu
           </button>
           <button
             onClick={() => setActiveTab('order')}
-            className={`flex-1 py-2.5 text-xs font-semibold transition-colors ${activeTab === 'order' ? 'text-white border-b-2 border-brand-500' : 'text-gray-500'}`}
+            className={`flex-1 py-2.5 text-xs font-semibold transition-colors ${activeTab === 'order' ? 'text-white border-b-2 border-white' : 'text-gray-500'}`}
           >
             Order {orderItems.length > 0 && `(${orderItems.length})`}
           </button>
@@ -741,7 +741,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search items..."
-                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl pl-8 pr-3 py-2 text-sm focus:outline-none focus:border-brand-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl pl-8 pr-3 py-2 text-sm focus:outline-none focus:border-white"
                 />
               </div>
             </div>
@@ -750,7 +750,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${activeCategory === cat ? 'bg-brand-500 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${activeCategory === cat ? 'bg-gray-1000 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
                 >
                   {cat}
                 </button>
@@ -760,7 +760,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
               <div className="md:hidden shrink-0 p-2 border-t border-plum-800 bg-plum-900">
                 <button
                   onClick={() => setActiveTab('order')}
-                  className="w-full bg-brand-500 text-black font-bold rounded-xl py-2.5 text-sm"
+                  className="w-full bg-gray-1000 text-black font-bold rounded-xl py-2.5 text-sm"
                 >
                   View Order ({orderItems.length} items) — ₦{total.toLocaleString()} →
                 </button>
@@ -772,10 +772,10 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                   <button
                     key={item.id}
                     onClick={() => addItem(item)}
-                    className="bg-plum-800 hover:bg-plum-700 rounded-xl p-3 text-left border border-plum-700 hover:border-brand-500/50 transition-colors"
+                    className="bg-plum-800 hover:bg-plum-700 rounded-xl p-3 text-left border border-plum-700 hover:border-white/50 transition-colors"
                   >
                     <p className="text-white text-sm font-medium leading-tight">{item.name}</p>
-                    <p className="text-brand-400 text-sm font-bold mt-1">
+                    <p className="text-white text-sm font-bold mt-1">
                       ₦{item.price.toLocaleString()}
                     </p>
                     <p className="text-gray-500 text-xs mt-0.5">
@@ -801,13 +801,13 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Customer name *"
-                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-white"
                   />
                   <input
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="Phone number"
-                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
+                    className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-white"
                   />
                 </div>
               )}
@@ -850,7 +850,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                             <Plus size={14} />
                           </button>
                         </div>
-                        <span className="text-brand-400 text-sm font-bold">
+                        <span className="text-white text-sm font-bold">
                           ₦{item.total.toLocaleString()}
                         </span>
                       </div>
@@ -865,7 +865,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Notes..."
-                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-brand-500"
+                  className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-white"
                 />
               </div>
               {/* Pack size selector for takeaway — multiple packs with quantities */}
@@ -915,7 +915,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                             {pack.name}
                           </span>
                           <span
-                            className={`text-xs shrink-0 ${qty > 0 ? 'text-brand-400 font-bold' : 'text-gray-600'}`}
+                            className={`text-xs shrink-0 ${qty > 0 ? 'text-white font-bold' : 'text-gray-600'}`}
                           >
                             ₦{pack.price.toLocaleString()}
                             {qty > 1 ? ` × ${qty} = ₦${(pack.price * qty).toLocaleString()}` : ''}
@@ -947,9 +947,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                 ))}
                 <div className="flex justify-between items-center">
                   <span className="text-gray-400 text-sm">Total</span>
-                  <span className="text-brand-400 font-bold text-xl">
-                    ₦{total.toLocaleString()}
-                  </span>
+                  <span className="text-white font-bold text-xl">₦{total.toLocaleString()}</span>
                 </div>
                 <div className="grid grid-cols-4 gap-1">
                   {(
@@ -963,7 +961,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                     <button
                       key={id}
                       onClick={() => setPaymentMethod(id)}
-                      className={`flex flex-col items-center gap-1 py-2 rounded-xl border-2 transition-all text-xs font-medium ${paymentMethod === id ? 'border-brand-500 bg-brand-500/10 text-brand-400' : 'border-plum-700 bg-plum-800 text-gray-500'}`}
+                      className={`flex flex-col items-center gap-1 py-2 rounded-xl border-2 transition-all text-xs font-medium ${paymentMethod === id ? 'border-white bg-white/10 text-white' : 'border-plum-700 bg-plum-800 text-gray-500'}`}
                     >
                       <Icon size={14} />
                       {label}
@@ -977,7 +975,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                       value={cashTendered}
                       onChange={(e) => setCashTendered(e.target.value)}
                       placeholder="Amount tendered"
-                      className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-brand-500"
+                      className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-white"
                     />
                     <div className="grid grid-cols-4 gap-1">
                       {[2000, 5000, 10000, 20000].map((a) => (
@@ -1004,24 +1002,24 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder="Customer name *"
-                      className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
+                      className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-white"
                     />
                     <input
                       value={customerPhone}
                       onChange={(e) => setCustomerPhone(e.target.value)}
                       placeholder="Phone number"
-                      className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brand-500"
+                      className="w-full bg-plum-800 border border-plum-700 text-white rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-white"
                     />
-                    <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl p-2">
-                      <p className="text-brand-400 text-xs text-center">
+                    <div className="bg-white/10 border border-white/20 rounded-xl p-2">
+                      <p className="text-white text-xs text-center">
                         This order will be added to the customer's tab
                       </p>
                     </div>
                   </div>
                 )}
                 {paymentMethod === 'credit' && isTakeaway && (
-                  <div className="bg-brand-500/10 border border-brand-500/20 rounded-xl p-2">
-                    <p className="text-brand-400 text-xs text-center">
+                  <div className="bg-white/10 border border-white/20 rounded-xl p-2">
+                    <p className="text-white text-xs text-center">
                       ₦{total.toLocaleString()} will be added to {customerName || 'customer'}'s tab
                     </p>
                   </div>
@@ -1112,7 +1110,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                   <button
                     onClick={processOrder}
                     disabled={!canPay()}
-                    className="flex-1 bg-brand-500 hover:bg-brand-400 disabled:bg-plum-700 disabled:text-gray-500 text-black font-bold rounded-xl py-3 text-sm transition-colors"
+                    className="flex-1 bg-gray-1000 hover:bg-gray-200 disabled:bg-plum-700 disabled:text-gray-500 text-black font-bold rounded-xl py-3 text-sm transition-colors"
                   >
                     {processing ? 'Processing...' : `Confirm ₦${total.toLocaleString()}`}
                   </button>

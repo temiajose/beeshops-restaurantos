@@ -10,6 +10,7 @@ import StatCards from './exec/StatCards'
 import RevenueChart from './exec/RevenueChart'
 import QuickActions from './exec/QuickActions'
 import RecentOrders from './exec/RecentOrders'
+import OwnerToolbar from './exec/OwnerToolbar'
 
 import type { Stats, TrendDay } from './exec/types'
 
@@ -18,21 +19,38 @@ function getGreeting() {
   return h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening'
 }
 
+// Nigeria is UTC+1 all year (no DST). Shifting by a fixed offset makes the
+// 8am–8am WAT business day exact on any device timezone.
+const WAT_OFFSET_MS = 60 * 60 * 1000
+
+/** Start of the business day (8am WAT) `daysAgo` days back. */
+function businessDayStart(daysAgo = 0, from = new Date()): Date {
+  const wat = new Date(from.getTime() + WAT_OFFSET_MS)
+  if (wat.getUTCHours() < 8) wat.setUTCDate(wat.getUTCDate() - 1)
+  wat.setUTCHours(8, 0, 0, 0)
+  wat.setUTCDate(wat.getUTCDate() - daysAgo)
+  return new Date(wat.getTime() - WAT_OFFSET_MS)
+}
+
+/** Business-day key (YYYY-MM-DD) for a timestamp, using the 8am WAT boundary. */
+function businessDayKey(iso: string): string {
+  const wat = new Date(new Date(iso).getTime() + WAT_OFFSET_MS)
+  if (wat.getUTCHours() < 8) wat.setUTCDate(wat.getUTCDate() - 1)
+  return wat.toISOString().slice(0, 10)
+}
+
+function businessDayLabel(key: string): string {
+  return new Date(`${key}T12:00:00+01:00`).toLocaleDateString('en-NG', {
+    timeZone: 'Africa/Lagos',
+    weekday: 'short',
+    day: 'numeric',
+  })
+}
+
 // Accounting session: 08:00 WAT previous day → 08:00 WAT current day
 function getSessionWindow() {
-  const now = new Date()
-  const lagosNow = new Date(
-    now.toLocaleString('en-US', {
-      timeZone: 'Africa/Lagos',
-    })
-  )
-  const sessionStart = new Date(lagosNow)
-  sessionStart.setHours(8, 0, 0, 0)
-  if (lagosNow.getHours() < 8) {
-    sessionStart.setDate(sessionStart.getDate() - 1)
-  }
-  const sessionEnd = new Date(sessionStart)
-  sessionEnd.setDate(sessionEnd.getDate() + 1)
+  const sessionStart = businessDayStart()
+  const sessionEnd = new Date(sessionStart.getTime() + 24 * 60 * 60 * 1000)
   return { sessionStart, sessionEnd, sessionStartIso: sessionStart.toISOString() }
 }
 
@@ -57,9 +75,9 @@ const HELP_TIPS = [
   },
   {
     id: 'exec-recentorders',
-    title: "Today's Orders Feed",
+    title: 'Recent Open Orders',
     description:
-      "Shows today's orders — table name, assigned waitron, time, amount, and status badge (open = amber, paid = green). Paid orders from previous days no longer appear here. Tap Full Report to go to detailed Reports.",
+      'Only orders that are still open right now — table name, assigned waitron, time and amount. An order leaves this list as soon as it is paid or cancelled.',
   },
   {
     id: 'exec-quickactions',
@@ -101,7 +119,7 @@ export default function Executive() {
 
   const fetchStats = useCallback(async () => {
     void supabase.rpc('free_orphaned_tables')
-    const { sessionStart, sessionEnd, sessionStartIso } = getSessionWindow()
+    const { sessionStart, sessionEnd } = getSessionWindow()
     const [ordersRes, tablesRes, roomsRes, shiftsRes, stockRes, recentRes, revenueRes, trendRes] =
       await Promise.all([
         supabase.from('orders').select('id').eq('status', 'open'),
@@ -109,12 +127,13 @@ export default function Executive() {
         supabase.from('rooms').select('status'),
         supabase.from('attendance').select('staff_id').or('clock_out.is.null'),
         supabase.from('inventory').select('id, current_stock, minimum_stock').eq('is_active', true),
+        // Only orders that are still open right now
         supabase
           .from('orders')
           .select(
             'id, total_amount, status, order_type, created_at, tables(name), profiles(full_name)'
           )
-          .gte('created_at', sessionStartIso)
+          .eq('status', 'open')
           .order('created_at', { ascending: false })
           .limit(10),
         supabase
@@ -125,13 +144,14 @@ export default function Executive() {
           .eq('status', 'paid')
           .gte('closed_at', sessionStart.toISOString())
           .lt('closed_at', sessionEnd.toISOString()),
+        // Seven 8am–8am WAT business days, today included
         supabase
           .from('orders')
           .select(
             'closed_at, total_amount, order_items(total_price, status, return_requested, return_accepted)'
           )
           .eq('status', 'paid')
-          .gte('closed_at', new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString())
+          .gte('closed_at', businessDayStart(6).toISOString())
           .order('closed_at', { ascending: true }),
       ])
     setStats({
@@ -152,17 +172,19 @@ export default function Executive() {
     })
     setRecentOrders((recentRes.data || []) as Record<string, unknown>[])
     const dayMap: Record<string, TrendDay> = {}
+    // Pre-fill all seven business days so quiet days still show as zero points
+    for (let i = 6; i >= 0; i--) {
+      const key = businessDayKey(businessDayStart(i).toISOString())
+      dayMap[key] = { day: businessDayLabel(key), revenue: 0, orders: 0 }
+    }
     ;(trendRes.data || []).forEach((o) => {
-      const day = new Date(o.closed_at).toLocaleDateString('en-NG', {
-        weekday: 'short',
-        day: 'numeric',
-      })
-      if (!dayMap[day]) dayMap[day] = { day, revenue: 0, orders: 0 }
+      const key = businessDayKey(o.closed_at)
+      if (!dayMap[key]) return
       const net = (o.order_items || [])
         .filter((i: any) => !i.return_accepted && (i.status || '').toLowerCase() !== 'cancelled')
         .reduce((s: number, i: any) => s + (i.total_price || 0), 0)
-      dayMap[day].revenue += net
-      dayMap[day].orders++
+      dayMap[key].revenue += net
+      dayMap[key].orders++
     })
     setTrendData(Object.values(dayMap))
     setLoading(false)
@@ -219,6 +241,18 @@ export default function Executive() {
 
   useVisibilityInterval(() => scheduleFetchStats(15000), 60_000, [scheduleFetchStats])
 
+  const peakHour = (() => {
+    const hourMap: Record<number, number> = {}
+    recentOrders.forEach((o) => {
+      const h = new Date(o.created_at as string).getHours()
+      hourMap[h] = (hourMap[h] || 0) + 1
+    })
+    const peak = Object.entries(hourMap).sort((a, b) => Number(b[1]) - Number(a[1]))[0]
+    if (!peak) return null
+    const h = parseInt(peak[0])
+    return `${h % 12 || 12}${h < 12 ? 'am' : 'pm'}`
+  })()
+
   return (
     <div className="min-h-full bg-plum-950">
       {/* Header */}
@@ -238,6 +272,12 @@ export default function Executive() {
       </div>
 
       <div className="p-4 md:p-6">
+        <OwnerToolbar
+          stats={stats}
+          peakHour={peakHour}
+          onNavigateLowStock={() => navigate('/management?tab=mainstore&lowStock=true')}
+        />
+
         <StatCards
           stats={stats}
           onLowStockClick={() => navigate('/management?tab=mainstore&lowStock=true')}

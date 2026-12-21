@@ -169,12 +169,51 @@ export default async function handler(req, res) {
   const isWeekly = req.url && req.url.includes('weekly-summary')
 
   try {
+    // 8am WAT session boundary (= 07:00 UTC, when this cron fires): close any
+    // shift still open so nobody stays clocked in into the next business day.
+    const closedShifts = await autoClockOutAtBoundary()
+    console.log(`[report] auto clocked out ${closedShifts} open shift(s)`)
+
     if (isWeekly) return await sendWeeklyReport(res)
     return await sendDailyReport(res)
   } catch (err) {
     console.error(`[${isWeekly ? 'weekly' : 'daily'}-report] Error:`, err)
     return res.status(500).json({ error: err.message })
   }
+}
+
+/** Close every shift still open at the 8am WAT boundary and return the count. */
+async function autoClockOutAtBoundary() {
+  const now = new Date()
+  // 8am WAT is 07:00 UTC: pin it to the boundary, not to when the cron ran.
+  const boundary = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 7, 0, 0)
+  )
+  const { data: openShifts, error } = await supabase
+    .from('attendance')
+    .select('id, clock_in')
+    .is('clock_out', null)
+  if (error) {
+    console.error('[report] auto clock-out read failed:', error.message)
+    return 0
+  }
+  let closed = 0
+  for (const shift of openShifts || []) {
+    const patch = { clock_out: boundary.toISOString() }
+    if (shift.clock_in) {
+      patch.duration_minutes = Math.max(
+        0,
+        Math.round((boundary.getTime() - new Date(shift.clock_in).getTime()) / 60000)
+      )
+    }
+    const { error: updateError } = await supabase
+      .from('attendance')
+      .update(patch)
+      .eq('id', shift.id)
+    if (updateError) console.error('[report] auto clock-out failed:', shift.id, updateError.message)
+    else closed++
+  }
+  return closed
 }
 
 async function sendDailyReport(res) {
