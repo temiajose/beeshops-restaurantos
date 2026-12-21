@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/admin/staff",
+      "destination": "/api/staff-reset-password"
+    },
+    {
       "source": "/api/cron/weekly-summary",
       "destination": "/api/cron/daily-report"
     },
