@@ -4,13 +4,9 @@ import { supabase } from '../../../lib/supabase'
 import { useAuth } from '../../../context/AuthContext'
 import { fetchZoneUnitsPerSale, chillerQty } from '../../../lib/zoneUnits'
 import BarChillerStock from '../../backoffice/BarChillerStock'
+import { businessDayKey, DAY_MS } from '../../../lib/wat'
 
-const todayStr = () => {
-  const now = new Date()
-  const d = new Date(now)
-  if (now.getHours() < 8) d.setDate(d.getDate() - 1)
-  return d.toISOString().slice(0, 10)
-}
+const todayStr = () => businessDayKey(new Date())
 
 interface ChillerEntry {
   id: string
@@ -52,14 +48,10 @@ export default function ChillerSummaryTab() {
     setLoading(true)
     let seededRows: ChillerEntry[] | null = null
 
-    const todayIso = new Date().toISOString().slice(0, 10)
-    const base = new Date(d)
-    if (d === todayIso && new Date().getHours() < 8) base.setDate(base.getDate() - 1)
-    base.setHours(8, 0, 0, 0)
+    const base = new Date(`${d}T08:00:00+01:00`)
     const dayStart = base
-    const dayEnd = new Date(base)
-    dayEnd.setDate(dayEnd.getDate() + 1)
-    const dateKey = base.toISOString().slice(0, 10)
+    const dayEnd = new Date(base.getTime() + DAY_MS)
+    const dateKey = d
 
     const [entriesRes, soldRes, acceptedRes, prevRes, zoneUnits] = await Promise.all([
       supabase

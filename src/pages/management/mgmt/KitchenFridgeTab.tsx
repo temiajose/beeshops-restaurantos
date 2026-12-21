@@ -122,7 +122,7 @@ export default function KitchenFridgeTab() {
     // Auto-add as debt against the waitron
     const { data: existingDebtor } = await supabase
       .from('debtors')
-      .select('id, balance, current_balance')
+      .select('id, current_balance')
       .eq('name', waitron.name)
       .eq('debt_type', 'fridge')
       .eq('status', 'outstanding')
@@ -132,7 +132,6 @@ export default function KitchenFridgeTab() {
       await supabase
         .from('debtors')
         .update({
-          balance: (existingDebtor[0].balance || 0) + totalCost,
           current_balance: (existingDebtor[0].current_balance || 0) + totalCost,
           updated_at: new Date().toISOString(),
         })
@@ -143,7 +142,6 @@ export default function KitchenFridgeTab() {
         phone: '',
         debt_type: 'fridge',
         credit_limit: totalCost,
-        balance: totalCost,
         current_balance: totalCost,
         amount_paid: 0,
         status: 'outstanding',

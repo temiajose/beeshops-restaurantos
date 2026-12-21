@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
+import { businessDayKey, businessDayStart, DAY_MS } from '../../lib/wat'
 import { HelpTooltip } from '../../components/HelpTooltip'
 import { useAuth } from '../../context/AuthContext'
 import {
@@ -108,11 +109,7 @@ export default function Accounting() {
   // ── UI state ──────────────────────────────────────────────────────────────
   const [activeTab, setActiveTab] = useState('overview')
   const [dateRange, setDateRange] = useState<DateRange>('Today')
-  const [pickedDate, setPickedDate] = useState(() => {
-    const wat = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
-    if (wat.getHours() < 8) wat.setDate(wat.getDate() - 1)
-    return wat.toLocaleDateString('en-CA')
-  })
+  const [pickedDate, setPickedDate] = useState(() => businessDayKey(new Date()))
   const [customStart, setCustomStart] = useState('')
   const [customEnd, setCustomEnd] = useState('')
   const [loading, setLoading] = useState(true)
@@ -141,51 +138,34 @@ export default function Accounting() {
 
   // ── Helpers ───────────────────────────────────────────────────────────────
   const getDateBounds = useCallback(() => {
-    const now = new Date()
     let start: Date, end: Date
 
-    // Session window: 08:00 previous day → 08:00 today (WAT), resets daily at 8am
-    const sessionStart = () => {
-      const lagosNow = new Date(now.toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
-      const s = new Date(lagosNow)
-      s.setHours(8, 0, 0, 0)
-      if (lagosNow.getHours() < 8) s.setDate(s.getDate() - 1)
-      return s
-    }
+    // 8am–8am WAT business days, computed with the fixed UTC+1 offset
+    const sessionStart = () => businessDayStart(0)
 
     if (dateRange === 'Today') {
       start = sessionStart()
-      end = new Date(start)
-      end.setDate(end.getDate() + 1)
+      end = new Date(start.getTime() + DAY_MS)
     } else if (dateRange === 'Prev Day') {
-      start = sessionStart()
-      start.setDate(start.getDate() - 1)
-      end = new Date(start)
-      end.setDate(end.getDate() + 1)
+      start = new Date(sessionStart().getTime() - DAY_MS)
+      end = new Date(start.getTime() + DAY_MS)
     } else if (dateRange === 'Date' && pickedDate) {
-      start = new Date(pickedDate)
-      start.setHours(8, 0, 0, 0)
-      end = new Date(start)
-      end.setDate(end.getDate() + 1)
+      start = new Date(`${pickedDate}T08:00:00+01:00`)
+      end = new Date(start.getTime() + DAY_MS)
     } else if (dateRange === 'This Week') {
-      start = sessionStart()
-      start.setDate(start.getDate() - start.getDay())
-      end = new Date(start)
-      end.setDate(end.getDate() + 7)
+      const s = sessionStart()
+      const weekday = new Date(`${businessDayKey(s)}T12:00:00+01:00`).getUTCDay()
+      start = new Date(s.getTime() - weekday * DAY_MS)
+      end = new Date(start.getTime() + 7 * DAY_MS)
     } else if (dateRange === 'This Month') {
-      start = new Date(now.getFullYear(), now.getMonth(), 1)
-      start.setHours(8, 0, 0, 0)
+      start = new Date(`${businessDayKey(sessionStart()).slice(0, 7)}-01T08:00:00+01:00`)
       end = sessionStart()
     } else if (dateRange === 'Custom' && customStart && customEnd) {
-      start = new Date(customStart)
-      start.setHours(8, 0, 0, 0)
-      end = new Date(customEnd)
-      end.setHours(8, 0, 0, 0)
-      end.setDate(end.getDate() + 1)
+      start = new Date(`${customStart}T08:00:00+01:00`)
+      end = new Date(new Date(`${customEnd}T08:00:00+01:00`).getTime() + DAY_MS)
     } else {
       start = sessionStart()
-      end = new Date(start)
-      end.setDate(end.getDate() + 1)
+      end = new Date(start.getTime() + DAY_MS)
     }
     return { start: start.toISOString(), end: end.toISOString() }
   }, [dateRange, customStart, customEnd, pickedDate])

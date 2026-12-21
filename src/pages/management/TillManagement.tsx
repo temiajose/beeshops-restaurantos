@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
+import { businessDayStart, DAY_MS } from '../../lib/wat'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { audit } from '../../lib/audit'
@@ -46,14 +47,7 @@ interface Props {
   onClose?: () => void
 }
 
-const sessionStartIso = () => {
-  const now = new Date()
-  const lagosNow = new Date(now.toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
-  const start = new Date(lagosNow)
-  start.setHours(8, 0, 0, 0)
-  if (lagosNow.getHours() < 8) start.setDate(start.getDate() - 1)
-  return start.toISOString()
-}
+const sessionStartIso = () => businessDayStart(0).toISOString()
 
 const PETTY_CASH_LIMIT = 50000
 const PETTY_CATEGORIES = [
@@ -107,32 +101,41 @@ export default function TillManagement({ onClose }: Props) {
   }
   const fetchTodayStats = async () => {
     const startIso = sessionStartIso()
+    const endIso = new Date(new Date(startIso).getTime() + DAY_MS).toISOString()
     const [ordersRes, payoutsRes] = await Promise.all([
       supabase
         .from('orders')
-        .select('total_amount, payment_method, payment_status')
-        .gte('created_at', startIso),
+        .select(
+          'status, total_amount, payment_method, closed_at, order_items(total_price, return_accepted, status)'
+        )
+        .gte('closed_at', startIso)
+        .lt('closed_at', endIso),
       supabase.from('payouts').select('amount').gte('created_at', startIso),
     ])
     const paidOrders = (ordersRes.data || []).filter(
-      (o: { payment_status: string }) => o.payment_status === 'paid'
-    )
-    const totalRevenue = paidOrders.reduce(
-      (s: number, o: { total_amount: number }) => s + (o.total_amount || 0),
-      0
-    )
+      (o: { status: string }) => o.status === 'paid'
+    ) as {
+      total_amount?: number
+      payment_method?: string
+      order_items?: { total_price?: number; return_accepted?: boolean; status?: string }[]
+    }[]
+    const netOf = (o: (typeof paidOrders)[number]) =>
+      (o.order_items || [])
+        .filter((i) => !i.return_accepted && (i.status || '').toLowerCase() !== 'cancelled')
+        .reduce((s, i) => s + (i.total_price || 0), 0)
+    const totalRevenue = paidOrders.reduce((s, o) => s + netOf(o), 0)
     const cashRevenue = paidOrders
-      .filter((o: { payment_method: string }) => o.payment_method === 'cash')
-      .reduce((s: number, o: { total_amount: number }) => s + (o.total_amount || 0), 0)
+      .filter((o) => (o.payment_method || '').toLowerCase() === 'cash')
+      .reduce((s, o) => s + netOf(o), 0)
     const cardRevenue = paidOrders
-      .filter((o: { payment_method: string }) => o.payment_method === 'card')
-      .reduce((s: number, o: { total_amount: number }) => s + (o.total_amount || 0), 0)
+      .filter((o) => ['card', 'bank_pos'].includes((o.payment_method || '').toLowerCase()))
+      .reduce((s, o) => s + netOf(o), 0)
     const totalPayouts = (payoutsRes.data || []).reduce(
       (s: number, p: { amount: number }) => s + (p.amount || 0),
       0
     )
     const openOrders = (ordersRes.data || []).filter(
-      (o: { payment_status: string }) => o.payment_status === 'unpaid'
+      (o: { status: string }) => o.status === 'open'
     ).length
     setTodayStats({ totalRevenue, totalPayouts, cashRevenue, cardRevenue, openOrders })
   }

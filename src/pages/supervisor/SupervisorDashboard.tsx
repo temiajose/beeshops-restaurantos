@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { supabase } from '../../lib/supabase'
+import { businessDayStart } from '../../lib/wat'
 import { useAuth } from '../../context/AuthContext'
 import ErrorBoundary from '../../components/ErrorBoundary'
 import { HelpTooltip } from '../../components/HelpTooltip'
@@ -155,9 +156,7 @@ function SupervisorDashboardInner() {
   const [pendingStore, setPendingStore] = useState(0)
 
   const fetchAll = useCallback(async () => {
-    const today = new Date()
-    today.setHours(8, 0, 0, 0)
-    if (new Date().getHours() < 8) today.setDate(today.getDate() - 1)
+    const today = businessDayStart(0)
     const [oR, sR, cR, vR, storeR] = await Promise.all([
       supabase
         .from('orders')

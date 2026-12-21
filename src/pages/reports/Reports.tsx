@@ -170,6 +170,36 @@ export interface Report {
   attendance: AttendanceEntry[]
 }
 
+const PAGE_SIZE = 1000
+
+/**
+ * Every paid order settled in [start, end), paged past PostgREST's 1000-row
+ * response cap. Without this a month or year report silently truncates.
+ */
+async function fetchAllPaidOrders(start: string, end: string): Promise<PaidOrder[]> {
+  const rows: PaidOrder[] = []
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from('orders')
+      .select(
+        'id, status, closed_at, total_amount, payment_method, order_type, created_at, covers, profiles(full_name), tables(name, table_categories(name)), order_items(total_price, return_requested, return_accepted, status)'
+      )
+      .eq('status', 'paid')
+      .gte('closed_at', start)
+      .lt('closed_at', end)
+      .order('closed_at', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, from + PAGE_SIZE - 1)
+    if (error) {
+      console.error('paid orders page failed:', error.message)
+      break
+    }
+    rows.push(...((data || []) as unknown as PaidOrder[]))
+    if (!data || data.length < PAGE_SIZE) break
+  }
+  return rows
+}
+
 export default function Reports() {
   const { profile } = useAuth()
   const toast = useToast()
@@ -231,14 +261,21 @@ export default function Reports() {
         end: new Date(todayStart.getTime() + 86400000).toISOString(),
       }
     } else if (reportType === 'month') {
+      // 8am WAT on the 1st → 8am WAT on the 1st of the next month
+      const mKey = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}`
+      const nextKey =
+        selectedMonth === 11
+          ? `${selectedYear + 1}-01`
+          : `${selectedYear}-${String(selectedMonth + 2).padStart(2, '0')}`
       return {
-        start: new Date(selectedYear, selectedMonth, 1).toISOString(),
-        end: new Date(selectedYear, selectedMonth + 1, 0, 23, 59, 59, 999).toISOString(),
+        start: new Date(`${mKey}-01T08:00:00+01:00`).toISOString(),
+        end: new Date(`${nextKey}-01T08:00:00+01:00`).toISOString(),
       }
     } else {
+      // 8am WAT on Jan 1 → 8am WAT on Jan 1 of the next year
       return {
-        start: new Date(selectedYear, 0, 1).toISOString(),
-        end: new Date(selectedYear, 11, 31, 23, 59, 59, 999).toISOString(),
+        start: new Date(`${selectedYear}-01-01T08:00:00+01:00`).toISOString(),
+        end: new Date(`${selectedYear + 1}-01-01T08:00:00+01:00`).toISOString(),
       }
     }
   }
@@ -301,6 +338,7 @@ export default function Reports() {
       const { start, end } = getDateBounds()
       const [
         ordersRes,
+        paidOrdersRows,
         orderItemsRes,
         payoutsRes,
         tillRes,
@@ -310,15 +348,15 @@ export default function Reports() {
         attendanceRes,
         returnsRes,
       ] = await Promise.all([
+        // Volume/cancellations: orders *placed* in the window
         supabase
           .from('orders')
-          .select(
-            '*, profiles(full_name), tables(name, table_categories(name)), order_items(total_price, return_requested, return_accepted, status)'
-          )
-          // Two extra days back so orders opened before the window but settled
-          // inside it are still fetched and attributed by closed_at below.
-          .gte('created_at', new Date(new Date(start).getTime() - 2 * 86400000).toISOString())
-          .lte('created_at', end),
+          .select('id, status, created_at, closed_at, payment_method, total_amount')
+          .gte('created_at', start)
+          .lt('created_at', end),
+        // Revenue: every paid order *settled* in the window, fully paginated
+        // (PostgREST caps a single response at 1000 rows)
+        fetchAllPaidOrders(start, end),
         supabase
           .from('order_items')
           .select(
@@ -343,21 +381,10 @@ export default function Reports() {
           .lte('requested_at', end),
       ])
 
-      const allFetchedOrders = (ordersRes.data || []) as PaidOrder[]
-      const startMs = new Date(start).getTime()
-      const endMs = new Date(end).getTime()
-      const time = (iso?: string | null) => (iso ? new Date(iso).getTime() : NaN)
-      // Orders opened in the window (for volume/cancellations)…
-      const orders = allFetchedOrders.filter((o) => {
-        const t = time(o.created_at)
-        return t >= startMs && t <= endMs
-      })
-      // …but revenue belongs to the day the order was settled, exactly like
-      // the owner dashboard KPI: paid and closed inside the 8am–8am window.
-      const paidOrders = allFetchedOrders.filter((o) => {
-        const t = time(o.closed_at)
-        return o.status === 'paid' && t >= startMs && t < endMs
-      })
+      // Orders placed in the window (volume + cancellations)
+      const orders = (ordersRes.data || []) as PaidOrder[]
+      // Revenue set: paid and settled inside the window, same rule as the owner KPI
+      const paidOrders = paidOrdersRows
       const cancelledOrders = orders.filter((o) => o.status === 'cancelled').length
       const allItems = (orderItemsRes.data || []) as {
         quantity?: number
@@ -481,20 +508,28 @@ export default function Reports() {
         staffMap[n].revenue += perOrderNet[o.id] ?? o.total_amount ?? 0
       })
 
+      // Buckets use the settlement time too, so charts add up to the headline.
+      // Hour is WAT (UTC+1) regardless of the device timezone.
       const hourMap: Record<number, ChartPoint> = {}
       for (let i = 0; i < 24; i++) hourMap[i] = { label: `${i}:00`, orders: 0, revenue: 0 }
       paidOrders.forEach((o) => {
-        const h = new Date(o.created_at).getHours()
+        const h = (new Date(o.closed_at as string).getUTCHours() + 1) % 24
         hourMap[h].orders++
         hourMap[h].revenue += perOrderNet[o.id] ?? o.total_amount ?? 0
       })
 
       const dayMap: Record<string, ChartPoint> = {}
       paidOrders.forEach((o) => {
-        const d = new Date(o.created_at).toLocaleDateString('en-NG', {
-          month: 'short',
-          day: 'numeric',
-        })
+        const closed = new Date(o.closed_at as string)
+        // Annual report groups by month; everything else by day
+        const d =
+          reportType === 'year'
+            ? closed.toLocaleDateString('en-NG', { month: 'short', timeZone: 'Africa/Lagos' })
+            : closed.toLocaleDateString('en-NG', {
+                month: 'short',
+                day: 'numeric',
+                timeZone: 'Africa/Lagos',
+              })
         if (!dayMap[d]) dayMap[d] = { label: d, revenue: 0, orders: 0 }
         dayMap[d].revenue += perOrderNet[o.id] ?? o.total_amount ?? 0
         dayMap[d].orders++
@@ -714,13 +749,16 @@ export default function Reports() {
   }
 
   // Auto-generate once when arriving from the owner dashboard's Today's Revenue card
-  const autoRan = useRef(false)
+  // Generate automatically: on mount and whenever the period selection changes.
+  // The key ref also absorbs React StrictMode's double effect in development.
+  const lastGenerated = useRef('')
   useEffect(() => {
-    if (!requestedRange || autoRan.current) return
-    autoRan.current = true
+    const key = `${reportType}:${selectedDay}:${selectedMonth}:${selectedYear}`
+    if (lastGenerated.current === key) return
+    lastGenerated.current = key
     void generateReport()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [reportType, selectedDay, selectedMonth, selectedYear])
 
   const chartData = report?.reportType === 'daily' ? report?.hourlyData : report?.dailyBreakdown
 
@@ -846,14 +884,11 @@ export default function Reports() {
                 ))}
               </select>
             </div>
-            <button
-              onClick={generateReport}
-              disabled={loading}
-              className="flex items-center gap-2 bg-brand-500 hover:bg-brand-400 disabled:bg-plum-700 text-black font-bold px-6 py-2 rounded-xl text-sm transition-colors"
-            >
-              {loading ? <RefreshCw size={15} className="animate-spin" /> : <BarChart2 size={15} />}
-              {loading ? 'Generating...' : 'Generate Report'}
-            </button>
+            {loading && (
+              <span className="flex items-center gap-2 text-brand-400 text-sm px-3 py-2">
+                <RefreshCw size={15} className="animate-spin" /> Generating…
+              </span>
+            )}
             {report && (
               <button
                 onClick={exportCSV}
@@ -868,7 +903,7 @@ export default function Reports() {
         {!report && !loading && (
           <div className="text-center py-20 text-gray-500">
             <FileText size={48} className="mx-auto mb-4 opacity-20" />
-            <p>Select a period and click Generate Report</p>
+            <p>Select a period to generate its report</p>
           </div>
         )}
 
