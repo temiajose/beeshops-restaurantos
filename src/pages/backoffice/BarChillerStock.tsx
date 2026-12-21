@@ -172,6 +172,7 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
             .gte('created_at', dayStart.toISOString())
             .lt('created_at', dayEnd.toISOString())
             .order('created_at')
+            .order('id', { ascending: true })
             .range(f, t),
         'chiller sold items'
       ),
@@ -184,6 +185,7 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
             .gte('requested_at', dayStart.toISOString())
             .lt('requested_at', dayEnd.toISOString())
             .order('requested_at')
+            .order('id', { ascending: true })
             .range(f, t),
         'chiller returns'
       ),
@@ -247,6 +249,7 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
             .gte('created_at', dayStart.toISOString())
             .lt('created_at', dayEnd.toISOString())
             .order('created_at')
+            .order('id', { ascending: true })
             .range(f, t),
         'chiller sold items (history)'
       ),
@@ -259,6 +262,7 @@ export default function BarChillerStock({ onBack, embedded = false }: Props) {
             .gte('requested_at', dayStart.toISOString())
             .lt('requested_at', dayEnd.toISOString())
             .order('requested_at')
+            .order('id', { ascending: true })
             .range(f, t),
         'chiller returns (history)'
       ),

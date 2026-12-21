@@ -419,6 +419,7 @@ export default function Reports() {
               .gte('created_at', start)
               .lt('created_at', end)
               .order('created_at')
+              .order('id', { ascending: true })
               .range(f, t),
           'report payouts'
         ),
@@ -430,6 +431,7 @@ export default function Reports() {
               .gte('opened_at', start)
               .lt('opened_at', end)
               .order('opened_at')
+              .order('id', { ascending: true })
               .range(f, t),
           'report tills'
         ),
@@ -441,6 +443,7 @@ export default function Reports() {
               .gte('created_at', start)
               .lt('created_at', end)
               .order('created_at')
+              .order('id', { ascending: true })
               .range(f, t),
           'report debtors'
         ),
@@ -452,6 +455,7 @@ export default function Reports() {
               .gte('created_at', start)
               .lt('created_at', end)
               .order('created_at')
+              .order('id', { ascending: true })
               .range(f, t),
           'report room stays'
         ),
@@ -463,6 +467,7 @@ export default function Reports() {
               .gte('created_at', start)
               .lt('created_at', end)
               .order('created_at')
+              .order('id', { ascending: true })
               .range(f, t),
           'report voids'
         ),
@@ -474,6 +479,7 @@ export default function Reports() {
               .gte('clock_in', start)
               .lt('clock_in', end)
               .order('clock_in')
+              .order('id', { ascending: true })
               .range(f, t),
           'report attendance'
         ),
@@ -485,6 +491,7 @@ export default function Reports() {
               .gte('requested_at', start)
               .lt('requested_at', end)
               .order('requested_at')
+              .order('id', { ascending: true })
               .range(f, t),
           'report returns'
         ),

@@ -183,6 +183,7 @@ export default function DailySummaryTab({
             .gte('created_at', start.toISOString())
             .lt('created_at', end.toISOString())
             .order('created_at')
+            .order('id', { ascending: true })
             .range(f, t),
         'kds daily items'
       )
