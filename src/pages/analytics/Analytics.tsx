@@ -455,14 +455,18 @@ export default function Analytics() {
       .from('profiles')
       .select('id, full_name, role')
       .eq('is_active', true)
-    const { data: debtors } = await supabase
-      .from('debtors')
-      .select('current_balance, status')
-      .eq('is_active', true)
+    const debtors = await fetchPaged<{ current_balance: number; status?: string }>((f, t) =>
+      supabase
+        .from('debtors')
+        .select('current_balance, status')
+        .eq('is_active', true)
+        .order('id')
+        .range(f, t)
+    )
     const { data: tables } = await supabase
       .from('tables')
       .select('id, category_id, table_categories(name)')
-    processData(orders, items, staff || [], debtors || [], tables || [])
+    processData(orders, items, staff || [], debtors, tables || [])
     setLoading(false)
   }, [range, custom, processData])
 

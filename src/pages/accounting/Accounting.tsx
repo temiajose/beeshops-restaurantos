@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
-import { businessDayKey, businessDayStart, DAY_MS } from '../../lib/wat'
+import { fetchAllRows } from '../../lib/fetchAll'
+import { businessDayKey, businessDayLabel, businessDayStart, DAY_MS } from '../../lib/wat'
 import { HelpTooltip } from '../../components/HelpTooltip'
 import { useAuth } from '../../context/AuthContext'
 import {
@@ -178,45 +179,75 @@ export default function Accounting() {
       // IMPORTANT:
       // - Paid sales must be filtered by `closed_at` so end-of-day reports tally with actual sales time.
       // - Open orders (not yet paid) can be filtered by `created_at` for visibility during the session.
-      supabase
-        .from('orders')
-        .select(
-          'id, status, total_amount, payment_method, order_type, created_at, closed_at, staff_id, profiles(full_name), tables(name), order_items(id, quantity, total_price, extra_charge, status, destination, modifier_notes, return_requested, return_accepted, menu_items(name))'
-        )
-        .or(
-          `and(status.eq.paid,closed_at.gte.${start},closed_at.lt.${end}),and(status.neq.paid,created_at.gte.${start},created_at.lt.${end})`
-        )
-        .order('created_at', { ascending: false }),
-      supabase
-        .from('till_sessions')
-        .select(
-          'id, opening_float, closing_float, expected_cash, status, opened_at, profiles(full_name)'
-        )
-        .gte('opened_at', start)
-        .lte('opened_at', end)
-        .order('opened_at', { ascending: false }),
-      supabase
-        .from('payouts')
-        .select('id, amount, reason, category, paid_to, created_at')
-        .gte('created_at', start)
-        .lte('created_at', end)
-        .order('created_at', { ascending: false }),
-      supabase
-        .from('orders')
-        .select(
-          'created_at, order_items(total_price, extra_charge, status, return_requested, return_accepted)'
-        )
-        .eq('status', 'paid')
-        .gte('created_at', new Date(Date.now() - 30 * 864e5).toISOString())
-        .order('created_at', { ascending: true }),
-      supabase
-        .from('attendance')
-        .select(
-          'id, staff_id, staff_name, role, date, clock_in, clock_out, duration_minutes, pos_machine'
-        )
-        .gte('clock_in', start)
-        .lte('clock_in', end)
-        .order('clock_in', { ascending: false }),
+      fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('orders')
+            .select(
+              'id, status, total_amount, payment_method, order_type, created_at, closed_at, staff_id, profiles(full_name), tables(name), order_items(id, quantity, total_price, extra_charge, status, destination, modifier_notes, return_requested, return_accepted, menu_items(name))'
+            )
+            .or(
+              `and(status.eq.paid,closed_at.gte.${start},closed_at.lt.${end}),and(status.neq.paid,created_at.gte.${start},created_at.lt.${end})`
+            )
+            .order('created_at', { ascending: false })
+            .order('id')
+            .range(f, t),
+        'accounting orders'
+      ),
+      fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('till_sessions')
+            .select(
+              'id, opening_float, closing_float, expected_cash, status, opened_at, profiles(full_name)'
+            )
+            .gte('opened_at', start)
+            .lt('opened_at', end)
+            .order('opened_at', { ascending: false })
+            .order('id')
+            .range(f, t),
+        'till sessions'
+      ),
+      fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('payouts')
+            .select('id, amount, reason, category, paid_to, created_at')
+            .gte('created_at', start)
+            .lt('created_at', end)
+            .order('created_at', { ascending: false })
+            .order('id')
+            .range(f, t),
+        'payouts'
+      ),
+      fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('orders')
+            .select(
+              'closed_at, order_items(total_price, extra_charge, status, return_requested, return_accepted)'
+            )
+            .eq('status', 'paid')
+            .gte('closed_at', businessDayStart(30).toISOString())
+            .order('closed_at', { ascending: true })
+            .order('id')
+            .range(f, t),
+        '30-day trend'
+      ),
+      fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('attendance')
+            .select(
+              'id, staff_id, staff_name, role, date, clock_in, clock_out, duration_minutes, pos_machine'
+            )
+            .gte('clock_in', start)
+            .lt('clock_in', end)
+            .order('clock_in', { ascending: false })
+            .order('id')
+            .range(f, t),
+        'attendance'
+      ),
       supabase
         .from('audit_log')
         .select(
@@ -228,7 +259,7 @@ export default function Accounting() {
         .limit(200),
     ])
 
-    const allOrders = (ordersRes.data || []) as unknown as Order[]
+    const allOrders = ordersRes as unknown as Order[]
     const paidOrders = allOrders.filter((o) => o.status === 'paid')
 
     const total = paidOrders.reduce((s, o) => s + getNetOrderAmount(o), 0)
@@ -331,30 +362,35 @@ export default function Accounting() {
     setCreditByWaitron(creditMap)
     setCreditDetailsList(creditDetails)
 
+    // Keyed by 8am WAT business date and sorted, so the trend is chronological
     const dayMap: Record<string, TrendPoint> = {}
     ;(
-      trendRes.data as unknown as
-        | Array<{
-            created_at: string
-            order_items?: Order['order_items']
-          }>
-        | null
-        | undefined
-    )?.forEach((o) => {
-      const day = new Date(o.created_at).toLocaleDateString('en-NG', {
-        month: 'short',
-        day: 'numeric',
-      })
-      if (!dayMap[day]) dayMap[day] = { day, revenue: 0, orders: 0 }
-      dayMap[day].revenue += getNetOrderAmount(o)
-      dayMap[day].orders++
+      trendRes as unknown as Array<{
+        closed_at: string
+        order_items?: Order['order_items']
+      }>
+    ).forEach((o) => {
+      const key = businessDayKey(o.closed_at)
+      if (!dayMap[key]) {
+        dayMap[key] = {
+          day: businessDayLabel(key, { month: 'short', day: 'numeric' }),
+          revenue: 0,
+          orders: 0,
+        }
+      }
+      dayMap[key].revenue += getNetOrderAmount(o)
+      dayMap[key].orders++
     })
-    setTrendData(Object.values(dayMap))
+    setTrendData(
+      Object.keys(dayMap)
+        .sort()
+        .map((k) => dayMap[k])
+    )
 
-    setTillSessions((tillRes.data || []) as unknown as TillSession[])
-    setTimesheet((timesheetRes.data || []) as TimesheetEntry[])
+    setTillSessions(tillRes as unknown as TillSession[])
+    setTimesheet(timesheetRes as TimesheetEntry[])
     setAuditLog((auditRes.data || []) as AuditEntry[])
-    setPayouts((payoutsRes.data || []) as PayoutRow[])
+    setPayouts(payoutsRes as PayoutRow[])
 
     setLoading(false)
   }, [getDateBounds])

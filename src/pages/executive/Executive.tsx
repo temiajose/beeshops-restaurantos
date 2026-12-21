@@ -2,6 +2,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { HelpTooltip } from '../../components/HelpTooltip'
 import { RefreshCw } from 'lucide-react'
 import { useVisibilityInterval } from '../../hooks/useVisibilityInterval'
@@ -120,48 +121,71 @@ export default function Executive() {
   const fetchStats = useCallback(async () => {
     void supabase.rpc('free_orphaned_tables')
     const { sessionStart, sessionEnd } = getSessionWindow()
-    const [ordersRes, tablesRes, roomsRes, shiftsRes, stockRes, recentRes, revenueRes, trendRes] =
-      await Promise.all([
-        supabase.from('orders').select('id').eq('status', 'open'),
-        supabase.from('tables').select('status'),
-        supabase.from('rooms').select('status'),
-        supabase.from('attendance').select('staff_id').or('clock_out.is.null'),
-        supabase.from('inventory').select('id, current_stock, minimum_stock').eq('is_active', true),
-        // Only orders that are still open right now
-        supabase
-          .from('orders')
-          .select(
-            'id, total_amount, status, order_type, created_at, tables(name), profiles(full_name)'
-          )
-          .eq('status', 'open')
-          .order('created_at', { ascending: false })
-          .limit(10),
-        supabase
-          .from('orders')
-          .select(
-            'total_amount, order_items(total_price, return_requested, return_accepted, status)'
-          )
-          .eq('status', 'paid')
-          .gte('closed_at', sessionStart.toISOString())
-          .lt('closed_at', sessionEnd.toISOString()),
-        // Seven 8am–8am WAT business days, today included
-        supabase
-          .from('orders')
-          .select(
-            'closed_at, total_amount, order_items(total_price, status, return_requested, return_accepted)'
-          )
-          .eq('status', 'paid')
-          .gte('closed_at', businessDayStart(6).toISOString())
-          .order('closed_at', { ascending: true }),
-      ])
+    const [
+      openOrderRows,
+      tablesRes,
+      roomsRes,
+      shiftsRes,
+      stockRes,
+      recentRes,
+      revenueRows,
+      trendRows,
+    ] = await Promise.all([
+      fetchAllRows(
+        (f, t) => supabase.from('orders').select('id').eq('status', 'open').order('id').range(f, t),
+        'open orders'
+      ),
+      supabase.from('tables').select('status'),
+      supabase.from('rooms').select('status'),
+      supabase.from('attendance').select('staff_id').or('clock_out.is.null'),
+      supabase.from('inventory').select('id, current_stock, minimum_stock').eq('is_active', true),
+      // Only orders that are still open right now
+      supabase
+        .from('orders')
+        .select(
+          'id, total_amount, status, order_type, created_at, tables(name), profiles(full_name)'
+        )
+        .eq('status', 'open')
+        .order('created_at', { ascending: false })
+        .limit(10),
+      fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('orders')
+            .select(
+              'total_amount, order_items(total_price, return_requested, return_accepted, status)'
+            )
+            .eq('status', 'paid')
+            .gte('closed_at', sessionStart.toISOString())
+            .lt('closed_at', sessionEnd.toISOString())
+            .order('id')
+            .range(f, t),
+        'session revenue'
+      ),
+      // Seven 8am–8am WAT business days, today included
+      fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('orders')
+            .select(
+              'closed_at, total_amount, order_items(total_price, status, return_requested, return_accepted)'
+            )
+            .eq('status', 'paid')
+            .gte('closed_at', businessDayStart(6).toISOString())
+            .order('closed_at', { ascending: true })
+            .order('id')
+            .range(f, t),
+        '7-day trend'
+      ),
+    ])
     setStats({
-      revenue: (revenueRes.data || []).reduce((s: number, o: any) => {
+      revenue: revenueRows.reduce((s: number, o: any) => {
         const net = (o.order_items || [])
           .filter((i: any) => !i.return_accepted && (i.status || '').toLowerCase() !== 'cancelled')
           .reduce((ss: number, i: any) => ss + (i.total_price || 0), 0)
         return s + net
       }, 0),
-      openOrders: ordersRes.data?.length || 0,
+      openOrders: openOrderRows.length,
       occupiedTables: tablesRes.data?.filter((t) => t.status === 'occupied').length || 0,
       totalTables: tablesRes.data?.length || 0,
       occupiedRooms: roomsRes.data?.filter((r) => r.status === 'occupied').length || 0,
@@ -177,7 +201,7 @@ export default function Executive() {
       const key = businessDayKey(businessDayStart(i).toISOString())
       dayMap[key] = { day: businessDayLabel(key), revenue: 0, orders: 0 }
     }
-    ;(trendRes.data || []).forEach((o) => {
+    trendRows.forEach((o) => {
       const key = businessDayKey(o.closed_at)
       if (!dayMap[key]) return
       const net = (o.order_items || [])

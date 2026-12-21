@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { businessDayStart, DAY_MS } from '../../lib/wat'
 import { useAuth } from '../../context/AuthContext'
 import {
@@ -127,25 +128,36 @@ export default function Management() {
   const fetchStats = useCallback(async () => {
     void supabase.rpc('free_orphaned_tables')
     const { start, end } = sessionWindow()
-    const [ordersRes, tablesRes, roomsRes, staffRes, revenueRes] = await Promise.all([
-      supabase.from('orders').select('id').eq('status', 'open'),
+    const [openOrderRows, tablesRes, roomsRes, staffRes, revenueRows] = await Promise.all([
+      fetchAllRows(
+        (f, t) => supabase.from('orders').select('id').eq('status', 'open').order('id').range(f, t),
+        'open orders'
+      ),
       supabase.from('tables').select('id').eq('status', 'occupied'),
       supabase.from('rooms').select('status'),
       supabase.from('attendance').select('staff_id').or('clock_out.is.null'),
-      supabase
-        .from('orders')
-        .select('total_amount, order_items(total_price, return_requested, return_accepted, status)')
-        .eq('status', 'paid')
-        .gte('closed_at', start.toISOString())
-        .lt('closed_at', end.toISOString()),
+      fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('orders')
+            .select(
+              'total_amount, order_items(total_price, return_requested, return_accepted, status)'
+            )
+            .eq('status', 'paid')
+            .gte('closed_at', start.toISOString())
+            .lt('closed_at', end.toISOString())
+            .order('id')
+            .range(f, t),
+        'session revenue'
+      ),
     ])
     setStats({
-      openOrders: ordersRes.data?.length || 0,
+      openOrders: openOrderRows.length,
       occupiedTables: tablesRes.data?.length || 0,
       occupiedRooms: roomsRes.data?.filter((r) => r.status === 'occupied').length || 0,
       staffOnShift: new Set((staffRes.data || []).map((r: { staff_id: string }) => r.staff_id))
         .size,
-      todayRevenue: (revenueRes.data || []).reduce((s: number, o: any) => {
+      todayRevenue: revenueRows.reduce((s: number, o: any) => {
         const net = (o.order_items || [])
           .filter((i: any) => !i.return_accepted && (i.status || '').toLowerCase() !== 'cancelled')
           .reduce((ss: number, i: any) => ss + (i.total_price || 0), 0)

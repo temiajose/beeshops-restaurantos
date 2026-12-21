@@ -14,6 +14,7 @@ import {
   RefreshCw,
 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { fetchAllRows } from '../../lib/fetchAll'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 
@@ -164,29 +165,55 @@ export default function MonthEnd() {
     endD.setDate(endD.getDate() + 1)
     const endISO = endD.toISOString()
 
-    const [ordersRes, voidsRes, payoutsRes, debtorsRes] = await Promise.all([
-      supabase
-        .from('orders')
-        .select(
-          'total_amount, payment_method, status, order_items(total_price, return_accepted, status)'
-        )
-        .eq('status', 'paid')
-        .gte('closed_at', startISO)
-        .lt('closed_at', endISO),
-      supabase
-        .from('void_log')
-        .select('total_value')
-        .gte('created_at', startISO)
-        .lte('created_at', endISO),
-      supabase
-        .from('payouts')
-        .select('amount')
-        .gte('created_at', startISO)
-        .lte('created_at', endISO),
-      supabase.from('debtors').select('current_balance, amount_paid').eq('is_active', true),
+    const [orders, voidsRows, payoutsRows, debtorsRows] = await Promise.all([
+      fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('orders')
+            .select(
+              'total_amount, payment_method, status, order_items(total_price, return_accepted, status)'
+            )
+            .eq('status', 'paid')
+            .gte('closed_at', startISO)
+            .lt('closed_at', endISO)
+            .order('closed_at')
+            .order('id')
+            .range(f, t),
+        'month-end orders'
+      ),
+      fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('void_log')
+            .select('total_value')
+            .gte('created_at', startISO)
+            .lt('created_at', endISO)
+            .order('id')
+            .range(f, t),
+        'month-end voids'
+      ),
+      fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('payouts')
+            .select('amount')
+            .gte('created_at', startISO)
+            .lt('created_at', endISO)
+            .order('id')
+            .range(f, t),
+        'month-end payouts'
+      ),
+      fetchAllRows(
+        (f, t) =>
+          supabase
+            .from('debtors')
+            .select('current_balance, amount_paid')
+            .eq('is_active', true)
+            .order('id')
+            .range(f, t),
+        'debtors'
+      ),
     ])
-
-    const orders = ordersRes.data || []
     // Net collected: billable items only, same rule as the Reports page
     const netOf = (o: {
       total_amount?: number
@@ -199,27 +226,40 @@ export default function MonthEnd() {
         .reduce((s, i) => s + (i.total_price || 0), 0)
     }
     const gross = orders.reduce((s, o) => s + netOf(o), 0)
-    const voids = (voidsRes.data || []).reduce((s, v) => s + (v.total_value || 0), 0)
-    const payouts = (payoutsRes.data || []).reduce((s, p) => s + (p.amount || 0), 0)
+    const voids = voidsRows.reduce((s, v) => s + (v.total_value || 0), 0)
+    const payouts = payoutsRows.reduce((s, p) => s + (p.amount || 0), 0)
 
     // New credit orders in this period
-    const creditOrders = await supabase
-      .from('orders')
-      .select('total_amount, order_items(total_price, return_accepted, status)')
-      .eq('payment_method', 'credit')
-      .gte('closed_at', startISO)
-      .lt('closed_at', endISO)
+    const creditOrders = await fetchAllRows(
+      (f, t) =>
+        supabase
+          .from('orders')
+          .select('total_amount, order_items(total_price, return_accepted, status)')
+          .eq('payment_method', 'credit')
+          .gte('closed_at', startISO)
+          .lt('closed_at', endISO)
+          .order('closed_at')
+          .order('id')
+          .range(f, t),
+      'month-end credit orders'
+    )
 
     // Payments received against debtors in this period
-    const debtorPayments = await supabase
-      .from('debtor_payments')
-      .select('amount')
-      .gte('created_at', startISO)
-      .lt('created_at', endISO)
+    const debtorPayments = await fetchAllRows(
+      (f, t) =>
+        supabase
+          .from('debtor_payments')
+          .select('amount')
+          .gte('created_at', startISO)
+          .lt('created_at', endISO)
+          .order('id')
+          .range(f, t),
+      'debtor payments'
+    )
 
-    const newCredit = (creditOrders.data || []).reduce((s, o) => s + netOf(o), 0)
-    const recovered = (debtorPayments.data || []).reduce((s, p) => s + (p.amount || 0), 0)
-    const closingDebtors = (debtorsRes.data || []).reduce((s, d) => s + (d.current_balance || 0), 0)
+    const newCredit = creditOrders.reduce((s, o) => s + netOf(o), 0)
+    const recovered = debtorPayments.reduce((s, p) => s + (p.amount || 0), 0)
+    const closingDebtors = debtorsRows.reduce((s, d) => s + (d.current_balance || 0), 0)
 
     setRevenuePreview({
       gross,
