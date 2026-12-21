@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { RefreshCw, Printer } from 'lucide-react'
 import { supabase } from '../../../lib/supabase'
+import { businessDayKey } from '../../../lib/wat'
 
 interface SaleRow {
   item_name: string
@@ -66,11 +67,7 @@ const inferDestination = (row: any): string => {
   return 'bar'
 }
 
-const todayWAT = () => {
-  const wat = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
-  if (wat.getHours() < 8) wat.setDate(wat.getDate() - 1)
-  return wat.toLocaleDateString('en-CA')
-}
+const todayWAT = () => businessDayKey(new Date())
 
 interface Props {
   destination: string
@@ -91,18 +88,20 @@ export default function StationSalesTab({ destination, label }: Props) {
   const fetchData = useCallback(
     async (d: string) => {
       setLoading(true)
-      const dayStart = new Date(d + 'T08:00:00+01:00')
-      const dayEnd = new Date(dayStart)
-      dayEnd.setDate(dayEnd.getDate() + 1)
+      const dayStart = new Date(`${d}T08:00:00+01:00`)
+      const dayEnd = new Date(dayStart.getTime() + 86400000)
 
+      // Sales = paid orders settled in the business day, so open orders and
+      // accepted returns can never inflate the station totals.
       const { data } = await supabase
-        .from('order_items')
+        .from('orders')
         .select(
-          'quantity, unit_price, total_price, status, return_accepted, created_at, destination, menu_items(name, menu_categories(name, destination)), orders(status, profiles(full_name), tables(name, table_categories(name)))'
+          'id, closed_at, profiles(full_name), tables(name, table_categories(name)), order_items(quantity, unit_price, total_price, status, return_accepted, destination, menu_items(name, menu_categories(name, destination)))'
         )
-        .gte('created_at', dayStart.toISOString())
-        .lt('created_at', dayEnd.toISOString())
-        .order('created_at', { ascending: false })
+        .eq('status', 'paid')
+        .gte('closed_at', dayStart.toISOString())
+        .lt('closed_at', dayEnd.toISOString())
+        .order('closed_at', { ascending: false })
 
       const rows: SaleRow[] = []
       let totalRev = 0,
@@ -110,29 +109,30 @@ export default function StationSalesTab({ destination, label }: Props) {
       const byZone: Record<string, number> = {}
       const byWaitron: Record<string, { qty: number; rev: number }> = {}
 
-      for (const item of (data || []) as any[]) {
-        if (item.return_accepted) continue
-        if (item.orders?.status === 'cancelled') continue
-        if (item.status === 'cancelled') continue
-        if (inferDestination(item) !== destination) continue
-        const name = item.menu_items?.name || 'Item'
-        const rev = item.total_price || (item.unit_price || 0) * (item.quantity || 0)
-        const zone = item.orders?.tables?.table_categories?.name || 'Takeaway'
-        const waitron = item.orders?.profiles?.full_name || 'Unknown'
-        const time = new Date(item.created_at).toLocaleTimeString('en-NG', {
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: true,
-          timeZone: 'Africa/Lagos',
-        })
+      for (const order of (data || []) as any[]) {
+        for (const item of order.order_items || []) {
+          if (item.return_accepted) continue
+          if ((item.status || '').toLowerCase() === 'cancelled') continue
+          if (inferDestination(item) !== destination) continue
+          const name = item.menu_items?.name || 'Item'
+          const rev = item.total_price || (item.unit_price || 0) * (item.quantity || 0)
+          const zone = order.tables?.table_categories?.name || 'Takeaway'
+          const waitron = order.profiles?.full_name || 'Unknown'
+          const time = new Date(order.closed_at).toLocaleTimeString('en-NG', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+            timeZone: 'Africa/Lagos',
+          })
 
-        rows.push({ item_name: name, qty: item.quantity, revenue: rev, zone, waitron, time })
-        totalRev += rev
-        totalQty += item.quantity
-        byZone[zone] = (byZone[zone] || 0) + rev
-        if (!byWaitron[waitron]) byWaitron[waitron] = { qty: 0, rev: 0 }
-        byWaitron[waitron].qty += item.quantity
-        byWaitron[waitron].rev += rev
+          rows.push({ item_name: name, qty: item.quantity, revenue: rev, zone, waitron, time })
+          totalRev += rev
+          totalQty += item.quantity
+          byZone[zone] = (byZone[zone] || 0) + rev
+          if (!byWaitron[waitron]) byWaitron[waitron] = { qty: 0, rev: 0 }
+          byWaitron[waitron].qty += item.quantity
+          byWaitron[waitron].rev += rev
+        }
       }
 
       setSales(rows)

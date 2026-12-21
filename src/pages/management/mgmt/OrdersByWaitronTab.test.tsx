@@ -2,34 +2,39 @@ import { describe, expect, it, vi, afterEach } from 'vitest'
 import { render, screen, waitFor, cleanup } from '@testing-library/react'
 import React from 'react'
 
-// Mock supabase client to return controlled data
+// One paid order with two bar items; the accepted return must not count
 const mockData = [
   {
-    quantity: 3,
-    total_price: 300,
-    destination: 'bar',
-    created_at: new Date().toISOString(),
-    return_accepted: false,
-    orders: { profiles: { full_name: 'Alex' } },
-    menu_items: { name: 'Beer', menu_categories: { destination: 'bar' } },
-  },
-  {
-    // Should be excluded from totals because it was approved (return_accepted)
-    quantity: 2,
-    total_price: 200,
-    destination: 'bar',
-    created_at: new Date().toISOString(),
-    return_accepted: true,
-    orders: { profiles: { full_name: 'Alex' } },
-    menu_items: { name: 'Whisky', menu_categories: { destination: 'bar' } },
+    id: 'order-1',
+    closed_at: new Date().toISOString(),
+    profiles: { full_name: 'Alex' },
+    order_items: [
+      {
+        quantity: 3,
+        total_price: 300,
+        destination: 'bar',
+        status: 'delivered',
+        return_accepted: false,
+        menu_items: { name: 'Beer', menu_categories: { destination: 'bar' } },
+      },
+      {
+        quantity: 2,
+        total_price: 200,
+        destination: 'bar',
+        status: 'delivered',
+        return_accepted: true,
+        menu_items: { name: 'Whisky', menu_categories: { destination: 'bar' } },
+      },
+    ],
   },
 ]
 
 vi.mock('../../../lib/supabase', () => {
   const query = {
     select: () => query,
+    eq: () => query,
     gte: () => query,
-    lte: () => Promise.resolve({ data: mockData }),
+    lt: () => Promise.resolve({ data: mockData, error: null }),
   }
   return { supabase: { from: () => query } }
 })

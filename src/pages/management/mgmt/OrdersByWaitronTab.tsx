@@ -63,41 +63,45 @@ export default function OrdersByWaitronTab({
     setLoading(true)
     setErrorMsg(null)
     try {
+      // Only paid orders settled in the window count as sales
       const { data, error } = await supabase
-        .from('order_items')
+        .from('orders')
         .select(
-          'quantity, total_price, destination, created_at, status, return_requested, return_accepted, menu_items(name, menu_categories(destination)), orders(profiles(full_name))'
+          'id, closed_at, profiles(full_name), order_items(quantity, total_price, destination, status, return_accepted, menu_items(name, menu_categories(destination)))'
         )
-        .gte('created_at', start)
-        .lte('created_at', end)
+        .eq('status', 'paid')
+        .gte('closed_at', start)
+        .lt('closed_at', end)
       if (error) throw error
 
       const map: Record<string, Row> = {}
       const itemsMap: Record<string, Item[]> = {}
-      ;(data || []).forEach((oi: any) => {
-        const dest = (
-          oi.destination ||
-          oi.menu_items?.menu_categories?.destination ||
-          ''
-        ).toLowerCase()
-        // Exclude anything accepted-returned, and cancelled items
-        if (oi.return_accepted) return
-        if ((oi.status || '').toLowerCase() === 'cancelled') return
-        if (!destinations.includes(dest as Dest)) return
-        const name = oi.orders?.profiles?.full_name || 'Unknown'
-        if (!map[name]) map[name] = { waitron: name, count: 0, total: 0 }
-        map[name].count += oi.quantity || 0
-        map[name].total += oi.total_price || 0
+      ;(data || []).forEach((order: any) => {
+        const name = order.profiles?.full_name || 'Unknown'
+        ;(order.order_items || []).forEach((oi: any) => {
+          const dest = (
+            oi.destination ||
+            oi.menu_items?.menu_categories?.destination ||
+            ''
+          ).toLowerCase()
+          // Exclude anything accepted-returned, and cancelled items
+          if (oi.return_accepted) return
+          if ((oi.status || '').toLowerCase() === 'cancelled') return
+          if (!destinations.includes(dest as Dest)) return
+          if (!map[name]) map[name] = { waitron: name, count: 0, total: 0 }
+          map[name].count += oi.quantity || 0
+          map[name].total += oi.total_price || 0
 
-        const arr = itemsMap[name] || []
-        arr.push({
-          name: oi.menu_items?.name || 'Item',
-          qty: oi.quantity || 0,
-          total: oi.total_price || 0,
-          at: oi.created_at || '',
-          dest,
+          const arr = itemsMap[name] || []
+          arr.push({
+            name: oi.menu_items?.name || 'Item',
+            qty: oi.quantity || 0,
+            total: oi.total_price || 0,
+            at: order.closed_at || '',
+            dest,
+          })
+          itemsMap[name] = arr
         })
-        itemsMap[name] = arr
       })
       setRows(Object.values(map).sort((a, b) => b.total - a.total))
       setItemsByWaitron(itemsMap)

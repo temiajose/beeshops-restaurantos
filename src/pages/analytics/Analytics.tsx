@@ -295,11 +295,13 @@ export default function Analytics() {
           menu_items?: { name?: string; menu_categories?: { name?: string } | null } | null
         }[]
       ).forEach((i) => {
+        const row = i as { total_price?: number; return_accepted?: boolean; status?: string }
+        if (row.return_accepted || (row.status || '').toLowerCase() === 'cancelled') return
         const name = i.menu_items?.name || 'Unknown',
           cat = i.menu_items?.menu_categories?.name || 'Other'
         if (!itemMap[name]) itemMap[name] = { name, category: cat, qty: 0, revenue: 0 }
         itemMap[name].qty += i.quantity || 0
-        itemMap[name].revenue += (i.unit_price || 0) * (i.quantity || 0)
+        itemMap[name].revenue += row.total_price || (i.unit_price || 0) * (i.quantity || 0)
       })
 
       const catMap: Record<string, number> = {}
@@ -310,8 +312,11 @@ export default function Analytics() {
           menu_items?: { menu_categories?: { name?: string } | null } | null
         }[]
       ).forEach((i) => {
+        const row = i as { total_price?: number; return_accepted?: boolean; status?: string }
+        if (row.return_accepted || (row.status || '').toLowerCase() === 'cancelled') return
         const cat = i.menu_items?.menu_categories?.name || 'Other'
-        catMap[cat] = (catMap[cat] || 0) + (i.unit_price || 0) * (i.quantity || 0)
+        catMap[cat] =
+          (catMap[cat] || 0) + (row.total_price || (i.unit_price || 0) * (i.quantity || 0))
       })
 
       const payMap: Record<string, number> = { cash: 0, card: 0, transfer: 0, credit: 0 }
@@ -406,7 +411,7 @@ export default function Analytics() {
       ? await supabase
           .from('order_items')
           .select(
-            'id, quantity, unit_price, order_id, return_accepted, status, menu_items(name, menu_categories(name))'
+            'id, quantity, unit_price, total_price, order_id, return_accepted, status, menu_items(name, menu_categories(name))'
           )
           .in('order_id', orderIds)
       : { data: [] }

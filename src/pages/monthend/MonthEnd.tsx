@@ -167,10 +167,12 @@ export default function MonthEnd() {
     const [ordersRes, voidsRes, payoutsRes, debtorsRes] = await Promise.all([
       supabase
         .from('orders')
-        .select('total_amount, payment_method, status')
+        .select(
+          'total_amount, payment_method, status, order_items(total_price, return_accepted, status)'
+        )
         .eq('status', 'paid')
         .gte('closed_at', startISO)
-        .lte('closed_at', endISO),
+        .lt('closed_at', endISO),
       supabase
         .from('void_log')
         .select('total_value')
@@ -185,26 +187,37 @@ export default function MonthEnd() {
     ])
 
     const orders = ordersRes.data || []
-    const gross = orders.reduce((s, o) => s + (o.total_amount || 0), 0)
+    // Net collected: billable items only, same rule as the Reports page
+    const netOf = (o: {
+      total_amount?: number
+      order_items?: { total_price?: number; return_accepted?: boolean; status?: string }[]
+    }) => {
+      const items = o.order_items || []
+      if (items.length === 0) return o.total_amount || 0
+      return items
+        .filter((i) => !i.return_accepted && (i.status || '').toLowerCase() !== 'cancelled')
+        .reduce((s, i) => s + (i.total_price || 0), 0)
+    }
+    const gross = orders.reduce((s, o) => s + netOf(o), 0)
     const voids = (voidsRes.data || []).reduce((s, v) => s + (v.total_value || 0), 0)
     const payouts = (payoutsRes.data || []).reduce((s, p) => s + (p.amount || 0), 0)
 
     // New credit orders in this period
     const creditOrders = await supabase
       .from('orders')
-      .select('total_amount')
+      .select('total_amount, order_items(total_price, return_accepted, status)')
       .eq('payment_method', 'credit')
       .gte('closed_at', startISO)
-      .lte('closed_at', endISO)
+      .lt('closed_at', endISO)
 
     // Payments received against debtors in this period
     const debtorPayments = await supabase
       .from('debtor_payments')
       .select('amount')
       .gte('created_at', startISO)
-      .lte('created_at', endISO)
+      .lt('created_at', endISO)
 
-    const newCredit = (creditOrders.data || []).reduce((s, o) => s + (o.total_amount || 0), 0)
+    const newCredit = (creditOrders.data || []).reduce((s, o) => s + netOf(o), 0)
     const recovered = (debtorPayments.data || []).reduce((s, p) => s + (p.amount || 0), 0)
     const closingDebtors = (debtorsRes.data || []).reduce((s, d) => s + (d.current_balance || 0), 0)
 
@@ -213,18 +226,14 @@ export default function MonthEnd() {
       voids,
       payouts,
       net: gross - voids - payouts,
-      cash: orders
-        .filter((o) => o.payment_method === 'cash')
-        .reduce((s, o) => s + o.total_amount, 0),
+      cash: orders.filter((o) => o.payment_method === 'cash').reduce((s, o) => s + netOf(o), 0),
       card: orders
-        .filter((o) => o.payment_method === 'card')
-        .reduce((s, o) => s + o.total_amount, 0),
+        .filter((o) => ['card', 'bank_pos'].includes(o.payment_method || ''))
+        .reduce((s, o) => s + netOf(o), 0),
       transfer: orders
-        .filter((o) => o.payment_method === 'transfer')
-        .reduce((s, o) => s + o.total_amount, 0),
-      credit: orders
-        .filter((o) => o.payment_method === 'credit')
-        .reduce((s, o) => s + o.total_amount, 0),
+        .filter((o) => (o.payment_method || '').startsWith('transfer'))
+        .reduce((s, o) => s + netOf(o), 0),
+      credit: orders.filter((o) => o.payment_method === 'credit').reduce((s, o) => s + netOf(o), 0),
       orders: orders.length,
     })
     setDebtorPreview({ closingBalance: closingDebtors, newCredit, recovered })

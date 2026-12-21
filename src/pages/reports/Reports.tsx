@@ -200,6 +200,51 @@ async function fetchAllPaidOrders(start: string, end: string): Promise<PaidOrder
   return rows
 }
 
+/** Orders placed in [start, end), paged past the 1000-row cap. */
+async function fetchAllPlacedOrders(start: string, end: string): Promise<PaidOrder[]> {
+  const rows: PaidOrder[] = []
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from('orders')
+      .select('id, status, created_at, closed_at, payment_method, total_amount')
+      .gte('created_at', start)
+      .lt('created_at', end)
+      .order('id', { ascending: true })
+      .range(from, from + PAGE_SIZE - 1)
+    if (error) {
+      console.error('placed orders page failed:', error.message)
+      break
+    }
+    rows.push(...((data || []) as unknown as PaidOrder[]))
+    if (!data || data.length < PAGE_SIZE) break
+  }
+  return rows
+}
+
+/** All items of paid orders settled in [start, end), paged past the 1000-row cap. */
+async function fetchAllReportItems(start: string, end: string) {
+  const rows: Record<string, unknown>[] = []
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from('order_items')
+      .select(
+        '*, menu_items(name, price, menu_categories(name, destination)), orders!inner(created_at, status, closed_at)'
+      )
+      .eq('orders.status', 'paid')
+      .gte('orders.closed_at', start)
+      .lt('orders.closed_at', end)
+      .order('id', { ascending: true })
+      .range(from, from + PAGE_SIZE - 1)
+    if (error) {
+      console.error('report items page failed:', error.message)
+      break
+    }
+    rows.push(...(data || []))
+    if (!data || data.length < PAGE_SIZE) break
+  }
+  return rows
+}
+
 export default function Reports() {
   const { profile } = useAuth()
   const toast = useToast()
@@ -337,9 +382,9 @@ export default function Reports() {
     try {
       const { start, end } = getDateBounds()
       const [
-        ordersRes,
+        placedOrdersRows,
         paidOrdersRows,
-        orderItemsRes,
+        reportItems,
         payoutsRes,
         tillRes,
         debtorsRes,
@@ -349,21 +394,11 @@ export default function Reports() {
         returnsRes,
       ] = await Promise.all([
         // Volume/cancellations: orders *placed* in the window
-        supabase
-          .from('orders')
-          .select('id, status, created_at, closed_at, payment_method, total_amount')
-          .gte('created_at', start)
-          .lt('created_at', end),
+        fetchAllPlacedOrders(start, end),
         // Revenue: every paid order *settled* in the window, fully paginated
         // (PostgREST caps a single response at 1000 rows)
         fetchAllPaidOrders(start, end),
-        supabase
-          .from('order_items')
-          .select(
-            '*, menu_items(name, price, menu_categories(name, destination)), orders(created_at, status)'
-          )
-          .gte('created_at', start)
-          .lte('created_at', end),
+        fetchAllReportItems(start, end),
         supabase.from('payouts').select('*').gte('created_at', start).lte('created_at', end),
         supabase
           .from('till_sessions')
@@ -382,11 +417,11 @@ export default function Reports() {
       ])
 
       // Orders placed in the window (volume + cancellations)
-      const orders = (ordersRes.data || []) as PaidOrder[]
+      const orders = placedOrdersRows
       // Revenue set: paid and settled inside the window, same rule as the owner KPI
       const paidOrders = paidOrdersRows
       const cancelledOrders = orders.filter((o) => o.status === 'cancelled').length
-      const allItems = (orderItemsRes.data || []) as {
+      const allItems = reportItems as {
         quantity?: number
         total_price?: number
         unit_price?: number
