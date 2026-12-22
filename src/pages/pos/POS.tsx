@@ -1058,6 +1058,7 @@ export default function POS() {
   const printStationTickets = async (
     items: Array<{
       quantity: number
+      menu_item_id?: string | null
       name: string
       modifier_notes?: string | null
       destination: ItemDestination
@@ -1066,10 +1067,12 @@ export default function POS() {
       extra_charge?: number
     }>,
     tableName: string,
+    zoneCategoryId: string | undefined,
     orderRef: string,
     staffName: string,
     createdAt: string
   ) => {
+    const zoneUnits = await fetchZoneUnitsPerSale()
     const stations: ItemDestination[] = ['kitchen', 'griller', 'bar', 'mixologist', 'games']
     for (const station of stations) {
       const mode = stationModes[station] || 'display'
@@ -1087,6 +1090,7 @@ export default function POS() {
         .filter((i) => normalizeDestination(i.destination) === station)
         .map((i) => ({
           quantity: i.quantity,
+          units: lineUnits(zoneUnits, i.menu_item_id, zoneCategoryId),
           name: i.name,
           modifier_notes: i.modifier_notes,
           unit_price: i.unit_price ?? null,
@@ -1229,6 +1233,7 @@ export default function POS() {
         printStationTickets(
           items.map((i) => ({
             quantity: i.quantity,
+            menu_item_id: (i as unknown as { menu_item_id?: string | null }).menu_item_id ?? i.id,
             name: i.name,
             modifier_notes: i.modifier_notes || null,
             unit_price: i.price,
@@ -1241,6 +1246,7 @@ export default function POS() {
             ),
           })),
           table.name,
+          table.category_id,
           activeOrder.id.slice(0, 8).toUpperCase(),
           profile?.full_name || '',
           new Date().toISOString()
@@ -1382,6 +1388,7 @@ export default function POS() {
       printStationTickets(
         items.map((i) => ({
           quantity: i.quantity,
+          menu_item_id: (i as unknown as { menu_item_id?: string | null }).menu_item_id ?? i.id,
           name: i.name,
           modifier_notes: i.modifier_notes || null,
           unit_price: i.price,
@@ -1394,6 +1401,7 @@ export default function POS() {
           ),
         })),
         table.name,
+        table.category_id,
         (newOrder as Order).id.slice(0, 8).toUpperCase(),
         profile?.full_name || '',
         new Date().toISOString()

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { fetchAllRows } from '../../lib/fetchAll'
+import { fetchZoneUnitsPerSale, lineUnits, type ZoneUnitsMap } from '../../lib/zoneUnits'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 
 interface IssueEntry {
@@ -54,16 +55,18 @@ const buildIssueFallback = (
   rows: Array<{
     id: string
     order_id: string
+    menu_item_id?: string | null
     quantity: number
     unit_price: number | null
     total_price: number | null
     created_at: string
     menu_items?: { name?: string | null } | null
     orders?: {
-      tables?: { name?: string | null } | null
+      tables?: { name?: string | null; category_id?: string | null } | null
       profiles?: { full_name?: string | null } | null
     } | null
-  }>
+  }>,
+  zoneUnits?: ZoneUnitsMap | null
 ): IssueEntry[] =>
   rows.map((row) => ({
     id: `fallback-${row.id}`,
@@ -73,7 +76,8 @@ const buildIssueFallback = (
     table_name: row.orders?.tables?.name || null,
     waitron_name: row.orders?.profiles?.full_name || null,
     item_name: row.menu_items?.name || 'Item',
-    quantity: row.quantity || 0,
+    quantity:
+      (row.quantity || 0) * lineUnits(zoneUnits, row.menu_item_id, row.orders?.tables?.category_id),
     unit_price: row.unit_price || 0,
     total_price: row.total_price || 0,
     created_at: row.created_at,
@@ -146,7 +150,7 @@ export default function BarIssueLogTab() {
         supabase
           .from('order_items')
           .select(
-            'id, order_id, quantity, unit_price, total_price, created_at, menu_items(name), orders(tables(name), profiles(full_name))'
+            'id, order_id, menu_item_id, quantity, unit_price, total_price, created_at, menu_items(name), orders(tables(name, category_id), profiles(full_name))'
           )
           .eq('destination', 'bar')
           .gte('created_at', dayStart.toISOString())
@@ -157,22 +161,26 @@ export default function BarIssueLogTab() {
       'bar issue fallback items'
     )
 
+    const zoneUnits = await fetchZoneUnitsPerSale()
+
     setIssueLog(
       buildIssueFallback(
         d,
         fallbackRows as Array<{
           id: string
           order_id: string
+          menu_item_id?: string | null
           quantity: number
           unit_price: number | null
           total_price: number | null
           created_at: string
           menu_items?: { name?: string | null } | null
           orders?: {
-            tables?: { name?: string | null } | null
+            tables?: { name?: string | null; category_id?: string | null } | null
             profiles?: { full_name?: string | null } | null
           } | null
-        }>
+        }>,
+        zoneUnits
       )
     )
     setLoading(false)

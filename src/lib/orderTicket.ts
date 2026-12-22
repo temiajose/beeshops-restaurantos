@@ -4,6 +4,8 @@
 
 export interface TicketItem {
   quantity: number
+  /** Physical stock units per sold line (e.g. 2 for a "2 drinks in a jar" pour). */
+  units?: number
   name: string
   modifier_notes?: string | null
   unit_price?: number | null
@@ -83,7 +85,7 @@ export function buildOrderTicketText(data: OrderTicketData, opts: TicketTextOpti
             ? (Number(item.unit_price) || 0) * (item.quantity || 0)
             : null
       const right = amount == null ? '' : fmtMoney(amount)
-      const left = `  ${item.quantity}x ${item.name}`
+      const left = `  ${(item.quantity || 0) * (item.units || 1)}x ${item.name}`
       const line = right ? row(left, right) : left
       if (item.modifier_notes) return line + '\n     >> ' + item.modifier_notes
       return line
