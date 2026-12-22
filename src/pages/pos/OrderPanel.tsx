@@ -634,7 +634,7 @@ export default function OrderPanel({
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${activeCategory === cat ? 'bg-gray-1000 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
+                className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${activeCategory === cat ? 'bg-white text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
               >
                 {cat}
               </button>
@@ -860,7 +860,7 @@ export default function OrderPanel({
           <button
             onClick={handlePlaceOrder}
             disabled={orderItems.length === 0 || isSubmitting.current}
-            className="w-full bg-gray-1000 hover:bg-gray-200 disabled:bg-plum-700 disabled:text-gray-500 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2 transition-colors"
+            className="w-full bg-white hover:bg-gray-200 disabled:bg-plum-700 disabled:text-gray-500 text-black font-bold rounded-xl py-3 flex items-center justify-center gap-2 transition-colors"
           >
             <Send size={16} /> Confirm Order
           </button>
@@ -914,7 +914,7 @@ export default function OrderPanel({
               </button>
               <button
                 onClick={saveModifier}
-                className="py-3 rounded-xl bg-gray-1000 hover:bg-gray-200 text-black font-bold text-sm"
+                className="py-3 rounded-xl bg-white hover:bg-gray-200 text-black font-bold text-sm"
               >
                 Save
               </button>

@@ -674,7 +674,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
           <div className="flex gap-2">
             <button
               onClick={printCashReceipt}
-              className="flex-1 flex items-center justify-center gap-2 bg-gray-1000 hover:bg-gray-200 text-black font-bold px-4 py-2.5 rounded-xl text-sm"
+              className="flex-1 flex items-center justify-center gap-2 bg-white hover:bg-gray-200 text-black font-bold px-4 py-2.5 rounded-xl text-sm"
             >
               <Printer size={15} /> Print Receipt
             </button>
@@ -755,7 +755,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${activeCategory === cat ? 'bg-gray-1000 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${activeCategory === cat ? 'bg-white text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
                 >
                   {cat}
                 </button>
@@ -765,7 +765,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
               <div className="md:hidden shrink-0 p-2 border-t border-plum-800 bg-plum-900">
                 <button
                   onClick={() => setActiveTab('order')}
-                  className="w-full bg-gray-1000 text-black font-bold rounded-xl py-2.5 text-sm"
+                  className="w-full bg-white text-black font-bold rounded-xl py-2.5 text-sm"
                 >
                   View Order ({orderItems.length} items) — ₦{total.toLocaleString()} →
                 </button>
@@ -1117,7 +1117,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                   <button
                     onClick={processOrder}
                     disabled={!canPay()}
-                    className="flex-1 bg-gray-1000 hover:bg-gray-200 disabled:bg-plum-700 disabled:text-gray-500 text-black font-bold rounded-xl py-3 text-sm transition-colors"
+                    className="flex-1 bg-white hover:bg-gray-200 disabled:bg-plum-700 disabled:text-gray-500 text-black font-bold rounded-xl py-3 text-sm transition-colors"
                   >
                     {processing ? 'Processing...' : `Confirm ₦${total.toLocaleString()}`}
                   </button>

@@ -325,7 +325,7 @@ export default function TableGrid({
                 onClick={() => setActiveCategory(cat)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   activeCategory === cat
-                    ? 'bg-gray-1000 text-black'
+                    ? 'bg-white text-black'
                     : 'bg-plum-800 text-gray-400 hover:text-white'
                 }`}
               >
@@ -371,7 +371,7 @@ export default function TableGrid({
                 onClick={() => setActiveCategory(cat)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   activeCategory === cat
-                    ? 'bg-gray-1000 text-black'
+                    ? 'bg-white text-black'
                     : 'bg-plum-800 text-gray-400 hover:text-white'
                 }`}
               >
@@ -406,7 +406,7 @@ export default function TableGrid({
         bg: 'bg-white/10',
         border: 'border-white/30',
         text: 'text-white',
-        dot: 'bg-gray-1000',
+        dot: 'bg-white',
       },
       'The Nook': {
         bg: 'bg-purple-500/10',
@@ -418,7 +418,7 @@ export default function TableGrid({
   const occupiedColors: Record<string, string> = {
     Outdoor: 'bg-green-500',
     Indoor: 'bg-blue-500',
-    'VIP Lounge': 'bg-gray-1000',
+    'VIP Lounge': 'bg-white',
     'The Nook': 'bg-purple-500',
   }
   const fallbackZones = visibleCategories.filter((c) => c !== 'All')
@@ -437,7 +437,7 @@ export default function TableGrid({
               onClick={() => setActiveCategory(cat)}
               className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                 activeCategory === cat
-                  ? 'bg-gray-1000 text-black'
+                  ? 'bg-white text-black'
                   : 'bg-plum-800 text-gray-400 hover:text-white'
               }`}
             >

@@ -46,9 +46,7 @@ export default function CoversModal({ tableName, onConfirm, onCancel }: Props) {
               onClick={() => select(n)}
               className={`h-12 rounded-xl text-sm font-bold transition-colors
                 ${
-                  covers === n
-                    ? 'bg-gray-1000 text-black'
-                    : 'bg-plum-800 text-white hover:bg-plum-700'
+                  covers === n ? 'bg-white text-black' : 'bg-plum-800 text-white hover:bg-plum-700'
                 }`}
             >
               {n}
@@ -83,7 +81,7 @@ export default function CoversModal({ tableName, onConfirm, onCancel }: Props) {
           <button
             onClick={confirm}
             disabled={!covers}
-            className="flex-2 flex-1 py-3 rounded-xl bg-gray-1000 hover:bg-gray-200 disabled:bg-plum-700 disabled:text-gray-500 text-black font-bold text-sm transition-colors"
+            className="flex-2 flex-1 py-3 rounded-xl bg-white hover:bg-gray-200 disabled:bg-plum-700 disabled:text-gray-500 text-black font-bold text-sm transition-colors"
           >
             Open table
           </button>

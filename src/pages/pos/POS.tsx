@@ -215,7 +215,7 @@ function DesktopMenuBrowser({
           <button
             key={cat}
             onClick={() => setActiveCategory(cat)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${activeCategory === cat ? 'bg-gray-1000 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${activeCategory === cat ? 'bg-white text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
           >
             {cat}
           </button>
@@ -1458,7 +1458,7 @@ export default function POS() {
           <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto mb-5">
             <LogOut size={28} className="text-red-400" />
           </div>
-          <div className="w-10 h-10 rounded-xl bg-gray-1000 flex items-center justify-center mx-auto mb-4">
+          <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center mx-auto mb-4">
             <span className="text-black font-bold text-lg">B</span>
           </div>
           <h2 className="text-lg font-bold text-red-400 mb-2">You are not clocked in</h2>
@@ -1490,7 +1490,7 @@ export default function POS() {
       <nav className="bg-plum-900 border-b border-plum-800 px-4 py-3 sticky top-0 z-40">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gray-1000 flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-white flex items-center justify-center flex-shrink-0">
               <Beer size={15} className="text-black" />
             </div>
             <div className="hidden sm:block">
@@ -1675,7 +1675,7 @@ export default function POS() {
                 <button
                   onClick={handleJoinConfirm}
                   disabled={joinSelection.length < 2}
-                  className="flex items-center gap-1 bg-gray-1000 hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold text-xs px-3 py-1.5 rounded-xl transition-colors"
+                  className="flex items-center gap-1 bg-white hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed text-black font-bold text-xs px-3 py-1.5 rounded-xl transition-colors"
                 >
                   <Check size={13} /> Join {joinSelection.length} Tables
                 </button>
@@ -1876,7 +1876,7 @@ export default function POS() {
                           w.close()
                         }, 200)
                     }}
-                    className="text-xs bg-gray-1000 text-black px-3 py-1.5 rounded-lg font-semibold hover:bg-gray-200"
+                    className="text-xs bg-white text-black px-3 py-1.5 rounded-lg font-semibold hover:bg-gray-200"
                   >
                     Print Summary
                   </button>

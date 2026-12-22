@@ -364,7 +364,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
               <button
                 onClick={() => handlePrint('waiter')}
                 disabled={printing}
-                className="flex-1 flex items-center justify-center gap-2 bg-gray-1000 text-black font-semibold py-3 rounded-xl hover:bg-gray-200 disabled:opacity-50 transition-colors text-sm"
+                className="flex-1 flex items-center justify-center gap-2 bg-white text-black font-semibold py-3 rounded-xl hover:bg-gray-200 disabled:opacity-50 transition-colors text-sm"
               >
                 <Printer size={15} /> Waiter Copy
               </button>
@@ -869,7 +869,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
               handlePrint('customer')
               setTimeout(onClose, 1500)
             }}
-            className="bg-gray-1000 hover:bg-gray-200 text-black font-bold px-6 py-2 rounded-xl text-sm transition-colors"
+            className="bg-white hover:bg-gray-200 text-black font-bold px-6 py-2 rounded-xl text-sm transition-colors"
           >
             Print & Done
           </button>

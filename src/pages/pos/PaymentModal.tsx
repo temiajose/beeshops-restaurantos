@@ -1166,7 +1166,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                     setSplitPayments([])
                     setCurrentSplitPerson(0)
                   }}
-                  className={`w-10 h-10 rounded-xl font-bold text-sm transition-colors ${numPeople === n ? 'bg-gray-1000 text-black' : 'bg-plum-800 text-white hover:bg-plum-700'}`}
+                  className={`w-10 h-10 rounded-xl font-bold text-sm transition-colors ${numPeople === n ? 'bg-white text-black' : 'bg-plum-800 text-white hover:bg-plum-700'}`}
                 >
                   {n}
                 </button>
@@ -1207,7 +1207,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                       <button
                         key={i}
                         onClick={() => setItemAssignments((prev) => ({ ...prev, [item.id]: i }))}
-                        className={`px-2 py-1 rounded-lg text-xs font-medium transition-colors ${itemAssignments[item.id] === i ? 'bg-gray-1000 text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
+                        className={`px-2 py-1 rounded-lg text-xs font-medium transition-colors ${itemAssignments[item.id] === i ? 'bg-white text-black' : 'bg-plum-800 text-gray-400 hover:text-white'}`}
                       >
                         P{i + 1}
                       </button>
@@ -1251,7 +1251,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                       <button
                         key={m.id}
                         onClick={() => setSplitPayMethod(m.id)}
-                        className={`py-2 rounded-xl text-sm font-medium border transition-colors ${splitPayMethod === m.id ? 'bg-gray-1000 text-black border-white' : 'bg-plum-800 text-gray-300 border-plum-700 hover:border-white/50'}`}
+                        className={`py-2 rounded-xl text-sm font-medium border transition-colors ${splitPayMethod === m.id ? 'bg-white text-black border-white' : 'bg-plum-800 text-gray-300 border-plum-700 hover:border-white/50'}`}
                       >
                         {m.label}
                       </button>
@@ -1268,7 +1268,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
                 )}
                 <button
                   onClick={processSplitPayment}
-                  className="w-full bg-gray-1000 hover:bg-gray-200 text-black font-bold rounded-xl py-3"
+                  className="w-full bg-white hover:bg-gray-200 text-black font-bold rounded-xl py-3"
                 >
                   Confirm Payment
                 </button>
@@ -1305,7 +1305,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
           <div className="flex gap-3 mt-6">
             <button
               onClick={() => setShowReceipt(true)}
-              className="flex-1 bg-gray-1000 hover:bg-gray-200 text-black font-bold rounded-xl py-3 text-sm"
+              className="flex-1 bg-white hover:bg-gray-200 text-black font-bold rounded-xl py-3 text-sm"
             >
               🧾 Print Receipt
             </button>
@@ -1885,7 +1885,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
           <button
             onClick={processPayment}
             disabled={!canProcess()}
-            className={`w-full ${paymentMethod === 'credit' ? 'bg-red-500 hover:bg-red-400' : 'bg-gray-1000 hover:bg-gray-200'} disabled:bg-plum-800 disabled:text-gray-600 text-black font-bold rounded-xl py-4 text-lg transition-colors`}
+            className={`w-full ${paymentMethod === 'credit' ? 'bg-red-500 hover:bg-red-400' : 'bg-white hover:bg-gray-200'} disabled:bg-plum-800 disabled:text-gray-600 text-black font-bold rounded-xl py-4 text-lg transition-colors`}
           >
             {processing
               ? 'Processing...'
