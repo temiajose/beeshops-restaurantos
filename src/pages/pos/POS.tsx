@@ -13,6 +13,7 @@ import {
   isNetworkPrinterAvailable,
 } from '../../lib/networkPrinter'
 import { buildOrderTicket, buildOrderTicketHTML, type TicketItem } from '../../lib/orderTicket'
+import { fetchZoneUnitsPerSale, lineUnits } from '../../lib/zoneUnits'
 import type { ItemDestination } from '../../types'
 import { HelpTooltip } from '../../components/HelpTooltip'
 import { audit } from '../../lib/audit'
@@ -702,8 +703,9 @@ export default function POS() {
           supabase
             .from('orders')
             .select(
-              `id, total_amount, closed_at, tables(name),
+              `id, total_amount, closed_at, tables(name, category_id),
               order_items(
+                menu_item_id,
                 quantity,
                 total_price,
                 status,
@@ -770,7 +772,7 @@ export default function POS() {
       .from('orders')
       .select(
         `id, total_amount, closed_at, created_at, payment_method, order_type, status, customer_name,
-        tables(name),
+        tables(name, category_id),
         order_items(id, menu_item_id, quantity, total_price, status, return_requested, return_accepted, destination, modifier_notes, extra_charge, created_at,
           menu_items(name))`
       )
@@ -803,6 +805,9 @@ export default function POS() {
   ) => {
     const issueDate = currentBusinessDateWAT()
     const rows: BarIssueLogRow[] = []
+    // Physical drinks handed to the waitron: a "2 for 1" jar pour is one sold
+    // line but two bottles, and that is what the issue log must record.
+    const zoneUnits = await fetchZoneUnitsPerSale()
 
     for (let i = 0; i < Math.min(sourceItems.length, persistedRows.length); i++) {
       const source = sourceItems[i]
@@ -826,7 +831,9 @@ export default function POS() {
         waitron_name: profile?.full_name ?? null,
         menu_item_id: persisted.menu_item_id ?? null,
         item_name: source.name,
-        quantity: persisted.quantity,
+        quantity:
+          (persisted.quantity || 0) *
+          lineUnits(zoneUnits, persisted.menu_item_id, table.category_id),
         unit_price: persisted.unit_price || 0,
         total_price: persisted.total_price || 0,
         station: 'bar',

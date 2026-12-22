@@ -24,6 +24,7 @@ import {
 import BarChillerStock from '../backoffice/BarChillerStock'
 import StoreRequestPanel from './StoreRequestPanel'
 import type { KdsOrder } from './types'
+import { fetchZoneUnitsPerSale, lineUnits, type ZoneUnitsMap } from '../../lib/zoneUnits'
 import DailySummaryTab from './DailySummaryTab'
 import { useToast } from '../../context/ToastContext'
 
@@ -111,9 +112,26 @@ function BarKDSInner() {
   const toast = useToast()
   const [orders, setOrders] = useState<KdsOrder[]>([])
   const [returnItems, setReturnItems] = useState<
-    (KdsOrder['order_items'][0] & { tableName: string; orderId: string; staffId?: string | null })[]
+    (KdsOrder['order_items'][0] & {
+      tableName: string
+      categoryId?: string
+      orderId: string
+      staffId?: string | null
+    })[]
   >([])
   const [loading, setLoading] = useState(true)
+  const [zoneUnits, setZoneUnits] = useState<ZoneUnitsMap | null>(null)
+  useEffect(() => {
+    let alive = true
+    fetchZoneUnitsPerSale().then((map) => {
+      if (alive) setZoneUnits(map)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
+  const unitsFor = (order: KdsOrder, item: KdsOrder['order_items'][number]) =>
+    lineUnits(zoneUnits, item.menu_item_id, order.tables?.category_id)
   const [, setTick] = useState(0)
   const [activeTab, setActiveTab] = useState<
     | 'orders'
@@ -155,9 +173,9 @@ function BarKDSInner() {
             .from('orders')
             .select(
               `id, created_at, notes, staff_id, order_type, customer_name,
-              tables(name),
+              tables(name, category_id),
               profiles(full_name),
-              order_items!inner(id, quantity, status, destination, notes, return_requested, return_accepted, return_reason,
+              order_items!inner(id, menu_item_id, quantity, status, destination, notes, return_requested, return_accepted, return_reason,
                 menu_items(name, menu_categories(name, destination)))`
             )
             .in('status', ['open', 'paid'])
@@ -208,8 +226,8 @@ function BarKDSInner() {
             .from('orders')
             .select(
               `id, staff_id,
-              tables(name),
-              order_items!inner(id, quantity, status, destination, notes, return_requested, return_accepted, return_reason,
+              tables(name, category_id),
+              order_items!inner(id, menu_item_id, quantity, status, destination, notes, return_requested, return_accepted, return_reason,
                 menu_items(name, menu_categories(name, destination)))`
             )
             .in('order_items.id', ids)
@@ -225,6 +243,7 @@ function BarKDSInner() {
             returns.push({
               ...i,
               tableName: (o.tables as { name: string } | null)?.name ?? 'Unknown',
+              categoryId: (o.tables as { category_id?: string } | null)?.category_id,
               orderId: o.id,
               staffId: o.staff_id,
             })
@@ -1123,7 +1142,8 @@ function BarKDSInner() {
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div>
                       <p className="text-white font-bold text-sm">
-                        {item.quantity}x {item.menu_items?.name || 'Item'}
+                        {item.quantity * lineUnits(zoneUnits, item.menu_item_id, item.categoryId)}x{' '}
+                        {item.menu_items?.name || 'Item'}
                       </p>
                       <p className="text-gray-400 text-xs mt-0.5">Table: {item.tableName}</p>
                       {item.return_reason && (
@@ -1223,7 +1243,7 @@ function BarKDSInner() {
                       >
                         <div className="flex items-center gap-2">
                           <span className="text-brand-400 font-bold text-lg w-6">
-                            {item.quantity}x
+                            {item.quantity * unitsFor(order, item)}x
                           </span>
                           <span className="text-white text-sm">{item.menu_items?.name}</span>
                         </div>

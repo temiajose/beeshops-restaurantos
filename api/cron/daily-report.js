@@ -325,10 +325,10 @@ async function sendDailyReport(res) {
 
   const methodGroups = computeMethodGroups(paid)
 
-  const html = buildDailyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookRevenue, paid, openOrders, avgOrder, totalReturnVal, acceptedReturns, pendingReturns, methodGroups, methodLabels, zoneMap, topItems, totalFloat, cashRev, totalPayouts, expectedCash, unclosedTill, returnsLog, clockedIn, openShifts, topWaitrons, totalDebt, newDebtors, newDebtAmt, overdue, outOfStock, lowStock, roomStays, checkIns, checkOuts, reservations })
+  const html = buildDailyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookRevenue, paid, openOrders, avgOrder, totalReturnVal, acceptedReturns, pendingReturns, methodGroups, methodLabels, zoneMap, topItems, totalFloat, cashRev, totalPayouts, expectedCash, unclosedTill, returnsLog, clockedIn, openShifts, topWaitrons, totalDebt, newDebtors, newDebtAmt, overdue, debtors, outOfStock, lowStock, roomStays, checkIns, checkOuts, reservations })
 
   const { data: emailData, error: emailError } = await resend.emails.send({
-    from: 'RestaurantOS <reports@beeshop.place>',
+    from: 'Beeshop Restaurant OS <reports@beeshop.place>',
     to: [process.env.REPORT_EMAIL || 'seventeenkay@proton.me'],
     subject: `Z-Report ${short} · ${fmt(grandTotal)} · ${paid.length} orders — Beeshop's Place`,
     html,
@@ -394,10 +394,10 @@ async function sendWeeklyReport(res) {
     ? lowStockGridHtml(lowStockItems)
     : `<p style="color:#059669;font-size:13px;font-weight:600;margin:4px 0;">All items are sufficiently stocked.</p>`
 
-  const html = buildWeeklyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookRevenue, paidCount, avgOrder, outOfStockHtml, lowStockHtml, lowStockItems, outOfStockItems, methodGroups, topItems, totalReturnVal, totalDebt, overdue, roomStays, reservations })
+  const html = buildWeeklyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookRevenue, paidCount, avgOrder, outOfStockHtml, lowStockHtml, lowStockItems, outOfStockItems, methodGroups, topItems, totalReturnVal, totalDebt, overdue, debtors: debtors?.data || [], roomStays, reservations })
 
   const { data: emailData, error: emailError } = await resend.emails.send({
-    from: 'RestaurantOS <reports@beeshop.place>',
+    from: 'Beeshop Restaurant OS <reports@beeshop.place>',
     to: [process.env.REPORT_EMAIL || 'seventeenkay@proton.me'],
     subject: `Weekly Summary ${short} · ${fmt(grandTotal)} · ${paidCount} orders — Beeshop's Place`,
     html,
@@ -410,7 +410,7 @@ async function sendWeeklyReport(res) {
   return res.status(200).json({ sent: true, emailId: emailData?.id, week: short, grandTotal, paidOrders: paidCount, lowStockItems: lowStockItems.length, outOfStockItems: outOfStockItems.length })
 }
 
-function buildDailyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookRevenue, paid, openOrders, avgOrder, totalReturnVal, acceptedReturns, pendingReturns, methodGroups, methodLabels, zoneMap, topItems, totalFloat, cashRev, totalPayouts, expectedCash, unclosedTill, returnsLog, clockedIn, openShifts, topWaitrons, totalDebt, newDebtors, newDebtAmt, overdue, outOfStock, lowStock, roomStays, checkIns, checkOuts, reservations }) {
+function buildDailyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookRevenue, paid, openOrders, avgOrder, totalReturnVal, acceptedReturns, pendingReturns, methodGroups, methodLabels, zoneMap, topItems, totalFloat, cashRev, totalPayouts, expectedCash, unclosedTill, returnsLog, clockedIn, openShifts, topWaitrons, totalDebt, newDebtors, newDebtAmt, overdue, debtors, outOfStock, lowStock, roomStays, checkIns, checkOuts, reservations }) {
   const allReturns = returnsLog?.data || returnsLog || []
   const nookBookings = (reservations?.data || reservations || []).filter(r => r.zone === 'The Nook' || r.area === 'nook')
   const hasRooms = (roomStays?.data || roomStays || []).length > 0
@@ -525,7 +525,7 @@ function buildDailyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookR
   `, '#7c3aed') : ''}
 
   <div style="text-align:center;padding:20px 0 10px;color:#94a3b8;font-size:11px;line-height:1.7;">
-    <div style="font-weight:700;color:#64748b;margin-bottom:4px;">RestaurantOS · Beeshop's Place Lounge</div>
+    <div style="font-weight:700;color:#64748b;margin-bottom:4px;">Beeshop Restaurant OS · Beeshop's Place Lounge</div>
     <div>Trading period: 8:00 AM – 8:00 AM WAT · ${short}</div>
     <div>Generated at 8:00 AM WAT · <a href="https://beeshop.place" style="color:#f59e0b;text-decoration:none;">beeshop.place</a></div>
   </div>
@@ -533,7 +533,7 @@ function buildDailyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookR
 </div></body></html>`
 }
 
-function buildWeeklyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookRevenue, paidCount, avgOrder, outOfStockHtml, lowStockHtml, lowStockItems, outOfStockItems, methodGroups, topItems, totalReturnVal, totalDebt, overdue, roomStays, reservations }) {
+function buildWeeklyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookRevenue, paidCount, avgOrder, outOfStockHtml, lowStockHtml, lowStockItems, outOfStockItems, methodGroups, topItems, totalReturnVal, totalDebt, overdue, debtors, roomStays, reservations }) {
   const hasRooms = (roomStays?.data || roomStays || []).length > 0
 
   return `<!DOCTYPE html>
@@ -587,7 +587,7 @@ function buildWeeklyHtml({ label, short, grandTotal, totalRev, roomRevenue, nook
   `, '#2563eb') : ''}
 
   <div style="text-align:center;padding:20px 0 10px;color:#94a3b8;font-size:11px;line-height:1.7;">
-    <div style="font-weight:700;color:#64748b;margin-bottom:4px;">RestaurantOS · Beeshop's Place Lounge</div>
+    <div style="font-weight:700;color:#64748b;margin-bottom:4px;">Beeshop Restaurant OS · Beeshop's Place Lounge</div>
     <div>Weekly period: ${label}</div>
     <div>Generated at 8:00 AM WAT · <a href="https://beeshop.place" style="color:#f59e0b;text-decoration:none;">beeshop.place</a></div>
   </div>

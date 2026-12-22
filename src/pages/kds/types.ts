@@ -1,5 +1,6 @@
 export interface KdsOrderItem {
   id: string
+  menu_item_id?: string
   quantity: number
   status: 'pending' | 'preparing' | 'ready' | 'delivered' | 'cancelled'
   destination: string
@@ -22,7 +23,7 @@ export interface KdsOrder {
   staff_id?: string | null
   order_type?: string | null
   customer_name?: string | null
-  tables?: { name: string } | null
+  tables?: { name: string; category_id?: string } | null
   profiles?: { full_name: string } | null
   order_items: KdsOrderItem[]
 }
@@ -50,6 +51,6 @@ export interface GrillerItem {
     order_type?: string | null
     customer_name?: string | null
     staff_id?: string | null
-    tables?: { name: string } | null
+    tables?: { name: string; category_id?: string } | null
   } | null
 }

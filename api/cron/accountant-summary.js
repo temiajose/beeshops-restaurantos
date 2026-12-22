@@ -9,7 +9,7 @@
 
 import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
-import { businessDayKey, businessDayLabel, sessionWindowWAT } from '../_lib/businessDay.js'
+import { businessDayKey, businessDayLabel, businessDayStart, DAY_MS } from '../_lib/businessDay.js'
 import { paged } from '../_lib/fetchAll.js'
 
 const supabase = createClient(
@@ -24,7 +24,11 @@ function fmt(n) {
 function pct(num, den) { return den ? `${Math.round((num / den) * 100)}%` : '0%' }
 
 function getSessionWAT() {
-  const { start, end, dateKey } = sessionWindowWAT()
+  // The report runs at 8am WAT, right when a new business day starts, so
+  // report the last COMPLETE 8am-8am window, exactly like the daily Z-report.
+  const end = businessDayStart()
+  const start = new Date(end.getTime() - DAY_MS)
+  const dateKey = businessDayKey(start.toISOString())
   const [y, m, d] = dateKey.split('-')
   return {
     start: start.toISOString(),
@@ -86,7 +90,7 @@ export default async function handler(req, res) {
       paged(supabase.from('orders').select('*, profiles(full_name), tables(name), order_items(*, menu_items(name))').eq('status', 'paid').gte('closed_at', start).lt('closed_at', end).order('closed_at'), 'daily settled orders'),
       paged(supabase.from('order_items').select('*, menu_items(name, menu_categories(name))').gte('created_at', start).lt('created_at', end).neq('status', 'cancelled').order('created_at'), 'daily order items'),
       paged(supabase.from('returns_log').select('*').gte('requested_at', start).lt('requested_at', end).order('requested_at'), 'daily returns'),
-      paged(supabase.from('payouts').select('*, profiles(full_name)').gte('created_at', start).lt('created_at', end).order('created_at'), 'daily payouts'),
+      paged(supabase.from('payouts').select('*, profiles!payouts_staff_id_fkey(full_name)').gte('created_at', start).lt('created_at', end).order('created_at'), 'daily payouts'),
       paged(supabase.from('attendance').select('*').eq('date', dateStr), 'attendance'),
       supabase
         .from('settings')
@@ -226,7 +230,7 @@ export default async function handler(req, res) {
       [{ label: 'Time' }, { label: 'Staff' }, { label: 'Reason' }, { label: 'Amount', right: true }],
       (payouts || []).slice(0,10).map(p => [
         new Date(p.created_at).toLocaleTimeString('en-NG', { hour:'2-digit', minute:'2-digit', timeZone:'Africa/Lagos' }),
-        p.profiles?.full_name || '—', p.reason || '—', fmt(p.amount)
+        p.profiles?.full_name || p.paid_to || '—', p.reason || '—', fmt(p.amount)
       ])
     )}</div>` : ''}
   `, '#ef4444')}
@@ -313,7 +317,7 @@ export default async function handler(req, res) {
   `, '#ef4444')}
 
   <div style="text-align:center;padding:20px 0 10px;color:#94a3b8;font-size:11px;line-height:1.7;">
-    <div style="font-weight:700;color:#64748b;margin-bottom:4px;">RestaurantOS · Beeshop's Place Lounge</div>
+    <div style="font-weight:700;color:#64748b;margin-bottom:4px;">Beeshop Restaurant OS · Beeshop's Place Lounge</div>
     <div>Trading period: 8:00 AM – 8:00 AM WAT · ${short}</div>
     <div>Generated at ${new Date().toLocaleString('en-NG', { timeZone: 'Africa/Lagos', hour:'2-digit', minute:'2-digit' })} WAT · <a href="https://beeshop.place" style="color:#60a5fa;text-decoration:none;">beeshop.place</a></div>
   </div>
@@ -323,7 +327,7 @@ export default async function handler(req, res) {
 </html>`
 
     const { data: emailData, error: emailError } = await resend.emails.send({
-      from: 'RestaurantOS <reports@beeshop.place>',
+      from: 'Beeshop Restaurant OS <reports@beeshop.place>',
       to: [process.env.REPORT_EMAIL || 'seventeenkay@proton.me'],
       subject: `Accountant Summary ${short} · ${fmt(totalRevenue)} · ${shortfall > 0 ? 'SHORTFALL ' + fmt(shortfall) : shortfall < 0 ? 'SURPLUS ' + fmt(Math.abs(shortfall)) : 'BALANCED'} — Beeshop's Place`,
       html,

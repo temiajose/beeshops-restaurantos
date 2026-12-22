@@ -23,6 +23,16 @@ const PROFILE_FIELDS = [
 
 const MANAGER_ROLES = ['owner', 'general_manager', 'manager']
 
+// Same PBKDF2 format the client writes (see src/lib/pinHash.ts) so the
+// login fallback can verify it until the PIN is migrated to bcrypt.
+function hashPin(pin) {
+  const salt = crypto.randomBytes(16).toString('hex')
+  const hash = crypto
+    .pbkdf2Sync(pin, Buffer.from(salt, 'hex'), 100_000, 32, 'sha256')
+    .toString('hex')
+  return `pbkdf2:100000:${salt}:${hash}`
+}
+
 /**
  * Staff administration for the Back Office.
  *
@@ -72,8 +82,11 @@ function sanitizeProfile(input) {
   for (const field of PROFILE_FIELDS) {
     if (input[field] !== undefined) profile[field] = input[field]
   }
-  if (typeof profile.pin === 'string' && profile.pin && !/^\d{4}$/.test(profile.pin)) {
-    throw new Error('PIN must be exactly 4 digits')
+  if (typeof profile.pin === 'string' && profile.pin) {
+    if (!/^\d{4}$/.test(profile.pin)) throw new Error('PIN must be exactly 4 digits')
+    // Never store a PIN in the clear: the login RPC only verifies bcrypt and
+    // the client fallback verifies pbkdf2, so a plaintext PIN can never log in.
+    profile.pin = hashPin(profile.pin)
   }
   if (profile.full_name !== undefined && !String(profile.full_name).trim()) {
     throw new Error('Full name is required')

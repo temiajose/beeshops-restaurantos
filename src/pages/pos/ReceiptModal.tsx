@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { X, Printer, Download } from 'lucide-react'
 import type { Order, OrderItem, Table } from '../../types'
+import { fetchZoneUnitsPerSale, lineUnits, type ZoneUnitsMap } from '../../lib/zoneUnits'
 
 interface Props {
   order: Order
@@ -27,6 +28,20 @@ export default function ReceiptModal({
   const waiterRef = useRef<HTMLDivElement>(null)
   const [printing, setPrinting] = useState(false)
   const [activeTab, setActiveTab] = useState<'customer' | 'waiter'>('customer')
+
+  // Drinks-per-sale multiplier for the order's zone (e.g. a "2 for 1" jar
+  // pour is one sold line but two physical drinks on the receipt).
+  const [zoneUnits, setZoneUnits] = useState<ZoneUnitsMap | null>(null)
+  useEffect(() => {
+    let alive = true
+    fetchZoneUnitsPerSale().then((map) => {
+      if (alive) setZoneUnits(map)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
+  const unitsFor = (item: OrderItem) => lineUnits(zoneUnits, item.menu_item_id, table?.category_id)
 
   const formatDate = (date: string) =>
     new Date(date).toLocaleDateString('en-NG', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -83,10 +98,13 @@ export default function ReceiptModal({
   useEffect(() => {
     if (!autoPrint) return
     if (hasPrinted.current) return
+    // Wait for the zone multiplier lookup so the first print already shows
+    // the physical drink count (e.g. 2x for a jar pour), not a stale 1x.
+    if (zoneUnits === null) return
     hasPrinted.current = true
     void handleThermalPrint()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [autoPrint, zoneUnits])
 
   const buildMonoReceipt = (type: 'customer' | 'waiter') => {
     const W = 32
@@ -130,7 +148,7 @@ export default function ReceiptModal({
         (item as unknown as { modifier_notes?: string }).modifier_notes ||
         'Item'
       const existing = grouped.get(name)
-      const qty = item.quantity || 1
+      const qty = (item.quantity || 1) * unitsFor(item)
       const price = (item as unknown as { total_price?: number }).total_price || 0
       if (existing) {
         existing.qty += qty
@@ -150,7 +168,10 @@ export default function ReceiptModal({
         (item as unknown as { menu_items?: { name: string } }).menu_items?.name ||
         (item as unknown as { modifier_notes?: string }).modifier_notes ||
         'Item'
-      returnedGrouped.set(name, (returnedGrouped.get(name) || 0) + (item.quantity || 1))
+      returnedGrouped.set(
+        name,
+        (returnedGrouped.get(name) || 0) + (item.quantity || 1) * unitsFor(item)
+      )
     })
     const _returnedLines =
       returnedGrouped.size > 0
@@ -471,7 +492,9 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                       {(item as unknown as { menu_items?: { name: string } }).menu_items?.name ||
                         item.id}
                     </span>
-                    <span style={{ width: '24px', textAlign: 'center' }}>{item.quantity}</span>
+                    <span style={{ width: '24px', textAlign: 'center' }}>
+                      {item.quantity * unitsFor(item)}
+                    </span>
                     <span style={{ width: '48px', textAlign: 'right' }}>
                       ₦{item.unit_price?.toLocaleString()}
                     </span>
@@ -696,7 +719,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                       {(item as unknown as { menu_items?: { name: string } }).menu_items?.name ||
                         item.id}
                     </span>
-                    <span style={{ fontWeight: 'bold' }}>x{item.quantity}</span>
+                    <span style={{ fontWeight: 'bold' }}>x{item.quantity * unitsFor(item)}</span>
                   </div>
                 ))}
                 {returnedDisplayItems.length > 0 &&
@@ -717,7 +740,7 @@ body { font-family: 'Courier New', Courier, monospace; font-size: 14px; font-wei
                           item.id}{' '}
                         [RETURNED]
                       </span>
-                      <span>x{item.quantity}</span>
+                      <span>x{item.quantity * unitsFor(item)}</span>
                     </div>
                   ))}
                 <div style={{ borderTop: '2px solid #000', margin: '6px 0' }} />

@@ -19,6 +19,7 @@ import BrandLogo from '../../components/BrandLogo'
 import type { Table, Profile, ItemDestination } from '../../types'
 import { useToast } from '../../context/ToastContext'
 import { buildOrderTicketHTML, type TicketItem } from '../../lib/orderTicket'
+import { fetchZoneUnitsPerSale, lineUnits } from '../../lib/zoneUnits'
 
 interface OrderItemExtended {
   id: string
@@ -618,6 +619,9 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
 
     const activeItems = billableItems
     const adjustedTotal = activeItems.reduce((sum, i) => sum + (i.total_price || 0), 0)
+    const zoneUnits = await fetchZoneUnitsPerSale()
+    const physicalQty = (item: OrderItemExtended) =>
+      (item.quantity || 0) * lineUnits(zoneUnits, item.menu_item_id, table.category_id)
 
     // Group items by name
     const grouped = new Map<string, { qty: number; total: number }>()
@@ -628,9 +632,9 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
         'Item'
       const existing = grouped.get(name)
       if (existing) {
-        existing.qty += item.quantity
+        existing.qty += physicalQty(item)
         existing.total += item.total_price || 0
-      } else grouped.set(name, { qty: item.quantity, total: item.total_price || 0 })
+      } else grouped.set(name, { qty: physicalQty(item), total: item.total_price || 0 })
     })
     const itemLines = Array.from(grouped.entries())
       .map(([name, { qty, total }]) => fmtRow(`${qty}x ${name}`, `N${total.toLocaleString()}`))
@@ -642,7 +646,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
         item.menu_items?.name ||
         (item as unknown as { modifier_notes?: string }).modifier_notes ||
         'Item'
-      returnedGrouped.set(name, (returnedGrouped.get(name) || 0) + item.quantity)
+      returnedGrouped.set(name, (returnedGrouped.get(name) || 0) + physicalQty(item))
     })
     const returnedLines = Array.from(returnedGrouped.entries())
       .map(([name, qty]) => fmtRow(`${qty}x ${name} [RETURNED]`, 'N0'))

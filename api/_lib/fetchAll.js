@@ -15,8 +15,10 @@ export async function fetchAllRows(builder, label = 'query') {
   for (let from = 0; ; from += PAGE_SIZE) {
     const { data, error } = await query.range(from, from + PAGE_SIZE - 1)
     if (error) {
+      // Never return a silent partial result: a failed page used to look like
+      // "no rows", which sent reports and emails out showing zeros.
       console.error(`fetchAllRows(${label}) failed:`, error.message)
-      break
+      throw new Error(`fetchAllRows(${label}) failed: ${error.message}`)
     }
     rows.push(...(data || []))
     if (!data || data.length < PAGE_SIZE) break

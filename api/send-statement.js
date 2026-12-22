@@ -334,7 +334,7 @@ export default async function handler(req, res) {
       : `Account Statement — Fully Settled · ${debtor.name}`
 
     const { data, error } = await resend.emails.send({
-      from: "Beeshop's Place <reports@beeshop.place>",
+      from: 'Beeshop Restaurant OS <reports@beeshop.place>',
       to: recipients,
       subject,
       html,

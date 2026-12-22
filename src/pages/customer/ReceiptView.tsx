@@ -3,10 +3,12 @@ import { useParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { sendPushToStaff } from '../../hooks/usePushNotifications'
 import { HelpTooltip } from '../../components/HelpTooltip'
+import { fetchZoneUnitsPerSale, lineUnits, type ZoneUnitsMap } from '../../lib/zoneUnits'
 import { Receipt, Bell, Plus, Loader, CheckCircle, Clock, ChefHat, Truck } from 'lucide-react'
 
 interface OrderItem {
   id: string
+  menu_item_id?: string
   status: string
   quantity: number
   unit_price: number
@@ -15,6 +17,7 @@ interface OrderItem {
 
 interface OrderTable {
   name: string
+  category_id?: string
   assigned_staff?: string | null
   profiles?: { full_name: string; id: string } | null
 }
@@ -53,12 +56,22 @@ export default function ReceiptView() {
   const [loading, setLoading] = useState(true)
   const [waiterCalled, setWaiterCalled] = useState(false)
   const [calling, setCalling] = useState(false)
+  const [zoneUnits, setZoneUnits] = useState<ZoneUnitsMap | null>(null)
+  useEffect(() => {
+    let alive = true
+    fetchZoneUnitsPerSale().then((map) => {
+      if (alive) setZoneUnits(map)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
 
   const fetchOrder = async () => {
     const { data } = await supabase
       .from('orders')
       .select(
-        '*, order_items(*, menu_items(name, price)), tables(name, assigned_staff, profiles(full_name, id))'
+        '*, order_items(*, menu_items(name, price)), tables(name, category_id, assigned_staff, profiles(full_name, id))'
       )
       .eq('id', orderId!)
       .single()
@@ -243,7 +256,11 @@ export default function ReceiptView() {
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="text-gray-500 text-xs">x{item.quantity}</p>
+                    <p className="text-gray-500 text-xs">
+                      x
+                      {item.quantity *
+                        lineUnits(zoneUnits, item.menu_item_id, order.tables?.category_id)}
+                    </p>
                     <p className="text-white text-sm font-bold">
                       ₦{(unitPrice * item.quantity).toLocaleString()}
                     </p>
