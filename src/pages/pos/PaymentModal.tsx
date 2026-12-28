@@ -1387,7 +1387,7 @@ export default function PaymentModal({ order: orderProp, table, onSuccess, onClo
             </button>
             <button
               onClick={() => printPendingForStation('griller')}
-              className={`flex items-center justify-center gap-1 text-[11px] font-bold py-2 rounded-lg border transition-colors ${grillPendingCount > 0 ? 'bg-white text-white border-white hover:bg-gray-200' : 'bg-white/10 text-white border-plum-700 hover:bg-white/10'}`}
+              className={`flex items-center justify-center gap-1 text-[11px] font-bold py-2 rounded-lg border transition-colors ${grillPendingCount > 0 ? 'bg-white text-black border-white hover:bg-gray-200' : 'bg-white/10 text-white border-plum-700 hover:bg-white/10'}`}
             >
               Grill New{' '}
               {grillPendingCount > 0 && (

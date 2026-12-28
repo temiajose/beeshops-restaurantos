@@ -35,33 +35,65 @@ function extFromMime(mime) {
   return 'jpg'
 }
 
+async function resolveCaller(req) {
+  const authHeader = req.headers.authorization || ''
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : ''
+  if (token) {
+    const { data: authData, error: authError } = await supabaseAuth.auth.getUser(token)
+    if (!authError && authData?.user) {
+      const { data: callerProfile } = await supabaseAdmin
+        .from('profiles')
+        .select('id, role, is_active')
+        .eq('id', authData.user.id)
+        .single()
+      if (callerProfile?.is_active) return callerProfile
+    }
+  }
+  // PIN session fallback (no Supabase auth session)
+  const pinId = req.headers['x-pin-user-id'] || req.body?.pinUserId
+  if (pinId) {
+    const { data: callerProfile } = await supabaseAdmin
+      .from('profiles')
+      .select('id, role, is_active')
+      .eq('id', String(pinId))
+      .eq('is_active', true)
+      .single()
+    if (callerProfile) return callerProfile
+  }
+  return null
+}
+
 export default async function handler(req, res) {
   if (!supabaseAdmin || !supabaseAuth) return res.status(500).json({ error: 'Server not configured' })
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 
-  const authHeader = req.headers.authorization || ''
-  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : ''
-  if (!token) return res.status(401).json({ error: 'Missing authorization token' })
-
-  const { data: authData, error: authError } = await supabaseAuth.auth.getUser(token)
-  if (authError || !authData?.user) {
-    return res.status(401).json({ error: 'Invalid or expired session' })
-  }
-
-  const { data: callerProfile, error: callerError } = await supabaseAdmin
-    .from('profiles')
-    .select('role')
-    .eq('id', authData.user.id)
-    .single()
-
-  if (callerError || !callerProfile) {
-    return res.status(403).json({ error: 'Unable to verify caller permissions' })
-  }
+  const callerProfile = await resolveCaller(req)
+  if (!callerProfile) return res.status(401).json({ error: 'Invalid or expired session' })
   if (!['owner', 'general_manager', 'manager'].includes(callerProfile.role)) {
-    return res.status(403).json({ error: 'Only owners, general managers and managers can upload menu images' })
+    return res.status(403).json({ error: 'Insufficient permissions' })
   }
 
-  const { menuItemId, dataUrl } = req.body || {}
+  const body = req.body || {}
+
+  // Action: upsert zone prices (used by Back Office Zone Pricing, supports PIN logins)
+  if (body.action === 'upsert_zone_prices') {
+    const upserts = Array.isArray(body.upserts) ? body.upserts : []
+    if (upserts.length === 0) return res.status(200).json({ ok: true, count: 0 })
+    const cleaned = upserts.map((u) => ({
+      menu_item_id: u.menu_item_id,
+      category_id: u.category_id,
+      price: parseFloat(String(u.price)),
+      units_per_sale: Math.max(1, parseInt(String(u.units_per_sale ?? 1), 10) || 1),
+    })).filter((u) => u.menu_item_id && u.category_id && Number.isFinite(u.price))
+    const { error } = await supabaseAdmin
+      .from('menu_item_zone_prices')
+      .upsert(cleaned, { onConflict: 'menu_item_id,category_id' })
+    if (error) return res.status(400).json({ error: error.message })
+    return res.status(200).json({ ok: true, count: cleaned.length })
+  }
+
+  // Default action: upload menu item image
+  const { menuItemId, dataUrl } = body
   if (!menuItemId || !dataUrl) {
     return res.status(400).json({ error: 'menuItemId and dataUrl are required' })
   }

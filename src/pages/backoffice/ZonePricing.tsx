@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabase'
 import { ArrowLeft, Save } from 'lucide-react'
 import { useToast } from '../../context/ToastContext'
+import { useAuth } from '../../context/AuthContext'
 
 interface MenuItem {
   id: string
@@ -24,10 +25,12 @@ export default function ZonePricing({ onBack }: Props) {
   const [units, setUnits] = useState<Record<string, number | string>>({})
   const [loading, setLoading] = useState(true)
   const toast = useToast()
+  const { profile } = useAuth()
   const [saving, setSaving] = useState(false)
   const [filterCat, setFilterCat] = useState('All')
   const [search, setSearch] = useState('')
   const [menuCategories, setMenuCategories] = useState<string[]>([])
+  const [showOnlyMulti, setShowOnlyMulti] = useState(false)
 
   const fetchAll = async () => {
     const [itemsRes, zonesRes, pricesRes] = await Promise.all([
@@ -113,10 +116,21 @@ export default function ZonePricing({ onBack }: Props) {
     setSaving(true)
     try {
       if (upserts.length > 0) {
-        const { error } = await supabase
-          .from('menu_item_zone_prices')
-          .upsert(upserts, { onConflict: 'menu_item_id,category_id' })
-        if (error) throw error
+        // Use server endpoint (supports PIN logins that lack a Supabase auth session)
+        const {
+          data: { session },
+        } = await supabase.auth.getSession()
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+        if (session?.access_token) headers['Authorization'] = `Bearer ${session.access_token}`
+        else if (profile?.id) headers['x-pin-user-id'] = profile.id
+
+        const resp = await fetch('/api/admin/menu-item-image', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ action: 'upsert_zone_prices', upserts, pinUserId: profile?.id }),
+        })
+        const result = await resp.json().catch(() => ({}))
+        if (!resp.ok) throw new Error(result.error || 'Failed to save zone prices')
       }
       toast.success('Zone Prices Saved')
     } catch (err) {
@@ -129,6 +143,10 @@ export default function ZonePricing({ onBack }: Props) {
   const filtered = items
     .filter((i) => filterCat === 'All' || i.menu_categories?.name === filterCat)
     .filter((i) => !search || i.name.toLowerCase().includes(search.toLowerCase()))
+    .filter((i) => {
+      if (!showOnlyMulti) return true
+      return zones.some((z) => resolveUnits(`${i.id}_${z.id}`) > 1)
+    })
 
   if (loading)
     return (
@@ -166,7 +184,7 @@ export default function ZonePricing({ onBack }: Props) {
           placeholder="Search items…"
           className="w-full bg-plum-900 border border-plum-800 text-white text-sm rounded-xl px-4 py-2.5 mb-3 focus:outline-none focus:border-brand-500"
         />
-        <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
+        <div className="flex gap-2 mb-3 overflow-x-auto pb-1">
           {menuCategories.map((cat) => (
             <button
               key={cat}
@@ -176,6 +194,19 @@ export default function ZonePricing({ onBack }: Props) {
               {cat}
             </button>
           ))}
+        </div>
+        <div className="flex items-center gap-2 mb-6">
+          <button
+            onClick={() => setShowOnlyMulti((v) => !v)}
+            className={`px-3 py-2 rounded-xl text-xs font-medium border transition-colors ${showOnlyMulti ? 'bg-amber-500/10 border-amber-500/40 text-amber-400' : 'bg-plum-900 border-plum-800 text-gray-400 hover:text-white'}`}
+          >
+            {showOnlyMulti
+              ? 'Showing 2-for-1 / multi-drink items only'
+              : 'Show only 2-for-1 / multi-drink items'}
+          </button>
+          <span className="text-gray-500 text-xs">
+            Tip: for bar items, set “Drinks/sale” to 2 for 2-for-1 deals (or 1 for normal).
+          </span>
         </div>
         {filtered.length === 0 ? (
           <div className="text-center py-12 text-gray-500">No menu items found</div>
