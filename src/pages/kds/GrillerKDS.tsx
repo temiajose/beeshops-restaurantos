@@ -144,11 +144,14 @@ function getLatestPendingTime(items: GrillerItem[], fallbackCreatedAt: string): 
 function getLatestPendingItems(items: GrillerItem[], fallbackCreatedAt: string): GrillerItem[] {
   const latestPendingTime = getLatestPendingTime(items, fallbackCreatedAt)
   if (!latestPendingTime) return []
+  const latestMs = new Date(latestPendingTime).getTime()
+  const BATCH_WINDOW_MS = 2 * 60 * 1000
   return items
-    .filter(
-      (item) =>
-        item.status === 'pending' && getItemTime(item, fallbackCreatedAt) === latestPendingTime
-    )
+    .filter((item) => {
+      if (item.status !== 'pending') return false
+      const t = new Date(getItemTime(item, fallbackCreatedAt)).getTime()
+      return latestMs - t <= BATCH_WINDOW_MS
+    })
     .sort(
       (a, b) =>
         new Date(getItemTime(a, fallbackCreatedAt)).getTime() -

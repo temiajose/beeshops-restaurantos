@@ -159,8 +159,17 @@ const getLatestPendingBatch = (
     if (unprinted.length) return unprinted
   }
 
-  const latestTime = getStationItemTime(stationPending[stationPending.length - 1], orderCreatedAt)
-  return stationPending.filter((item) => getStationItemTime(item, orderCreatedAt) === latestTime)
+  // No print marker yet: treat the most recent batch as "new".
+  // Use a time window (not exact timestamp equality) because items in the same
+  // order are inserted milliseconds apart.
+  const latestMs = new Date(
+    getStationItemTime(stationPending[stationPending.length - 1], orderCreatedAt)
+  ).getTime()
+  const BATCH_WINDOW_MS = 2 * 60 * 1000
+  return stationPending.filter(
+    (item) =>
+      latestMs - new Date(getStationItemTime(item, orderCreatedAt)).getTime() <= BATCH_WINDOW_MS
+  )
 }
 
 export default function PaymentModal({ order: orderProp, table, onSuccess, onClose }: Props) {

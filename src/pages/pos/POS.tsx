@@ -1289,12 +1289,17 @@ export default function POS() {
         // instead of silently dropping the items the waitron just entered.
         const existing = existingOpen[0] as { id: string; total_amount?: number | null }
         const mergedRows = items.map((item) => buildItemRow(existing.id, item))
+        const insertedIds: string[] = []
         for (const row of mergedRows) {
           const { error } = await supabase.from('order_items').insert(row)
           if (error) {
+            if (insertedIds.length) {
+              await supabase.from('order_items').delete().in('id', insertedIds)
+            }
             toast.error('Error', 'Could not add items to the open order: ' + error.message)
             return
           }
+          insertedIds.push(row.id)
         }
         void sweepBypassedStations()
         const { error: mergeTotalError } = await supabase
@@ -1307,9 +1312,45 @@ export default function POS() {
         if (mergeTotalError) {
           toast.error('Error', 'Order total was not updated: ' + mergeTotalError.message)
         }
+        const hasMixo = mergedRows.some(
+          (i) => String((i as any).destination || '').toLowerCase() === 'mixologist'
+        )
+        if (hasMixo) void notifyMixologists(table.name)
+        await logBarIssues(items, mergedRows, table, existing.id)
+        printStationTickets(
+          items.map((i) => ({
+            quantity: i.quantity,
+            menu_item_id: (i as unknown as { menu_item_id?: string | null }).menu_item_id ?? i.id,
+            name: i.name,
+            modifier_notes: i.modifier_notes || null,
+            unit_price: i.price,
+            total_price: i.total,
+            extra_charge: i.extra_charge || 0,
+            destination: normalizeDestination(
+              i.destination || i.menu_categories?.destination,
+              i.name,
+              i.menu_categories?.name
+            ),
+          })),
+          table.name,
+          table.category_id,
+          existing.id.slice(0, 8).toUpperCase(),
+          profile?.full_name || '',
+          new Date().toISOString()
+        )
+        const { data: refreshed } = await supabase
+          .from('orders')
+          .select(
+            `id, created_at, status, table_id, staff_id, order_type, payment_method, customer_name, notes, covers, total_amount,
+            order_items(id, order_id, menu_item_id, quantity, status, destination, modifier_notes, extra_charge, unit_price, total_price, return_requested, return_accepted, return_reason, created_at,
+              menu_items(name, price, menu_categories(name, destination)))`
+          )
+          .eq('id', existing.id)
+          .single()
         toast.success('Open order found', 'Your items were added to the existing order.')
         setPendingCovers(null)
-        setActiveOrder(existingOpen[0] as any)
+        if (refreshed) setActiveOrder(refreshed as any)
+        else setActiveOrder(existingOpen[0] as any)
         setShowPayment(true)
         return
       }
