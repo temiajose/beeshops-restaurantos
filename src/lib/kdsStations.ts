@@ -97,6 +97,9 @@ export async function sweepBypassedStations(
 ): Promise<Record<KdsStation, number>> {
   const cfg = config ?? (await loadKdsStations())
   const released = { kitchen: 0, bar: 0, griller: 0, mixologist: 0 }
+  // Don't auto-bypass items that were just placed — give waitrons time to
+  // print the "Kitchen New" ticket before the station is bypassed.
+  const cutoff = new Date(Date.now() - 2 * 60 * 1000).toISOString()
   for (const station of KDS_STATIONS) {
     if (isStationEnabled(cfg, station)) continue
     const { data, error } = await supabase
@@ -104,6 +107,7 @@ export async function sweepBypassedStations(
       .update({ status: 'ready' })
       .in('destination', KDS_STATION_DESTINATIONS[station])
       .in('status', ['pending', 'preparing'])
+      .lt('created_at', cutoff)
       .select('id')
     if (error) {
       console.error(`Failed to bypass ${station} KDS items:`, error.message)

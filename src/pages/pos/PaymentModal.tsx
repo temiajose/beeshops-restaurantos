@@ -140,7 +140,14 @@ const getLatestPendingBatch = (
           item.menu_items?.name,
           (item.menu_items as any)?.menu_categories?.name
         ) === station
-      return isStation && item.status === 'pending'
+      if (!isStation) return false
+      if (item.status === 'pending') return true
+      // Bypassed stations auto-mark items ready; still let waitron print recent ones.
+      if (item.status === 'ready') {
+        const ageMs = Date.now() - new Date(getStationItemTime(item, orderCreatedAt)).getTime()
+        return ageMs < 15 * 60 * 1000
+      }
+      return false
     })
     .sort(
       (a, b) =>
