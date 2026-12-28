@@ -145,15 +145,31 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
     byRequester[name].qty += r.quantity
   })
 
+  const callStoreAction = async (action: string, payload: Record<string, unknown>) => {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession()
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+    if (session?.access_token) headers['Authorization'] = `Bearer ${session.access_token}`
+    else if (profile?.id) headers['x-pin-user-id'] = profile.id
+    const resp = await fetch('/api/admin/menu-item-image', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ action, pinUserId: profile?.id, ...payload }),
+    })
+    const result = await resp.json().catch(() => ({}))
+    if (!resp.ok) throw new Error(result.error || 'Request failed')
+    return result
+  }
+
   const approveRequest = async (req: StoreRequest) => {
     setSaving(true)
     try {
-      const { data, error } = await supabase.rpc('approve_store_request', {
-        req_id: req.id,
-        approver_name: profile?.full_name ?? null,
+      const result = await callStoreAction('approve_store_request', {
+        reqId: req.id,
+        approverName: profile?.full_name ?? null,
       })
-      if (error) throw error
-      if (!data || (data as any)?.status !== 'approved') {
+      if (result?.status !== 'approved') {
         toast.info('Already handled')
         setSaving(false)
         return
@@ -190,16 +206,11 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
   const rejectRequest = async (req: StoreRequest, reason: string) => {
     setSaving(true)
     try {
-      await supabase
-        .from('store_requests')
-        .update({
-          status: 'rejected',
-          approved_by: profile?.id ?? null,
-          approved_by_name: profile?.full_name ?? null,
-          reject_reason: reason || 'Rejected by manager',
-          resolved_at: new Date().toISOString(),
-        })
-        .eq('id', req.id)
+      await callStoreAction('reject_store_request', {
+        reqId: req.id,
+        approverName: profile?.full_name ?? null,
+        reason: reason || 'Rejected by manager',
+      })
 
       await audit({
         action: 'STORE_REQUEST_REJECTED',
@@ -251,6 +262,7 @@ export default function MainStoreSummaryTab({ filterLow = false, onClearFilterLo
   }
 
   const elapsed = (iso: string) => {
+    // eslint-disable-next-line react-hooks/purity -- relative time display
     const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000)
     if (mins < 1) return 'just now'
     if (mins < 60) return `${mins}m`

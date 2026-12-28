@@ -43,7 +43,7 @@ async function resolveCaller(req) {
     if (!authError && authData?.user) {
       const { data: callerProfile } = await supabaseAdmin
         .from('profiles')
-        .select('id, role, is_active')
+        .select('id, role, is_active, full_name')
         .eq('id', authData.user.id)
         .single()
       if (callerProfile?.is_active) return callerProfile
@@ -54,7 +54,7 @@ async function resolveCaller(req) {
   if (pinId) {
     const { data: callerProfile } = await supabaseAdmin
       .from('profiles')
-      .select('id, role, is_active')
+      .select('id, role, is_active, full_name')
       .eq('id', String(pinId))
       .eq('is_active', true)
       .single()
@@ -69,11 +69,14 @@ export default async function handler(req, res) {
 
   const callerProfile = await resolveCaller(req)
   if (!callerProfile) return res.status(401).json({ error: 'Invalid or expired session' })
-  if (!['owner', 'general_manager', 'manager'].includes(callerProfile.role)) {
+  const body = req.body || {}
+  const isStoreAction = body.action === 'approve_store_request' || body.action === 'reject_store_request'
+  const allowed = isStoreAction
+    ? ['owner', 'general_manager', 'manager', 'admin', 'supervisor']
+    : ['owner', 'general_manager', 'manager']
+  if (!allowed.includes(callerProfile.role)) {
     return res.status(403).json({ error: 'Insufficient permissions' })
   }
-
-  const body = req.body || {}
 
   // Action: upsert zone prices (used by Back Office Zone Pricing, supports PIN logins)
   if (body.action === 'upsert_zone_prices') {
@@ -90,6 +93,75 @@ export default async function handler(req, res) {
       .upsert(cleaned, { onConflict: 'menu_item_id,category_id' })
     if (error) return res.status(400).json({ error: error.message })
     return res.status(200).json({ ok: true, count: cleaned.length })
+  }
+
+  // Action: approve store request (supports PIN logins; avoids missing/anon-blocked RPC)
+  if (body.action === 'approve_store_request') {
+    if (!['owner', 'general_manager', 'manager', 'admin', 'supervisor'].includes(callerProfile.role)) {
+      return res.status(403).json({ error: 'Insufficient permissions' })
+    }
+    const reqId = body.reqId || body.req_id
+    if (!reqId) return res.status(400).json({ error: 'reqId is required' })
+
+    const { data: rec, error: recErr } = await supabaseAdmin
+      .from('store_requests')
+      .select('*')
+      .eq('id', reqId)
+      .single()
+    if (recErr || !rec) return res.status(404).json({ error: 'Request not found', status: 'not_found' })
+    if (rec.status !== 'pending') return res.status(200).json({ ok: true, status: rec.status })
+
+    const approverName = body.approverName || body.approver_name || callerProfile.full_name || 'Manager'
+    const { error: updErr } = await supabaseAdmin
+      .from('store_requests')
+      .update({
+        status: 'approved',
+        approved_by: callerProfile.id,
+        approved_by_name: approverName,
+        resolved_at: new Date().toISOString(),
+      })
+      .eq('id', reqId)
+      .eq('status', 'pending')
+    if (updErr) return res.status(400).json({ error: updErr.message })
+
+    if (rec.inventory_id) {
+      const { data: inv } = await supabaseAdmin
+        .from('inventory')
+        .select('current_stock')
+        .eq('id', rec.inventory_id)
+        .single()
+      const current = Number(inv?.current_stock || 0)
+      await supabaseAdmin
+        .from('inventory')
+        .update({ current_stock: current - Number(rec.quantity || 0) })
+        .eq('id', rec.inventory_id)
+    }
+
+    return res.status(200).json({ ok: true, status: 'approved' })
+  }
+
+  // Action: reject store request
+  if (body.action === 'reject_store_request') {
+    if (!['owner', 'general_manager', 'manager', 'admin', 'supervisor'].includes(callerProfile.role)) {
+      return res.status(403).json({ error: 'Insufficient permissions' })
+    }
+    const reqId = body.reqId || body.req_id
+    if (!reqId) return res.status(400).json({ error: 'reqId is required' })
+    const reason = body.reason || 'Rejected'
+    const approverName = body.approverName || body.approver_name || callerProfile.full_name || 'Manager'
+    const { error } = await supabaseAdmin
+      .from('store_requests')
+      .update({
+        status: 'rejected',
+        approved_by: callerProfile.id,
+        approved_by_name: approverName,
+        reject_reason: reason,
+        resolved_at: new Date().toISOString(),
+      })
+      .eq('id', reqId)
+      .eq('status', 'pending')
+    if (error) return res.status(400).json({ error: error.message })
+    return res.status(200).json({ ok: true, status: 'rejected' })
   }
 
   // Default action: upload menu item image
