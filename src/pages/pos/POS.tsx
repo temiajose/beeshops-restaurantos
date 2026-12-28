@@ -1368,9 +1368,14 @@ export default function POS() {
         total_amount: total + hireFeeAmt,
         notes,
         covers: pendingCovers,
+        is_rave: raveMode,
         created_at: new Date().toISOString(),
       }
-      const { error: orderError } = await supabase.from('orders').insert(orderRecord)
+      let { error: orderError } = await supabase.from('orders').insert(orderRecord)
+      if (orderError && String(orderError.message || '').includes('is_rave')) {
+        const { is_rave: _r, ...fallback } = orderRecord as any
+        ;({ error: orderError } = await supabase.from('orders').insert(fallback))
+      }
       if (orderError) {
         console.error('Order error:', orderError)
         toast.error('Error', 'Error creating order: ' + orderError.message)

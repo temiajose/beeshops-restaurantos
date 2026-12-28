@@ -275,6 +275,11 @@ async function sendDailyReport(res) {
   const totalRev   = paid.reduce((s, o) => s + netOrderAmount(o), 0)
   const avgOrder   = paid.length ? totalRev / paid.length : 0
   const cashRev    = paid.reduce((s, o) => s + cashPortion(o), 0)
+  const ravePaid = paid.filter(o => o.is_rave === true)
+  const nonRavePaid = paid.filter(o => !o.is_rave)
+  const raveRevenue = ravePaid.reduce((s, o) => s + netOrderAmount(o), 0)
+  const nonRaveRevenue = totalRev - raveRevenue
+  const isRaveDay = ravePaid.length > 0
 
   const topItems   = computeTopItems(orderItems)
 
@@ -325,7 +330,7 @@ async function sendDailyReport(res) {
 
   const methodGroups = computeMethodGroups(paid)
 
-  const html = buildDailyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookRevenue, paid, openOrders, avgOrder, totalReturnVal, acceptedReturns, pendingReturns, methodGroups, methodLabels, zoneMap, topItems, totalFloat, cashRev, totalPayouts, expectedCash, unclosedTill, returnsLog, clockedIn, openShifts, topWaitrons, totalDebt, newDebtors, newDebtAmt, overdue, debtors, outOfStock, lowStock, roomStays, checkIns, checkOuts, reservations })
+  const html = buildDailyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookRevenue, paid, openOrders, avgOrder, totalReturnVal, acceptedReturns, pendingReturns, methodGroups, methodLabels, zoneMap, topItems, totalFloat, cashRev, totalPayouts, expectedCash, unclosedTill, returnsLog, clockedIn, openShifts, topWaitrons, totalDebt, newDebtors, newDebtAmt, overdue, debtors, outOfStock, lowStock, roomStays, checkIns, checkOuts, reservations, isRaveDay, raveRevenue, nonRaveRevenue, ravePaid, nonRavePaid })
 
   const { data: emailData, error: emailError } = await resend.emails.send({
     from: 'Beeshop Restaurant OS <reports@beeshop.place>',
@@ -360,6 +365,11 @@ async function sendWeeklyReport(res) {
   const paid     = settledOrders?.data || []
   const totalRev = paid.reduce((s, o) => s + netOrderAmount(o), 0)
   const avgOrder = paid.length ? totalRev / paid.length : 0
+  const ravePaid = paid.filter(o => o.is_rave === true)
+  const nonRavePaid = paid.filter(o => !o.is_rave)
+  const raveRevenue = ravePaid.reduce((s, o) => s + netOrderAmount(o), 0)
+  const nonRaveRevenue = totalRev - raveRevenue
+  const isRaveDay = ravePaid.length > 0
 
   const lowStockItems = inv.filter(i => (i.current_stock || 0) > 0 && (i.current_stock || 0) <= (i.minimum_stock || 0))
     .sort((a, b) => (a.current_stock / a.minimum_stock) - (b.current_stock / b.minimum_stock))
@@ -394,7 +404,7 @@ async function sendWeeklyReport(res) {
     ? lowStockGridHtml(lowStockItems)
     : `<p style="color:#059669;font-size:13px;font-weight:600;margin:4px 0;">All items are sufficiently stocked.</p>`
 
-  const html = buildWeeklyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookRevenue, paidCount, avgOrder, outOfStockHtml, lowStockHtml, lowStockItems, outOfStockItems, methodGroups, topItems, totalReturnVal, totalDebt, overdue, debtors: debtors?.data || [], roomStays, reservations })
+  const html = buildWeeklyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookRevenue, paidCount, avgOrder, outOfStockHtml, lowStockHtml, lowStockItems, outOfStockItems, methodGroups, topItems, totalReturnVal, totalDebt, overdue, debtors: debtors?.data || [], roomStays, reservations, isRaveDay, raveRevenue, nonRaveRevenue, ravePaid, nonRavePaid })
 
   const { data: emailData, error: emailError } = await resend.emails.send({
     from: 'Beeshop Restaurant OS <reports@beeshop.place>',
@@ -410,7 +420,7 @@ async function sendWeeklyReport(res) {
   return res.status(200).json({ sent: true, emailId: emailData?.id, week: short, grandTotal, paidOrders: paidCount, lowStockItems: lowStockItems.length, outOfStockItems: outOfStockItems.length })
 }
 
-function buildDailyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookRevenue, paid, openOrders, avgOrder, totalReturnVal, acceptedReturns, pendingReturns, methodGroups, methodLabels, zoneMap, topItems, totalFloat, cashRev, totalPayouts, expectedCash, unclosedTill, returnsLog, clockedIn, openShifts, topWaitrons, totalDebt, newDebtors, newDebtAmt, overdue, debtors, outOfStock, lowStock, roomStays, checkIns, checkOuts, reservations }) {
+function buildDailyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookRevenue, paid, openOrders, avgOrder, totalReturnVal, acceptedReturns, pendingReturns, methodGroups, methodLabels, zoneMap, topItems, totalFloat, cashRev, totalPayouts, expectedCash, unclosedTill, returnsLog, clockedIn, openShifts, topWaitrons, totalDebt, newDebtors, newDebtAmt, overdue, debtors, outOfStock, lowStock, roomStays, checkIns, checkOuts, reservations, isRaveDay, raveRevenue, nonRaveRevenue, ravePaid, nonRavePaid }) {
   const allReturns = returnsLog?.data || returnsLog || []
   const nookBookings = (reservations?.data || reservations || []).filter(r => r.zone === 'The Nook' || r.area === 'nook')
   const hasRooms = (roomStays?.data || roomStays || []).length > 0
@@ -425,7 +435,7 @@ function buildDailyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookR
 
   <div style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);border-radius:14px;padding:28px;margin-bottom:16px;">
     <div style="color:#f59e0b;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;">🍺 Beeshop's Place Lounge</div>
-    <div style="color:white;font-size:22px;font-weight:800;">Daily Z-Report</div>
+    <div style="color:white;font-size:22px;font-weight:800;">Daily Z-Report ${isRaveDay ? '<span style="background:#7c3aed;color:white;font-size:11px;padding:3px 8px;border-radius:999px;margin-left:8px;vertical-align:middle;">RAVE DAY</span>' : ''}</div>
     <div style="color:#94a3b8;font-size:13px;margin-top:4px;">${label}</div>
     <div style="margin-top:20px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);border-radius:10px;padding:16px 20px;display:inline-block;">
       <div style="color:#fbbf24;font-size:11px;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">Grand Total Revenue</div>
@@ -433,6 +443,14 @@ function buildDailyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookR
       <div style="color:#94a3b8;font-size:11px;margin-top:2px;">${paidOrders.length} paid orders · avg ${fmt(avgOrder)}</div>
     </div>
   </div>
+
+  ${isRaveDay ? section('Rave Day Breakdown', '🎉', `
+    ${kpiRow([
+      kpiBox('Rave Sales', fmt(raveRevenue), '#a78bfa', `${(ravePaid||[]).length} orders · ${pct(raveRevenue, totalRev)}`),
+      kpiBox('Non-Rave Sales', fmt(nonRaveRevenue), '#34d399', `${(nonRavePaid||[]).length} orders · ${pct(nonRaveRevenue, totalRev)}`),
+      kpiBox('Gross (Rave + Non-Rave)', fmt(totalRev), '#f59e0b', 'Same 8:00 AM – 8:00 AM WAT window'),
+    ])}
+  `, '#7c3aed') : ''}
 
   ${section('Revenue Summary', '💰', `
     ${kpiRow([kpiBox('F&B Revenue', fmt(totalRevenue), '#059669'), kpiBox('Room Revenue', fmt(roomRevenue), '#2563eb'), kpiBox('Nook Hire', fmt(nookRevenue), '#7c3aed')])}
@@ -533,7 +551,7 @@ function buildDailyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookR
 </div></body></html>`
 }
 
-function buildWeeklyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookRevenue, paidCount, avgOrder, outOfStockHtml, lowStockHtml, lowStockItems, outOfStockItems, methodGroups, topItems, totalReturnVal, totalDebt, overdue, debtors, roomStays, reservations }) {
+function buildWeeklyHtml({ label, short, grandTotal, totalRev, roomRevenue, nookRevenue, paidCount, avgOrder, outOfStockHtml, lowStockHtml, lowStockItems, outOfStockItems, methodGroups, topItems, totalReturnVal, totalDebt, overdue, debtors, roomStays, reservations, isRaveDay, raveRevenue, nonRaveRevenue, ravePaid, nonRavePaid }) {
   const hasRooms = (roomStays?.data || roomStays || []).length > 0
 
   return `<!DOCTYPE html>
@@ -543,7 +561,7 @@ function buildWeeklyHtml({ label, short, grandTotal, totalRev, roomRevenue, nook
 
   <div style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);border-radius:14px;padding:28px;margin-bottom:16px;">
     <div style="color:#f59e0b;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;">🍺 Beeshop's Place Lounge</div>
-    <div style="color:white;font-size:22px;font-weight:800;">Weekly Summary</div>
+    <div style="color:white;font-size:22px;font-weight:800;">Weekly Summary ${isRaveDay ? '<span style="background:#7c3aed;color:white;font-size:11px;padding:3px 8px;border-radius:999px;margin-left:8px;vertical-align:middle;">RAVE INCLUDED</span>' : ''}</div>
     <div style="color:#94a3b8;font-size:13px;margin-top:4px;">${label}</div>
     <div style="margin-top:20px;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.3);border-radius:10px;padding:16px 20px;display:inline-block;">
       <div style="color:#fbbf24;font-size:11px;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;">Weekly Grand Total Revenue</div>
@@ -551,6 +569,14 @@ function buildWeeklyHtml({ label, short, grandTotal, totalRev, roomRevenue, nook
       <div style="color:#94a3b8;font-size:11px;margin-top:2px;">${paidCount} paid orders · avg ${fmt(avgOrder)}</div>
     </div>
   </div>
+
+  ${isRaveDay ? section('Rave Sales Breakdown', '🎉', `
+    ${kpiRow([
+      kpiBox('Rave Sales', fmt(raveRevenue), '#a78bfa', `${(ravePaid||[]).length} orders · ${pct(raveRevenue, totalRev)}`),
+      kpiBox('Non-Rave Sales', fmt(nonRaveRevenue), '#34d399', `${(nonRavePaid||[]).length} orders · ${pct(nonRaveRevenue, totalRev)}`),
+      kpiBox('Gross (Rave + Non-Rave)', fmt(totalRev), '#f59e0b', 'Included in gross total'),
+    ])}
+  `, '#7c3aed') : ''}
 
   ${section('🔴 Low Stock Items — Needs Immediate Attention', '📦', `
     ${outOfStockHtml}

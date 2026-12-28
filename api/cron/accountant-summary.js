@@ -122,6 +122,13 @@ export default async function handler(req, res) {
     const totalRevenue = paid.reduce((s, o) => s + netOrderAmount(o), 0)
     const avgOrder = paid.length ? totalRevenue / paid.length : 0
 
+    // Rave day split (orders tagged is_rave at creation)
+    const ravePaid = paid.filter((o) => o.is_rave === true)
+    const nonRavePaid = paid.filter((o) => !o.is_rave)
+    const raveRevenue = ravePaid.reduce((s, o) => s + netOrderAmount(o), 0)
+    const nonRaveRevenue = totalRevenue - raveRevenue
+    const isRaveDay = ravePaid.length > 0
+
     // Payment methods
     function classifyMethod(pm) {
       if (!pm) return 'transfer'
@@ -192,7 +199,7 @@ export default async function handler(req, res) {
 
   <div style="background:linear-gradient(135deg,#1e3a5f 0%,#0f172a 100%);border-radius:14px;padding:28px;margin-bottom:16px;">
     <div style="color:#60a5fa;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px;">📊 Beeshop's Place Lounge</div>
-    <div style="color:white;font-size:22px;font-weight:800;">Accountant Summary</div>
+    <div style="color:white;font-size:22px;font-weight:800;">Accountant Summary ${isRaveDay ? '<span style="background:#7c3aed;color:white;font-size:11px;padding:3px 8px;border-radius:999px;margin-left:8px;vertical-align:middle;">RAVE DAY</span>' : ''}</div>
     <div style="color:#94a3b8;font-size:13px;margin-top:4px;">${label}</div>
     <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
       <div style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);border-radius:10px;padding:14px 18px;">
@@ -205,6 +212,14 @@ export default async function handler(req, res) {
       </div>
     </div>
   </div>
+
+  ${isRaveDay ? section('Rave Day Breakdown', '🎉', `
+    ${kpiRow([
+      kpiBox('Rave Sales', fmt(raveRevenue), '#a78bfa', `${ravePaid.length} orders · ${pct(raveRevenue, totalRevenue)}`),
+      kpiBox('Non-Rave Sales', fmt(nonRaveRevenue), '#34d399', `${nonRavePaid.length} orders · ${pct(nonRaveRevenue, totalRevenue)}`),
+      kpiBox('Gross (Rave + Non-Rave)', fmt(totalRevenue), '#f59e0b', 'Same 8:00 AM – 8:00 AM WAT window'),
+    ])}
+  `, '#7c3aed') : ''}
 
   ${section('Revenue & Orders', '💰', `
     ${kpiRow([kpiBox('Paid Orders', paid.length), kpiBox('Avg Order', fmt(avgOrder)), kpiBox('Returns', acceptedReturns.length, acceptedReturns.length > 0 ? '#dc2626' : '#6b7280', acceptedReturns.length > 0 ? fmt(totalReturnValue) : '')])}
@@ -329,7 +344,7 @@ export default async function handler(req, res) {
     const { data: emailData, error: emailError } = await resend.emails.send({
       from: 'Beeshop Restaurant OS <reports@beeshop.place>',
       to: [process.env.REPORT_EMAIL || 'seventeenkay@proton.me'],
-      subject: `Accountant Summary ${short} · ${fmt(totalRevenue)} · ${shortfall > 0 ? 'SHORTFALL ' + fmt(shortfall) : shortfall < 0 ? 'SURPLUS ' + fmt(Math.abs(shortfall)) : 'BALANCED'} — Beeshop's Place`,
+      subject: `Accountant Summary ${short}${isRaveDay ? ' [RAVE]' : ''} · ${fmt(totalRevenue)} · ${shortfall > 0 ? 'SHORTFALL ' + fmt(shortfall) : shortfall < 0 ? 'SURPLUS ' + fmt(Math.abs(shortfall)) : 'BALANCED'} — Beeshop's Place`,
       html,
     })
 
