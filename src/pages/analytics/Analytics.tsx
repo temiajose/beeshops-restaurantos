@@ -495,10 +495,12 @@ export default function Analytics() {
             <p className="text-gray-500 text-xs">Business intelligence</p>
           </div>
         </div>
-        <HelpTooltip storageKey="analytics" tips={ANALYTICS_HELP_TIPS} />
-        <button onClick={fetchData} className="text-gray-400 hover:text-white">
-          <RefreshCw size={16} />
-        </button>
+        <div className="flex items-center gap-2">
+          <HelpTooltip storageKey="analytics" tips={ANALYTICS_HELP_TIPS} />
+          <button onClick={fetchData} className="text-gray-400 hover:text-white">
+            <RefreshCw size={16} />
+          </button>
+        </div>
       </div>
 
       <div className="px-6 py-4 flex items-center gap-2 flex-wrap">
