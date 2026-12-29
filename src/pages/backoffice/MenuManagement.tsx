@@ -116,7 +116,10 @@ export default function MenuManagement({ onBack }: Props) {
         data: { session },
       } = await supabase.auth.getSession()
       const token = session?.access_token
-      if (!token) throw new Error('You are not logged in')
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+      if (token) headers['Authorization'] = `Bearer ${token}`
+      else if (profile?.id) headers['x-pin-user-id'] = profile.id
+      else throw new Error('You are not logged in')
 
       const dataUrl = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader()
@@ -127,11 +130,8 @@ export default function MenuManagement({ onBack }: Props) {
 
       const resp = await fetch('/api/admin/menu-item-image', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ menuItemId: editingItem.id, dataUrl }),
+        headers,
+        body: JSON.stringify({ menuItemId: editingItem.id, dataUrl, pinUserId: profile?.id }),
       })
       const json = (await resp.json()) as { ok?: boolean; imageUrl?: string; error?: string }
       if (!resp.ok || !json.ok || !json.imageUrl) {
