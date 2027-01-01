@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../../lib/supabase'
 import { fetchAllRows } from '../../lib/fetchAll'
 import { fetchZoneUnitsPerSale } from '../../lib/zoneUnits'
+import { todayWAT, watDayRange } from '../../lib/wat'
 import { RefreshCw, Printer } from 'lucide-react'
 
 interface SummaryItem {
@@ -21,10 +22,6 @@ interface Props {
 }
 
 const todayStr = () => new Date().toISOString().slice(0, 10)
-const todayWAT = () =>
-  new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Lagos' })).toLocaleDateString(
-    'en-CA'
-  )
 
 const inferDestination = (row: {
   destination?: string | null
@@ -155,13 +152,11 @@ export default function DailySummaryTab({
       let effective = selected
       // If user is viewing "today" before 8am WAT, the business day is yesterday.
       if (selected === todayWAT() && lagosNow.getHours() < 8) {
-        const prev = new Date(lagosNow)
-        prev.setDate(prev.getDate() - 1)
-        effective = prev.toLocaleDateString('en-CA')
+        const prev = new Date(`${todayWAT()}T12:00:00+01:00`)
+        prev.setUTCDate(prev.getUTCDate() - 1)
+        effective = prev.toISOString().slice(0, 10)
       }
-      const start = new Date(`${effective}T08:00:00+01:00`)
-      const end = new Date(start)
-      end.setDate(end.getDate() + 1)
+      const { start, end } = watDayRange(effective)
 
       const rows = await fetchAllRows(
         (f, t) =>

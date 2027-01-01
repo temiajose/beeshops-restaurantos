@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { fetchAllRows } from '../../lib/fetchAll'
+import { businessDayKey, businessDayLabel, businessDayStart, sessionWindowWAT } from '../../lib/wat'
 import { HelpTooltip } from '../../components/HelpTooltip'
 import { RefreshCw } from 'lucide-react'
 import { useVisibilityInterval } from '../../hooks/useVisibilityInterval'
@@ -21,37 +22,9 @@ function getGreeting() {
 }
 
 // Nigeria is UTC+1 all year (no DST). Shifting by a fixed offset makes the
-// 8am–8am WAT business day exact on any device timezone.
-const WAT_OFFSET_MS = 60 * 60 * 1000
-
-/** Start of the business day (8am WAT) `daysAgo` days back. */
-function businessDayStart(daysAgo = 0, from = new Date()): Date {
-  const wat = new Date(from.getTime() + WAT_OFFSET_MS)
-  if (wat.getUTCHours() < 8) wat.setUTCDate(wat.getUTCDate() - 1)
-  wat.setUTCHours(8, 0, 0, 0)
-  wat.setUTCDate(wat.getUTCDate() - daysAgo)
-  return new Date(wat.getTime() - WAT_OFFSET_MS)
-}
-
-/** Business-day key (YYYY-MM-DD) for a timestamp, using the 8am WAT boundary. */
-function businessDayKey(iso: string): string {
-  const wat = new Date(new Date(iso).getTime() + WAT_OFFSET_MS)
-  if (wat.getUTCHours() < 8) wat.setUTCDate(wat.getUTCDate() - 1)
-  return wat.toISOString().slice(0, 10)
-}
-
-function businessDayLabel(key: string): string {
-  return new Date(`${key}T12:00:00+01:00`).toLocaleDateString('en-NG', {
-    timeZone: 'Africa/Lagos',
-    weekday: 'short',
-    day: 'numeric',
-  })
-}
-
-// Accounting session: 08:00 WAT previous day → 08:00 WAT current day
+// Accounting session: 8am–8am WAT (with the one-day New Year allowance)
 function getSessionWindow() {
-  const sessionStart = businessDayStart()
-  const sessionEnd = new Date(sessionStart.getTime() + 24 * 60 * 60 * 1000)
+  const { start: sessionStart, end: sessionEnd } = sessionWindowWAT()
   return { sessionStart, sessionEnd, sessionStartIso: sessionStart.toISOString() }
 }
 
@@ -199,7 +172,11 @@ export default function Executive() {
     // Pre-fill all seven business days so quiet days still show as zero points
     for (let i = 6; i >= 0; i--) {
       const key = businessDayKey(businessDayStart(i).toISOString())
-      dayMap[key] = { day: businessDayLabel(key), revenue: 0, orders: 0 }
+      dayMap[key] = {
+        day: businessDayLabel(key, { weekday: 'short', day: 'numeric' }),
+        revenue: 0,
+        orders: 0,
+      }
     }
     trendRows.forEach((o) => {
       const key = businessDayKey(o.closed_at)

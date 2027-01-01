@@ -9,7 +9,13 @@
 
 import { createClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
-import { businessDayKey, businessDayLabel, businessDayStart, DAY_MS } from '../_lib/businessDay.js'
+import {
+  businessDayKey,
+  businessDayLabel,
+  businessDayStart,
+  DAY_MS,
+  previousSessionWindowWAT,
+} from '../_lib/businessDay.js'
 import { paged } from '../_lib/fetchAll.js'
 
 const supabase = createClient(
@@ -25,10 +31,8 @@ function pct(num, den) { return den ? `${Math.round((num / den) * 100)}%` : '0%'
 
 function getSessionWAT() {
   // The report runs at 8am WAT, right when a new business day starts, so
-  // report the last COMPLETE 8am-8am window, exactly like the daily Z-report.
-  const end = businessDayStart()
-  const start = new Date(end.getTime() - DAY_MS)
-  const dateKey = businessDayKey(start.toISOString())
+  // report the last COMPLETE session, exactly like the daily Z-report.
+  const { start, end, dateKey } = previousSessionWindowWAT()
   const [y, m, d] = dateKey.split('-')
   return {
     start: start.toISOString(),

@@ -4,6 +4,7 @@ import { createPDF, addTable, savePDF } from '../../lib/pdfExport'
 import OwnerStory from './OwnerStory'
 import { supabase } from '../../lib/supabase'
 import { fetchAllRows } from '../../lib/fetchAll'
+import { todayWAT, watDayRange } from '../../lib/wat'
 import { HelpTooltip } from '../../components/HelpTooltip'
 import { useAuth } from '../../context/AuthContext'
 import {
@@ -268,29 +269,23 @@ export default function Reports() {
   const requestedRange =
     searchParams.get('today') === '1' ? 'today' : searchParams.get('week') === '1' ? 'week' : null
   const todayMode = requestedRange === 'today'
-  const lagosToday = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
+  const todayKey = todayWAT()
+  const [initialYear, initialMonth, initialDay] = todayKey.split('-').map(Number)
 
   const [reportType, setReportType] = useState(requestedRange === 'week' ? 'week' : 'daily')
-  const [selectedDay, setSelectedDay] = useState(todayMode ? lagosToday.getDate() : now.getDate())
-  const [selectedMonth, setSelectedMonth] = useState(
-    todayMode ? lagosToday.getMonth() : now.getMonth()
-  )
-  const [selectedYear, setSelectedYear] = useState(
-    todayMode ? lagosToday.getFullYear() : now.getFullYear()
-  )
+  const [selectedDay, setSelectedDay] = useState(todayMode ? initialDay : now.getDate())
+  const [selectedMonth, setSelectedMonth] = useState(todayMode ? initialMonth - 1 : now.getMonth())
+  const [selectedYear, setSelectedYear] = useState(todayMode ? initialYear : now.getFullYear())
   const [loading, setLoading] = useState(false)
   const [report, setReport] = useState<Report | null>(null)
 
   const years = Array.from({ length: 5 }, (_, i) => now.getFullYear() - i)
   const getDaysInMonth = (month: number, year: number) => new Date(year, month + 1, 0).getDate()
 
-  // Build 8am–8am window in Africa/Lagos for a given calendar day
+  // Build 8am–8am window in Africa/Lagos for a given business day
   const lagosDayWindow = (y: number, m: number, d: number) => {
-    const start = new Date(
-      `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}T08:00:00+01:00`
-    )
-    const end = new Date(start)
-    end.setDate(end.getDate() + 1)
+    const key = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+    const { start, end } = watDayRange(key)
     return { start: start.toISOString(), end: end.toISOString() }
   }
 
@@ -299,11 +294,10 @@ export default function Reports() {
       // If the selected day is "today" before 8am WAT, show yesterday's session window
       const lagosNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Lagos' }))
       const selectedStr = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`
-      const todayStr = lagosNow.toISOString().slice(0, 10)
-      if (selectedStr === todayStr && lagosNow.getHours() < 8) {
-        const d = new Date(lagosNow)
-        d.setDate(d.getDate() - 1)
-        return lagosDayWindow(d.getFullYear(), d.getMonth(), d.getDate())
+      if (selectedStr === todayWAT() && lagosNow.getHours() < 8) {
+        const d = new Date(`${todayKey}T12:00:00+01:00`)
+        d.setUTCDate(d.getUTCDate() - 1)
+        return lagosDayWindow(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
       }
       return lagosDayWindow(selectedYear, selectedMonth, selectedDay)
     } else if (reportType === 'week') {

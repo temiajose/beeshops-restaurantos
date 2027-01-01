@@ -1,7 +1,14 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../../lib/supabase'
 import { fetchAllRows } from '../../lib/fetchAll'
-import { businessDayKey, businessDayLabel, businessDayStart, DAY_MS } from '../../lib/wat'
+import {
+  businessDayKey,
+  businessDayLabel,
+  businessDayStart,
+  DAY_MS,
+  sessionWindowWAT,
+  watDayRange,
+} from '../../lib/wat'
 import { HelpTooltip } from '../../components/HelpTooltip'
 import { useAuth } from '../../context/AuthContext'
 import {
@@ -142,32 +149,31 @@ export default function Accounting() {
     let start: Date, end: Date
 
     // 8am–8am WAT business days, computed with the fixed UTC+1 offset
-    const sessionStart = () => businessDayStart(0)
+    const current = sessionWindowWAT()
 
     if (dateRange === 'Today') {
-      start = sessionStart()
-      end = new Date(start.getTime() + DAY_MS)
+      start = current.start
+      end = current.end
     } else if (dateRange === 'Prev Day') {
-      start = new Date(sessionStart().getTime() - DAY_MS)
-      end = new Date(start.getTime() + DAY_MS)
+      start = new Date(current.start.getTime() - (current.end.getTime() - current.start.getTime()))
+      end = current.start
     } else if (dateRange === 'Date' && pickedDate) {
-      start = new Date(`${pickedDate}T08:00:00+01:00`)
-      end = new Date(start.getTime() + DAY_MS)
+      ;({ start, end } = watDayRange(pickedDate))
     } else if (dateRange === 'This Week') {
       // Rolling 7 business days ending with today's session, matching Reports
-      const s = sessionStart()
+      const s = current.start
       start = new Date(s.getTime() - 6 * DAY_MS)
-      end = new Date(s.getTime() + DAY_MS)
+      end = current.end
     } else if (dateRange === 'This Month') {
       // Whole business month including today's session
-      start = new Date(`${businessDayKey(sessionStart()).slice(0, 7)}-01T08:00:00+01:00`)
-      end = new Date(sessionStart().getTime() + DAY_MS)
+      start = new Date(`${businessDayKey(current.start).slice(0, 7)}-01T08:00:00+01:00`)
+      end = current.end
     } else if (dateRange === 'Custom' && customStart && customEnd) {
       start = new Date(`${customStart}T08:00:00+01:00`)
       end = new Date(new Date(`${customEnd}T08:00:00+01:00`).getTime() + DAY_MS)
     } else {
-      start = sessionStart()
-      end = new Date(start.getTime() + DAY_MS)
+      start = current.start
+      end = current.end
     }
     return { start: start.toISOString(), end: end.toISOString() }
   }, [dateRange, customStart, customEnd, pickedDate])

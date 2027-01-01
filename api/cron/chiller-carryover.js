@@ -6,7 +6,7 @@
  */
 
 import { createClient } from '@supabase/supabase-js'
-import { businessDayKey } from '../_lib/businessDay.js'
+import { previousSessionWindowWAT, sessionWindowWAT, watDayRange } from '../_lib/businessDay.js'
 import { paged } from '../_lib/fetchAll.js'
 
 const supabase = createClient(
@@ -21,15 +21,11 @@ export default async function handler(req, res) {
 
   try {
     // Current and previous business day keys, using the 8am WAT boundary
-    const today = businessDayKey(new Date())
-    const yesterday = businessDayKey(
-      new Date(new Date(`${today}T12:00:00+01:00`).getTime() - 86400000).toISOString()
-    )
+    const today = sessionWindowWAT().dateKey
+    const yesterday = previousSessionWindowWAT().dateKey
 
     // Step 1: Get yesterday's actual POS sold
-    const dayStart = new Date(yesterday + 'T08:00:00+01:00')
-    const dayEnd = new Date(dayStart)
-    dayEnd.setDate(dayEnd.getDate() + 1)
+    const { start: dayStart, end: dayEnd } = watDayRange(yesterday)
 
     const [soldRes, zonePriceRes] = await Promise.all([
       paged(

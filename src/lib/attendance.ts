@@ -1,11 +1,18 @@
 import { supabase } from './supabase'
-import { businessDayKey } from './wat'
+import { businessDayKey, WAT_OFFSET_MS } from './wat'
 
 export interface AttendanceRow {
   id: string
   staff_id?: string
   clock_in?: string | null
   date?: string | null
+}
+
+/** Regular 8am–8am WAT key for attendance rows (unaffected by the one-day sale allowance). */
+function attendanceDayKey(date: string | Date): string {
+  const wat = new Date(new Date(date).getTime() + WAT_OFFSET_MS)
+  if (wat.getUTCHours() < 8) wat.setUTCDate(wat.getUTCDate() - 1)
+  return wat.toISOString().slice(0, 10)
 }
 
 /**
@@ -20,8 +27,10 @@ export function isCurrentShift(
 ): boolean {
   if (!row) return false
   const key = businessDayKey(now)
-  if (row.date) return row.date === key
-  if (row.clock_in) return businessDayKey(row.clock_in) === key
+  const attKey = attendanceDayKey(now)
+  const matches = (d: string | Date) => businessDayKey(d) === key || attendanceDayKey(d) === attKey
+  if (row.date) return row.date === key || row.date === attKey
+  if (row.clock_in) return matches(row.clock_in)
   return false
 }
 

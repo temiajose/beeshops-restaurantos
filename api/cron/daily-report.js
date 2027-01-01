@@ -17,6 +17,7 @@ import {
   businessDayLabel,
   businessDayStart,
   DAY_MS,
+  previousSessionWindowWAT,
 } from '../_lib/businessDay.js'
 import { paged } from '../_lib/fetchAll.js'
 
@@ -69,16 +70,14 @@ function buildTable(headers, rows, emptyMsg = 'No data') {
   return `<table style="width:100%;border-collapse:collapse;"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`
 }
 
-// Daily session: 08:00 WAT previous day to 08:00 WAT current day
+// Last completed daily session (08:00–08:00 WAT, with the one-day allowance)
 function getSessionWAT() {
-  const end = businessDayStart()
-  const start = new Date(end.getTime() - DAY_MS)
-  const key = businessDayKey(start.toISOString())
-  const [y, m, d] = key.split('-')
+  const { start, end, dateKey } = previousSessionWindowWAT()
+  const [y, m, d] = dateKey.split('-')
   return {
     start: start.toISOString(),
     end: end.toISOString(),
-    label: businessDayLabel(key),
+    label: businessDayLabel(dateKey),
     short: `${d}/${m}/${y}`,
   }
 }
